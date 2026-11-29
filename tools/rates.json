@@ -745,10 +745,10 @@
   "wari2": 570000
  },
  "kokuho": {
-  "name": "国民健康保険料率（23地域）",
+  "name": "国民健康保険料率（59地域）",
   "nendo": "令和8年度",
   "unit": "所得割は万分率、均等割・平等割・上限は円",
-  "source_name": "各自治体の公式ページ（tools/regions.py に書いてあった出典）。静岡市は未収録のまま。 奈良県は奈良市「保険料の算定」と奈良県「令和7年度第2回奈良県国民健康保険運営協議会資料」(令和8年1月22日)の統一保険料率で確かめた(2026-11-28)。子ども分の均等割1,900円は1,700円と18歳以上の200円を足した額。",
+  "source_name": "各自治体の公式ページ（tools/regions.py に書いてあった出典）。静岡市は未収録のまま。 奈良県は奈良市「保険料の算定」と奈良県「令和7年度第2回奈良県国民健康保険運営協議会資料」(令和8年1月22日)の統一保険料率で確かめた(2026-11-28)。子ども分の均等割1,900円は1,700円と18歳以上の200円を足した額。 東京都の多摩・島しょの36市町村は東京都保健医療局「令和8年度国民健康保険料（税）率等の状況」の表で入れた(2026-11-30)。子ども分の均等割は表の均等割と18歳以上均等割を足した額(日野市の資料の合計63,483円で確かめた)。資産割がある御蔵島村・青ヶ島村・小笠原村は入れていない。多摩・島しょは国民健康保険税として100円未満を切り捨てている(市町村によっては保険料で端数の扱いが違う)。",
   "checked": "2026-11-16",
   "rows": [
    {
@@ -1555,6 +1555,1302 @@
       "cap": 30000
      }
     ]
+   },
+   {
+    "nag": 0,
+    "name": "八王子市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 42500,
+      "shotoku": 742
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 17800,
+      "shotoku": 285
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 18000,
+      "shotoku": 241
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1900,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "八王子市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "立川市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 660000,
+      "kinto": 34200,
+      "shotoku": 685
+     },
+     {
+      "byodo": 0,
+      "cap": 250000,
+      "kinto": 12200,
+      "shotoku": 229
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 14800,
+      "shotoku": 173
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 2000,
+      "shotoku": 31
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "立川市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "武蔵野市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 660000,
+      "kinto": 33000,
+      "shotoku": 579
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 12500,
+      "shotoku": 209
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 15000,
+      "shotoku": 184
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1900,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "武蔵野市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "三鷹市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 660000,
+      "kinto": 29000,
+      "shotoku": 610
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 11800,
+      "shotoku": 230
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 13400,
+      "shotoku": 160
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1944,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "三鷹市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "青梅市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 34400,
+      "shotoku": 637
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 12700,
+      "shotoku": 217
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 13800,
+      "shotoku": 203
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 2014,
+      "shotoku": 31
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "青梅市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "府中市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 660000,
+      "kinto": 28720,
+      "shotoku": 563
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 9640,
+      "shotoku": 192
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 11440,
+      "shotoku": 180
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 2000,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "府中市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "昭島市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 28000,
+      "shotoku": 590
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 12000,
+      "shotoku": 225
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 15000,
+      "shotoku": 170
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 2000,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "昭島市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "調布市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 660000,
+      "kinto": 30500,
+      "shotoku": 580
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 10900,
+      "shotoku": 208
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 12600,
+      "shotoku": 184
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 2000,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "調布市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "町田市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 40200,
+      "shotoku": 677
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 13700,
+      "shotoku": 233
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 15500,
+      "shotoku": 208
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1960,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "町田市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "福生市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 33900,
+      "shotoku": 594
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 14200,
+      "shotoku": 240
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 14800,
+      "shotoku": 193
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 2020,
+      "shotoku": 31
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "福生市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "羽村市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 29100,
+      "shotoku": 668
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 12200,
+      "shotoku": 244
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 13900,
+      "shotoku": 224
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1928,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "羽村市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "瑞穂町",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 29000,
+      "shotoku": 620
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 11000,
+      "shotoku": 195
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 15000,
+      "shotoku": 165
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1886,
+      "shotoku": 28
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "瑞穂町",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "あきる野市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 33000,
+      "shotoku": 628
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 12300,
+      "shotoku": 237
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 14700,
+      "shotoku": 223
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 2000,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "あきる野市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "日の出町",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 32200,
+      "shotoku": 623
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 12000,
+      "shotoku": 227
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 14300,
+      "shotoku": 212
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1927,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "日の出町",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "檜原村",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 29700,
+      "shotoku": 557
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 10100,
+      "shotoku": 175
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 12500,
+      "shotoku": 165
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1900,
+      "shotoku": 29
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "檜原村",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "奥多摩町",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 34900,
+      "shotoku": 633
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 13200,
+      "shotoku": 220
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 13400,
+      "shotoku": 215
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1893,
+      "shotoku": 29
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "奥多摩町",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "日野市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 34500,
+      "shotoku": 580
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 12300,
+      "shotoku": 210
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 14700,
+      "shotoku": 210
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1983,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "日野市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "多摩市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 30800,
+      "shotoku": 628
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 12600,
+      "shotoku": 204
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 12900,
+      "shotoku": 182
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1900,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "多摩市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "稲城市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 36800,
+      "shotoku": 565
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 14400,
+      "shotoku": 221
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 13100,
+      "shotoku": 219
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1930,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "稲城市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "国立市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 23500,
+      "shotoku": 570
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 11200,
+      "shotoku": 195
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 12000,
+      "shotoku": 195
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1931,
+      "shotoku": 29
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "国立市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "狛江市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 27900,
+      "shotoku": 565
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 11300,
+      "shotoku": 197
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 13600,
+      "shotoku": 184
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1900,
+      "shotoku": 29
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "狛江市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "小金井市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 31000,
+      "shotoku": 674
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 14000,
+      "shotoku": 225
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 15000,
+      "shotoku": 200
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1944,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "小金井市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "国分寺市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 32200,
+      "shotoku": 653
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 14600,
+      "shotoku": 246
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 16300,
+      "shotoku": 227
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1959,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "国分寺市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "武蔵村山市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 35200,
+      "shotoku": 694
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 12500,
+      "shotoku": 221
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 13000,
+      "shotoku": 176
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 2000,
+      "shotoku": 31
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "武蔵村山市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "東大和市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 37200,
+      "shotoku": 742
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 12300,
+      "shotoku": 250
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 14100,
+      "shotoku": 245
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1932,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "東大和市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "東村山市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 41900,
+      "shotoku": 685
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 14500,
+      "shotoku": 240
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 16500,
+      "shotoku": 225
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 2018,
+      "shotoku": 31
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "東村山市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "清瀬市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 28000,
+      "shotoku": 592
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 10000,
+      "shotoku": 201
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 13000,
+      "shotoku": 190
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 2000,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "清瀬市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "東久留米市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 39300,
+      "shotoku": 592
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 13600,
+      "shotoku": 223
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 14700,
+      "shotoku": 199
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 2100,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "東久留米市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "西東京市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 33100,
+      "shotoku": 563
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 7600,
+      "shotoku": 181
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 14600,
+      "shotoku": 172
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1900,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "西東京市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "小平市",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 32500,
+      "shotoku": 632
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 14500,
+      "shotoku": 243
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 16200,
+      "shotoku": 197
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1967,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "小平市",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "大島町",
+    "parts": [
+     {
+      "byodo": 20000,
+      "cap": 670000,
+      "kinto": 23300,
+      "shotoku": 830
+     },
+     {
+      "byodo": 4300,
+      "cap": 260000,
+      "kinto": 8550,
+      "shotoku": 300
+     },
+     {
+      "byodo": 5200,
+      "cap": 170000,
+      "kinto": 10300,
+      "shotoku": 240
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1952,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "大島町",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "利島村",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 16000,
+      "shotoku": 281
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 12000,
+      "shotoku": 212
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 12200,
+      "shotoku": 164
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1859,
+      "shotoku": 29
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "利島村",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "新島村",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 36000,
+      "shotoku": 650
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 13000,
+      "shotoku": 230
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 17000,
+      "shotoku": 210
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1994,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "新島村",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "神津島村",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 36500,
+      "shotoku": 650
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 19000,
+      "shotoku": 369
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 16000,
+      "shotoku": 219
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1730,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "神津島村",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "三宅村",
+    "parts": [
+     {
+      "byodo": 0,
+      "cap": 670000,
+      "kinto": 43400,
+      "shotoku": 745
+     },
+     {
+      "byodo": 0,
+      "cap": 260000,
+      "kinto": 15000,
+      "shotoku": 257
+     },
+     {
+      "byodo": 0,
+      "cap": 170000,
+      "kinto": 15700,
+      "shotoku": 204
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1979,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "三宅村",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
+   },
+   {
+    "nag": 0,
+    "name": "八丈町",
+    "parts": [
+     {
+      "byodo": 14200,
+      "cap": 670000,
+      "kinto": 20100,
+      "shotoku": 650
+     },
+     {
+      "byodo": 7000,
+      "cap": 260000,
+      "kinto": 7000,
+      "shotoku": 280
+     },
+     {
+      "byodo": 4000,
+      "cap": 170000,
+      "kinto": 11600,
+      "shotoku": 230
+     },
+     {
+      "byodo": 0,
+      "cap": 30000,
+      "kinto": 1914,
+      "shotoku": 30
+     }
+    ],
+    "pref": "東京都",
+    "r": 100,
+    "short": "八丈町",
+    "hyo": false,
+    "src": "東京都保健医療局「令和8年度国民健康保険料（税）率等の状況（令和8年4月1日現在）」",
+    "url": "https://www.hokeniryo.metro.tokyo.lg.jp/documents/d/hokeniryo/shicyouson_20260518-pdf"
    }
   ]
  },

@@ -79,7 +79,7 @@ def hoken(d, g, me40, fam, fam40):
     kiso = rates.kiso_jumin(g)
     base = max(0, g - kiso)
     red = keigen(g, n)
-    caps = [cap0] + CAP[1:]
+    caps = rates.caps_of(d[0])
     out = []
     for i, (rate, kin, byo) in enumerate(p):
         cnt = (me40 + fam40) if i == 2 else n
@@ -169,7 +169,7 @@ async def body(pg):
     chk('regions.py PREF', [tuple(x) for x in regions.PREF], KP)
     chk('regions.py REG の数', len(regions.REG), len(D))
     for r, d in zip(regions.REG, D):
-        caps = [d[4]] + CAP[1:]
+        caps = rates.caps_of(d[0])
         chk('regions.py ' + d[0], [r['s'], [tuple(x) for x in r['p']], r['r'], r['nag']],
             [d[0], [q + (caps[j],) for j, q in enumerate(d[1])], d[2], d[3]])
 
@@ -252,7 +252,7 @@ async def body(pg):
         await pg.evaluate(PICK_JS + '(%d)' % i)
         chk('都道府県の切り替え ' + d[0], await pg.input_value('#pref'), str(PIDX[d[5]]))
         rows = await pg.eval_on_selector_all('#rtb tr', "rs=>rs.map(r=>[...r.children].map(td=>td.textContent))")
-        caps = [d[4]] + CAP[1:]
+        caps = rates.caps_of(d[0])
         chk('料率の表 ' + d[0], rows, [[LB[j], pc(q[0]), c(q[1]), c(q[2]), c(caps[j])] for j, q in enumerate(d[1])])
         chk('料率の表の題 ' + d[0], await pg.inner_text('#r-cap'), d[0] + '・令和8年度')
     for i, d in enumerate(D):
@@ -269,8 +269,9 @@ async def body(pg):
             else: break
         return x
     rows = await pg.eval_on_selector_all(':is(#wakare ~ .tw):not(#wakare ~ .tw ~ .tw) tbody tr', "rs=>rs.map(r=>[...r.children].map(td=>td.innerText.trim()))")
-    chk('安くなる年収の表の行の数', len(rows), len(D))
-    for r, d in zip(rows, D):
+    DT = [d for d in D if rates.in_table(d[0])]
+    chk('安くなる年収の表の行の数', len(rows), len(DT))
+    for r, d in zip(rows, DT):
         chk('安くなる年収 ' + d[0], r, [d[0], '%d万円から' % wakare(d, 0), '%d万円から' % wakare(d, 1)])
         # その年収より下で任意継続が安い所がないか(200万円以上)
         for old in (0, 1):
@@ -287,12 +288,12 @@ async def body(pg):
     chk('料率を入れても都道府県はそのまま', await pg.input_value('#pref'), str(PIDX['大阪府']))
     my = [(812, 31234, 12345), (255, 9876, 1111), (199, 12000, 0), (31, 1555, 99)]
     low = [(100, 30000, 0), (50, 10000, 0), (40, 10000, 0), (5, 1000, 0)]      # 上限に届かない低い料率(基礎控除の段を見る)
-    for rates in (my, low):
+    for rts in (my, low):
         for j in range(4):
-            await pg.fill('#c%d0' % j, '%d.%02d' % (rates[j][0] // 100, rates[j][0] % 100))
-            await pg.fill('#c%d1' % j, str(rates[j][1]))
-            await pg.fill('#c%d2' % j, str(rates[j][2]))
-        dx = ('入力した料率', rates, 1, 0, 670000, '大阪府')
+            await pg.fill('#c%d0' % j, '%d.%02d' % (rts[j][0] // 100, rts[j][0] % 100))
+            await pg.fill('#c%d1' % j, str(rts[j][1]))
+            await pg.fill('#c%d2' % j, str(rts[j][2]))
+        dx = ('入力した料率', rts, 1, 0, 670000, '大阪府')
         for a, old, hi, fam in [(0, 0, 0, 0), (1390000, 1, 0, 1), (4000000, 1, 0, 2), (4000000, 0, 1, 0), (12000000, 1, 0, 3),
                                 (25950000, 1, 0, 0), (25950001, 1, 0, 0), (26450001, 0, 0, 1), (26950001, 1, 0, 0), (30000000, 0, 0, 0)]:
             res = await pg.evaluate(JS_SET.replace("if(reg.value!==String(k[0]))", "if(false)"), [['x', PIDX['大阪府'], a, old, hi, fam, 0]])

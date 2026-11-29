@@ -89,7 +89,7 @@ def hoken(d, g, me40, fam, fam40):
     kiso = rates.kiso_jumin(g)
     base = max(0, g - kiso)
     red = keigen(g, n)
-    caps = [cap0] + CAP[1:]
+    caps = rates.caps_of(d[0])
     out = []
     for i, (rate, kin, byo) in enumerate(p):
         cnt = (me40 + fam40) if i == 2 else n
@@ -161,7 +161,7 @@ async def body(pg):
     for i, d in enumerate(D):
         await pick(pg, str(i))
         rows = await pg.eval_on_selector_all('#rtb tr', "rs=>rs.map(r=>[...r.children].map(td=>td.textContent))")
-        caps = [d[4]] + CAP[1:]
+        caps = rates.caps_of(d[0])
         want = [[LB[j], '%d.%02d%%' % (q[0] // 100, q[0] % 100), c(q[1]), c(q[2]), c(caps[j])] for j, q in enumerate(d[1])]
         chk('料率の表 ' + d[0], rows, want)
         chk('料率の表の題 ' + d[0], await pg.inner_text('#r-cap'), d[0] + '・令和8年度')
@@ -181,7 +181,7 @@ async def body(pg):
                         cnt = (age + famo) if j == 2 else nn
                         if cnt == 0 or (j == 2 and not age): continue
                         rate, kin, byo = d[1][j]
-                        cap = ([d[4]] + CAP[1:])[j]
+                        cap = rates.caps_of(d[0])[j]
                         need = cap - (kin * cnt + byo)
                         b0 = -(-need * 10000 // rate)            # 所得割がこの額に届く基礎の所得
                         for dg in (-d[2] * 10000 // rate - 2, -1, 0, 1):
@@ -219,11 +219,11 @@ async def body(pg):
             want = [[c(r) + '万円', c(hoken(d, kyuyo(r * 10000), 0, fam, 0)[0]), c(hoken(d, kyuyo(r * 10000), 1, fam, fam)[0])] for r in ROWS]
             chk('年収別の表 %s 家族%d' % (d[0], fam), rows, want)
             # 「年収が高い行は上限の額で止まります」: 2,000万円の行は4つの区分とも限度額
-            capsum = d[4] + sum(CAP[1:])
+            capsum = sum(rates.caps_of(d[0]))
             chk('年収別の表 2,000万円は上限 %s 家族%d' % (d[0], fam), want[-1][1:], [c(capsum - CAP[2]), c(capsum)])
             for r in (1200, 1500, 2000):      # 足された行は区分ごとの内訳も限度額と比べる
                 ps = hoken(d, kyuyo(r * 10000), 1, fam, fam)[1]
-                chk('足された行の内訳は限度額以下 %s %d 家族%d' % (d[0], r, fam), all(x <= y for x, y in zip(ps, [d[4]] + CAP[1:])), True)
+                chk('足された行の内訳は限度額以下 %s %d 家族%d' % (d[0], r, fam), all(x <= y for x, y in zip(ps, rates.caps_of(d[0]))), True)
             chk('年収別の表の題 %s 家族%d' % (d[0], fam), await pg.inner_text('#t-cap'), d[0] + '・令和8年度・' + ('家族%d人' % fam if fam else '家族なし'))
     await pg.select_option('#fam', '0')
 
@@ -272,14 +272,15 @@ async def body(pg):
     # 市区町村ごとの保険料の表(手で書いた22行。給与400万円・1人)
     rows = await pg.eval_on_selector_all('#hikaku ~ .tw', "ws=>[...ws[0].querySelectorAll('tbody tr')].map(r=>[...r.children].map(td=>td.innerText))")
     g4 = kyuyo(4000000)
-    want = [[d[0], c(hoken(d, g4, 0, 0, 0)[0]), c(hoken(d, g4, 1, 0, 0)[0])] for d in D]
-    chk('比べる表の行の数', len(rows), len(D))
+    DT = [d for d in D if rates.in_table(d[0])]
+    want = [[d[0], c(hoken(d, g4, 0, 0, 0)[0]), c(hoken(d, g4, 1, 0, 0)[0])] for d in DT]
+    chk('比べる表の行の数', len(rows), len(DT))
     for r, w in zip(rows, want):
         chk('比べる表 ' + w[0], r, w)
-    lo = min(D, key=lambda d: hoken(d, g4, 0, 0, 0)[0]); hi = max(D, key=lambda d: hoken(d, g4, 0, 0, 0)[0])
+    lo = min(DT, key=lambda d: hoken(d, g4, 0, 0, 0)[0]); hi = max(DT, key=lambda d: hoken(d, g4, 0, 0, 0)[0])
     flat = ''.join((await pg.inner_text('main')).split())
     for label, want in [
-        ('QA 最も安い・高い', 'この早見表の%dの地域では年%s円（%s）から年%s円（大阪府内）まで開きがあります。' % (len(D), c(hoken(lo, g4, 0, 0, 0)[0]), lo[0], c(hoken(hi, g4, 0, 0, 0)[0]))),
+        ('QA 最も安い・高い', 'この早見表の%dの地域では年%s円（%s）から年%s円（大阪府内）まで開きがあります。' % (len(DT), c(hoken(lo, g4, 0, 0, 0)[0]), lo[0], c(hoken(hi, g4, 0, 0, 0)[0]))),
         ('冒頭 43万円', '前の年の所得から43万円を引いた額にかかる所得割'),
         ('冒頭 上限', '上限は多くの市区町村で1年%d万円（40〜64歳の人は%d万円）です。' % ((sum(CAP) - CAP[2]) // 10000, sum(CAP) // 10000)),
         ('軽減 7割', '7割43万円以下'),

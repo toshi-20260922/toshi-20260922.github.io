@@ -230,6 +230,22 @@ def kokuho_d(with_pref=True):
         out.append(tuple(row))
     return out
 
+def in_table(short):
+    """早見表(比べる表・安くなる年収の表)に行がある地域か。選ぶ欄だけに足した市町村は hyo=False。"""
+    for r in D['kokuho']['rows']:
+        if r['short'] == short:
+            return r.get('hyo', True)
+    raise KeyError(short)
+
+def caps_of(short):
+    """その地域の4本の上限(医療・支援・介護・子ども)。立川市は支援分が25万円。"""
+    for r in D['kokuho']['rows']:
+        if r['short'] == short:
+            return [x['cap'] for x in r['parts']]
+    if short in ('入れた料率', '入力した料率'):   # 料率を自分で入れたときは、上限は多くの市区町村と同じ額
+        return kokuho_caps()
+    raise KeyError(short)
+
 def kokuho_caps():
     r = D['kokuho']['rows'][0]
     return [x['cap'] for x in r['parts']]
