@@ -220,7 +220,8 @@ async def body(pg):
             chk('年収別の表 %s 家族%d' % (d[0], fam), rows, want)
             # 「年収が高い行は上限の額で止まります」: 2,000万円の行は4つの区分とも限度額
             capsum = sum(rates.caps_of(d[0]))
-            chk('年収別の表 2,000万円は上限 %s 家族%d' % (d[0], fam), want[-1][1:], [c(capsum - CAP[2]), c(capsum)])
+            # 利島村のように所得割の率が低い所は、2,000万円でも上限に届かない(早見表の23地域だけ見る)
+            if rates.in_table(d[0]): chk('年収別の表 2,000万円は上限 %s 家族%d' % (d[0], fam), want[-1][1:], [c(capsum - CAP[2]), c(capsum)])
             for r in (1200, 1500, 2000):      # 足された行は区分ごとの内訳も限度額と比べる
                 ps = hoken(d, kyuyo(r * 10000), 1, fam, fam)[1]
                 chk('足された行の内訳は限度額以下 %s %d 家族%d' % (d[0], r, fam), all(x <= y for x, y in zip(ps, rates.caps_of(d[0]))), True)
@@ -232,7 +233,7 @@ async def body(pg):
     for a, want in [(4000000, ['400']), (4490000, ['400']), (4500000, ['450']), (999999, []), (1000000, ['100']), (30000000, ['2,000']), (11999999, ['1,000']), (12000000, ['1,200']), (19999999, ['1,500']), (20000000, ['2,000'])]:
         await pg.fill('#inc', str(a))
         chk('黄色の行 %d' % a, await pg.eval_on_selector_all('#tb tr.hit', "rs=>rs.map(r=>r.children[0].textContent)"), [w + '万円' for w in want])
-    chk('高い行の注記', '年収が高い行は上限の額で止まります。' in raw, True)
+    chk('高い行の注記', '年収が高い行は、多くの市区町村で上限の額で止まります。' in raw, True)
     chk('入力した額の印', 'id="hitc"' in raw, True)
 
     # 一覧にない市区町村(料率を入れる)。選んでいた地域の料率が入り、端数は1円・独自減額なしで計算する
@@ -295,7 +296,7 @@ async def body(pg):
     chk('最も高いのは大阪府', hi[0], '大阪市・堺市')
     desc = '政令指定都市19市と東京23区の料率を登録しています。'
     chk('description と og', raw.count(desc), 2)
-    chk('政令指定都市の数(静岡市を除く20市のうち)', len([d for d in D if d[0].endswith('市') or d[0] == '大阪市・堺市']) + 1, 19)   # 大阪市・堺市は2市
+    chk('政令指定都市の数(静岡市を除く20市のうち)', len([d for d in D if rates.in_table(d[0]) and (d[0].endswith('市') or d[0] == '大阪市・堺市')]) + 1, 19)   # 大阪市・堺市は2市
 
     # JS が書き換える前の元の文(既定は東京23区・給与400万円・40歳未満・家族なし)
     for label, want in [

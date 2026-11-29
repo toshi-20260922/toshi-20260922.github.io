@@ -322,7 +322,7 @@ async def body(pg):
         chk('本文 ' + label, want in flat, True)
     desc = '政令指定都市19市・東京23区・47都道府県の料率に対応しています。'
     chk('description と og', raw.count(desc), 2)
-    chk('政令指定都市の数(大阪市・堺市は2市)', len([d for d in D if d[0].endswith('市')]) + 1, 19)
+    chk('政令指定都市の数(大阪市・堺市は2市)', len([d for d in D if rates.in_table(d[0]) and d[0].endswith('市')]) + 1, 19)
 
     # JS が書き換える前の元の文(既定は東京23区・東京都・年収500万円・40歳未満・自己都合・家族なし)
     for label, want in [
