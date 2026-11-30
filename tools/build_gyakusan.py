@@ -43,7 +43,7 @@ def pct1(net, a):
 
 slug = 'tedori-gyakusan'; cta = 'gyakusan'
 title = '【手取り年収の逆算】手取り月20万・30万に必要な額面は？月給と年収の早見表【2026年】'
-desc = '月の手取りや1年の手取りから、必要な額面の月給と年収を逆算します。手取り15万円から50万円までの早見表と、都道府県・年齢を選べる計算付きです。2026年（令和8年分）の税金と令和8年度の社会保険料で計算しています。'
+desc = '月の手取りや1年の手取りから、必要な額面の月給と年収を逆算します。手取り15万円から50万円までの早見表があり、都道府県と年齢を選んで計算することもできます。2026年（令和8年分）の税金と令和8年度の社会保険料で計算しています。'
 upd = '更新日：2026年11月22日（令和8年分の税制・令和8年度の保険料率）'
 
 # ---- 早見表(月の手取り) ----
@@ -75,7 +75,7 @@ D_T = 300000
 dm, de = MR[D_T]
 opts = ''.join('<option value="%d"%s>%s（%s%%）</option>' % (i, ' selected' if p == '東京都' else '', p, '%d.%02d' % (r // 100, r % 100)) for i, (p, r) in enumerate(PREF))
 calc_html = ('<div class="sum" id="calc">\n <div class="h"><span>結論</span>ほしい手取りを入力すると、必要な額面の月給と年収を表示します</div>\n <div class="in">\n'
-  '  <div class="full">\n   <label>入力する手取り</label>\n   <div class="seg" id="s-kind"><button type="button" class="on" data-v="0">月の手取り</button><button type="button" data-v="1">1年の手取り</button></div>\n'
+  '  <div class="full">\n   <label>月の手取りか1年の手取りかを選んでください</label>\n   <div class="seg" id="s-kind"><button type="button" class="on" data-v="0">月の手取り</button><button type="button" data-v="1">1年の手取り</button></div>\n'
   '   <label for="tg" id="tg-l">ほしい月の手取り</label>\n   <div class="row"><input type="number" id="tg" inputmode="numeric" min="0" max="36000000" step="1000" value="%d"><span>円</span></div>\n  </div>\n'
   '  <div class="full">\n   <label>年齢</label>\n   <div class="seg" id="s-age"><button type="button" class="on" data-a="0">40歳未満</button><button type="button" data-a="1">40〜64歳</button></div>\n'
   '   <label for="pref">勤め先の都道府県（協会けんぽ）</label>\n   <select id="pref">%s</select>\n  </div>\n </div>\n'

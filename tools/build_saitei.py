@@ -216,7 +216,7 @@ def pref_page(cfg):
  <div class="vd" id="vd"><b id="o-vd"></b><span id="o-vds"></span></div>
  <div class="amt jdg">
   <div><small>時給に直すと</small><b id="o-h"></b><em id="o-hn"></em></div>
-  <div><small>比べる最低賃金</small><b id="o-m"></b><em id="o-mn"></em></div>
+  <div><small>適用される最低賃金</small><b id="o-m"></b><em id="o-mn"></em></div>
  </div>
  <ul>
   <li id="o-old"></li>
@@ -1425,7 +1425,7 @@ def all_page():
  <div class="vd" id="vd"><b id="o-vd"></b><span id="o-vds"></span></div>
  <div class="amt jdg">
   <div><small>時給に直すと</small><b id="o-h"></b><em id="o-hn"></em></div>
-  <div><small>比べる最低賃金</small><b id="o-m"></b><em id="o-mn"></em></div>
+  <div><small>適用される最低賃金</small><b id="o-m"></b><em id="o-mn"></em></div>
  </div>
  <ul>
   <li id="o-old"></li>

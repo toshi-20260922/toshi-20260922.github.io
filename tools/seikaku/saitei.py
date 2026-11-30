@@ -69,7 +69,7 @@ async def judge(pg, lim, tag):
     for pay, want in ((lim, '満たしています'), (lim - 1, '下回っています')):
         await pg.fill('#pay', str(pay)); v = await pg.inner_text('#o-vd'); mm = num(await pg.inner_text('#o-m')); n += 2
         if v != want: bad += 1; print('NG 時給', tag, pay, v)
-        if mm != lim: bad += 1; print('NG 比べる最低賃金', tag, mm, lim)
+        if mm != lim: bad += 1; print('NG 適用される最低賃金', tag, mm, lim)
     await pg.click('.seg button[data-k="2"]')
     need = cl(F(lim) * F(245 * 8, 12))
     for pay, want in ((need, '満たしています'), (need - 1, '下回っています')):

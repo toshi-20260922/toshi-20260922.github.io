@@ -225,8 +225,8 @@ async def body(pg):
     chk('基礎控除 489万円の年収', (shotoku8(6650000) <= 4890000, shotoku8(6660000) > 4890000), (True, True))
 
     # ---- 給与所得控除の早見表 ----
-    chk('控除のカード', await pg.eval_on_selector_all('.gk-cards > div', "ds=>ds.map(d=>d.textContent)"), ['控除の最低額65万円74万円', '一律で引ける年収190万円まで220万円まで', '年収220万円超変わらず'])
-    chk('一律で引ける年収', (kojo_shiki(1900000, 0), kojo_shiki(1910000, 0) > 650000, kojo_shiki(2200000, 1), kojo_shiki(2210000, 1) > 740000, 2200000 * 3 // 10 + 80000), (650000, True, 740000, True, 740000))
+    chk('控除のカード', await pg.eval_on_selector_all('.gk-cards > div', "ds=>ds.map(d=>d.textContent)"), ['控除の最低額65万円74万円', '控除が最低額になる年収190万円まで220万円まで', '年収220万円超変わらず'])
+    chk('控除が最低額になる年収', (kojo_shiki(1900000, 0), kojo_shiki(1910000, 0) > 650000, kojo_shiki(2200000, 1), kojo_shiki(2210000, 1) > 740000, 2200000 * 3 // 10 + 80000), (650000, True, 740000, True, 740000))
     t = await pg.eval_on_selector_all('.gk-tw table.gk', "ts=>ts.map(t=>[...t.querySelectorAll('tbody tr')].map(r=>[...r.children].map(td=>td.textContent)))")
     chk('控除の式の表', t[0], [['190万円以下', '65万円', '74万円'], ['190万円超220万円以下', '収入×30％＋8万円', '74万円'],
         ['220万円超360万円以下', '収入×30％＋8万円', '収入×30％＋8万円'], ['360万円超660万円以下', '収入×20％＋44万円', '収入×20％＋44万円'],
