@@ -166,7 +166,7 @@ body{overflow-x:clip}
 #calc .seg button{color:#004d3c;background:#ffffff;border:1.5px solid #b9d3ca}#calc .seg button.on{color:#ffffff;background:#00775a;border-color:#00775a}#calc .seg button.on small{color:#e8f4ef}#calc .seg button small{color:#5b6666}
 #calc .aodt{background:#ffffff;border:1px solid #dbe8e2}#calc .aodt summary{color:#004d3c}#calc .aodt summary:after{color:#00775a}#calc .aodt summary span{color:#5b6666}#calc .aoh{color:#00775a}
 #calc .aores{border:1px solid #dbe8e2}#calc .aotb{border:1px solid #dbe8e2}
-#calc ul{color:#3d4a48}#calc li::marker{color:#00775a}#calc .cust .cn,#calc .cg span{color:#3d4a48}</style></head>
+#calc ul{color:#3d4a48}#calc li::marker{color:#00775a}#calc .cust .cn,#calc .cg span{color:#3d4a48}#calc .ch p{color:#004d3c!important}#calc .ch svg{border:1px solid #dbe8e2;background:#ffffff!important}#calc .ch text{fill:#5b6666}#calc .ch line{stroke:#e3e8e6}#calc .ch polyline{stroke:#00775a}#calc .ch circle{fill:#ffffff;stroke:#c25a12}#calc .aotb th,#calc .aotb td{border:0;border-top:1px solid #e6eaea}#calc .aotb th+th,#calc .aotb td+td{border-left:1px solid #e6eaea}</style></head>
 <body>
 <header class="hd"><div class="wrap">
  <a class="logo" href="/"><img src="/img/top/logo.png" alt="" width="35" height="38" loading="eager"><span class="lgt"><b>TaxTable</b><small>タックステーブル</small></span></a>
@@ -234,6 +234,7 @@ body{overflow-x:clip}
  </div>
  <div class="aores"><p class="aor1">利益 <b id="o-ri">5,000,000</b>円で</p><p class="aor2" id="o-sa">青色申告なら、白色申告より<br>年 <b>0</b>円少なくなります</p></div>
  <div class="aotw"><table class="aotb"><thead><tr><th></th><th id="o-aoh">青色<br>65万円</th><th>白色</th></tr></thead><tbody id="o-tb"></tbody></table></div>
+ <div class="ch" id="gch" style="margin:0 0 16px"></div>
  <ul>
   <li id="o-reg">国民健康保険は東京23区の令和8年度の料率で計算しています</li>
   <li>所得税は令和8年分の税率と基礎控除で計算しています（復興特別所得税を含む）。75万円を選んだときも同じです。住民税は標準の税率です</li>
@@ -512,6 +513,7 @@ function render(){
  document.getElementById("o-tb").innerHTML=h;
  var hs=document.getElementById("hs"),hsOff=W>0;hs.disabled=hsOff;if(hsOff)hs.value="0";
  var nK=(D.sp?1:0)+iv("f1")+iv("f2")+iv("f3")+iv("f4");document.getElementById("kj-sum").textContent=(nK||D.z)?("入力あり："+(nK?"家族"+nK+"人":"")+(nK&&D.z?"・":"")+(D.z?"控除"+f(D.z)+"円":"")):"入れなくても計算できます";
+ document.getElementById("gch").innerHTML=glc(gser("k"+ao+old+JSON.stringify(curR().p),2000000,20000000,500000,function(v){return calc(v,ao,old).net/v*100;}),Math.max(0,S-E-W),(S-E-W)>0?A.net/(S-E-W)*100:0,{t:"利益ごとの手取り率（青色"+(ao/10000)+"万円・白丸が今の入力）",y0:40,y1:90,yt:[40,50,60,70,80,90],yf:pc,xt:[2000000,10000000,20000000],xf:man});
  document.getElementById("o-reg").textContent="国民健康保険は"+(curR().f<0?"入力した料率":curR().s+"の令和8年度の料率")+"で計算しています（本人1人分）";
  document.getElementById("t-cap").textContent="青色申告"+(ao/10000)+"万円・"+(old?"40〜59歳":"40歳未満")+"・"+curR().s;
  var hit=-1,a=Math.max(0,S-E-W);ROWS.forEach(function(r,i){if(a>=r*10000)hit=i;});
