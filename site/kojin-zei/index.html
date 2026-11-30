@@ -193,7 +193,7 @@ body{overflow-x:clip}
    <div class="row"><input type="number" id="ur" inputmode="numeric" min="0" max="999999999" step="1" value="8000000"><span>円</span></div>
   </div>
   <div class="full m3">
-   <label for="kh">1年間の経費・仕入れ</label><p class="aonote">家族に払った給与は入れません</p>
+   <label for="kh">1年間の経費・仕入れ</label><p class="aonote">家族に払った給与は含めません</p>
    <div class="row"><input type="number" id="kh" inputmode="numeric" min="0" max="999999999" step="1" value="3000000"><span>円</span></div>
   </div>
   <div class="full m3">
@@ -231,7 +231,7 @@ body{overflow-x:clip}
   </div>
 </div>
    <p class="aoh" style="padding:0 12px">家族と控除</p>
-   <p class="aonote">国民健康保険と国民年金は自動で控除しています。ほかにあるものだけ入れます。生命保険料と地震保険料は、所得税の控除額を入れます。家族に給与を払っているときは、配偶者控除を受けられないので配偶者の欄は選べません。</p>
+   <p class="aonote">国民健康保険と国民年金は自動で控除しています。ほかにあるものだけ入力します。生命保険料と地震保険料は、所得税の控除額を入力します。家族に給与を払っているときは、配偶者控除を受けられないので配偶者の欄は選べません。</p>
    <div class="aog"><div class="aod"><label for="hs">配偶者（収入なし）</label><select id="hs"><option value="0">いない</option><option value="1">いる（70歳未満）</option><option value="2">いる（70歳以上）</option></select></div><p class="aoh">扶養している家族（人数）</p><div class="aod"><label for="f1">16〜18歳・23〜69歳</label><select id="f1"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option></select></div><div class="aod"><label for="f2">19〜22歳</label><select id="f2"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option></select></div><div class="aod"><label for="f3">70歳以上</label><select id="f3"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option></select></div><div class="aod"><label for="f4">同居の親（70歳以上）</label><select id="f4"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option></select></div><p class="aoh">ほかの控除（1年の金額）</p><div class="aod"><label for="k1">ほかの社会保険料</label><div class="row"><input type="number" id="k1" inputmode="numeric" min="0" max="99999999" step="1" value="0"><span>円</span></div></div><div class="aod"><label for="k2">小規模企業共済・iDeCo</label><div class="row"><input type="number" id="k2" inputmode="numeric" min="0" max="99999999" step="1" value="0"><span>円</span></div></div><div class="aod"><label for="k3">生命保険料控除</label><div class="row"><input type="number" id="k3" inputmode="numeric" min="0" max="99999999" step="1" value="0"><span>円</span></div></div><div class="aod"><label for="k4">地震保険料控除</label><div class="row"><input type="number" id="k4" inputmode="numeric" min="0" max="99999999" step="1" value="0"><span>円</span></div></div><div class="aod"><label for="k5">医療費控除</label><div class="row"><input type="number" id="k5" inputmode="numeric" min="0" max="99999999" step="1" value="0"><span>円</span></div></div></div>
   </details>
  </div>
@@ -239,7 +239,7 @@ body{overflow-x:clip}
  <div class="aotw"><table class="aotb"><thead><tr><th></th><th id="o-aoh">青色<span class="aoq">（65万円）</span><b class="aot">1,293,749<i>円</i></b><small class="aotl">税金と保険料の合計</small></th><th id="o-wh">白色<span class="aoq">（控除なし）</span><b class="aot">1,544,619<i>円</i></b><small class="aotl">税金と保険料の合計</small></th></tr></thead><tbody id="o-tb"><tr><td>所得税</td><td class="ao">167,200<i>円</i></td><td>291,200<i>円</i></td></tr><tr><td>住民税</td><td class="ao">324,700<i>円</i></td><td>382,800<i>円</i></td></tr><tr><td>個人事業税</td><td class="ao">105,000<i>円</i></td><td>105,000<i>円</i></td></tr><tr><td>国民健康保険</td><td class="ao">481,809<i>円</i></td><td>550,579<i>円</i></td></tr><tr><td>国民年金</td><td class="ao">215,040<i>円</i></td><td>215,040<i>円</i></td></tr><tr class="nt"><td>手取り</td><td class="ao">3,706,251<i>円</i></td><td>3,455,381<i>円</i></td></tr></tbody></table></div>
  <div class="ch" id="gch" style="margin:0 0 16px"></div>
  <ul>
-  <li id="o-reg">国民健康保険は東京23区の令和8年度の料率で計算しています</li>
+  <li id="o-reg">国民健康保険は東京23区の令和8年度の料率で計算しています（本人1人分）</li>
   <li>所得税は令和8年分の税率と基礎控除で計算しています（復興特別所得税を含む）。75万円を選んだときも同じです。住民税は標準の税率です</li>
   <li>個人事業税は税率5%の業種で、事業主控除290万円を引いて計算しています</li>
   <li>手取りは、売上から経費・家族への給与・税金・社会保険料を引いた本人の分です。家族の税金は含めていません</li>

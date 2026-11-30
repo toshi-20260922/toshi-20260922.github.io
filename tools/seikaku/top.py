@@ -334,8 +334,12 @@ async def main():
         # 3-5 個人事業主の手取り(タブの全部の目盛り)と「よく聞かれること」
         ps = list(range(2000000, 20000001, 100000))
         await go('kojin-zei')
-        dst = await dp.evaluate(SET_INC, [[['reg', 0], ['#s-ao button:nth-child(1)', 'click'], ['#s-age button[data-v="0"]', 'click']], 'inc', ps, ['o-n', 'o-br', 'o-sh', 'o-nr']])
-        chk('行き先 個人事業の条件', await dp.eval_on_selector_all('#s-ao button.on, #s-age button.on', 'bs=>bs.map(b=>b.textContent)'), ['65万円', '40歳未満'])
+        # 2026-11-30 /kojin-zei/ の計算の箱は「青色と白色の比較」になった。売上に利益を入れ、経費0・家族の給与0で青色の列を読む
+        dst = await dp.evaluate('''(vals)=>{var $=function(i){return document.getElementById(i)};$("kh").value=0;$("sj").value=0;
+          return vals.map(function(v){$("ur").value=v;$("ur").dispatchEvent(new Event("input"));
+          var c=[].map.call(document.querySelectorAll("#o-tb tr"),function(r){return r.cells[1].textContent;});
+          return [c[5], c[0]+" "+c[1]+" "+c[2], c[3]+" "+c[4]];});}''', ps)
+        chk('行き先 個人事業の条件', await dp.eval_on_selector_all('#s-ao button.on, #s-age button.on', 'bs=>bs.map(b=>b.dataset.v)'), ['650000', '0'])
         topv = await pg.evaluate(TOP_TAB, [2, ps])
         chk('タブ 個人事業 リンク', topv[0]['link'], ['/kojin-zei/', '個人事業主の手取り早見表を開く →'])
         KO = {}
