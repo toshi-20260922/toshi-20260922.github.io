@@ -151,13 +151,13 @@ body{overflow-x:clip}
 .cn{font-size:12px;line-height:1.6;color:#dfeee8;margin:8px 0 0}
 </style><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><style id="aoc">.aonote{margin:2px 0 6px;font-size:13px;line-height:1.6;color:#b9d3ca}
 #calc .in input#ur,#calc .in input#kh,#calc .in input#sj{width:100%;max-width:260px;height:52px;font-size:22px}
-.aoseg{grid-template-columns:1fr 1fr}.aoseg button{min-height:52px;line-height:1.3}.aoseg button small{display:block;font-size:11px;font-weight:400;margin-top:2px}
+.aoseg{grid-template-columns:repeat(3,1fr)}.aoseg button{min-height:52px;line-height:1.3}.aoseg button small{display:block;font-size:11px;font-weight:400;margin-top:2px}
 .aodt{background:#ffffff12;border-radius:8px;padding:0}.aodt summary{cursor:pointer;font-weight:700;color:#ffffff;padding:14px 12px;min-height:48px;box-sizing:border-box;list-style:none;position:relative;padding-right:36px}.aodt summary::-webkit-details-marker{display:none}.aodt summary:after{content:"＋";position:absolute;right:12px;top:12px;color:#e3b465;font-size:18px}.aodt[open] summary:after{content:"－"}.aodt summary span{display:block;font-size:12px;font-weight:400;color:#e3b465}
 .aodt>p,.aog{padding:0 12px}.aog{display:grid;grid-template-columns:1fr;gap:8px;padding-bottom:14px}.aoh{margin:8px 0 0;font-size:13px;font-weight:700;color:#e3b465}.aod{display:flex;align-items:center;justify-content:space-between;gap:10px}.aod label{font-size:14px!important;line-height:1.4;margin:0!important;flex:1 1 auto}.aod select{width:150px;flex:0 0 150px;font-size:15px;padding:8px}.aod .row{flex:0 0 auto}.aod .row input:is([type=number],.cmn){width:130px!important;min-width:0;font-size:17px!important;padding:6px 8px}
 .aores{background:#ffffff;border-radius:10px;padding:14px 12px;margin:4px 0 12px;text-align:center}.aor1{margin:0;font-size:14px;color:#3d4a48}.aor1 b{font-size:20px;color:#0f3d31;font-variant-numeric:tabular-nums}.aor2{margin:4px 0 0;font-size:16px;font-weight:700;color:#0f3d31;line-height:1.6}.aor2 b{font-size:28px;color:#c25a12;font-variant-numeric:tabular-nums;word-break:keep-all}
 .aotw{margin:0 0 14px}.aotb{width:100%;border-collapse:collapse;background:#ffffff;border-radius:8px;overflow:hidden;font-size:15px;color:#1f2a2a}.aotb th{background:#d2ebe1;color:#0f3d31;font-size:14px;padding:8px 6px;line-height:1.35}.aotb th:first-child{background:#ffffff}.aotb td{padding:9px 8px;border-top:1px solid #e6eaea;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.aotb td:first-child{text-align:left;white-space:normal;font-size:14px;color:#3d4a48}.aotb tr.sm td{font-weight:700;background:#f4f7f6}.aotb tr.nt td{font-weight:700;color:#00775a;background:#e8f4ef}.aotb td.ao{background:#fffbea}.aotb tr.sm td.ao,.aotb tr.nt td.ao{background:#fff3c4}
 #calc *{text-wrap-style:pretty}#calc .seg button,#calc select,#calc .aod input{min-height:44px;box-sizing:border-box}.aotb td:first-child small{white-space:nowrap;font-size:11px}.aotb td:first-child{white-space:nowrap}@media(max-width:399px){#calc.sum{padding:20px 12px}#calc .aot{font-size:15px}#calc .aotb th{padding:8px 3px}#calc .aotb td{padding:9px 4px;font-size:14px}#calc .aotb td:first-child{font-size:13px}.aod select{width:118px;flex-basis:118px}.aod .row input:is([type=number],.cmn){width:112px!important}.aod label{font-size:13px!important}.aotb{font-size:14px}.aotb td{padding:9px 5px}}
-@media(min-width:768px){#calc .in{grid-template-columns:repeat(6,1fr)}#calc .in>div:not(.full){grid-column:span 3}#calc .in .full{grid-column:1/-1}#calc .in .m3{grid-column:span 2;display:flex;flex-direction:column}#calc .in .m3 .row{margin-top:auto}#calc .in .m3 input{max-width:none}.aores,.aotw{max-width:680px;margin-left:auto;margin-right:auto}.aoseg{grid-template-columns:repeat(4,1fr)}.aog{grid-template-columns:1fr 1fr;column-gap:24px}.aoh{grid-column:1/-1}.aotb{font-size:16px}}</style><style id="aolt">#calc.sum{background:#f6faf8;color:#1f2a2a;border:1px solid #dbe8e2;border-radius:12px;padding:28px 20px}
+@media(min-width:768px){#calc .in{grid-template-columns:repeat(6,1fr)}#calc .in>div:not(.full){grid-column:span 3}#calc .in .full{grid-column:1/-1}#calc .in .m3{grid-column:span 2;display:flex;flex-direction:column}#calc .in .m3 .row{margin-top:auto}#calc .in .m3 input{max-width:none}.aores,.aotw{max-width:680px;margin-left:auto;margin-right:auto}.aoseg{grid-template-columns:repeat(3,1fr)}.aog{grid-template-columns:1fr 1fr;column-gap:24px}.aoh{grid-column:1/-1}.aotb{font-size:16px}}</style><style id="aolt">#calc.sum{background:#f6faf8;color:#1f2a2a;border:1px solid #dbe8e2;border-radius:12px;padding:28px 20px}
 #calc .h{color:#1f2a2a;border-bottom:1px solid #dbe8e2}#calc .h span{background:#00775a;color:#ffffff}
 #calc .in label,#calc .in .row span{color:#1f2a2a;font-size:15px}
 #calc .aonote{color:#5b6666}
@@ -186,7 +186,7 @@ body{overflow-x:clip}
 </section>
 
 <div class="sum" id="calc">
- <div class="h"><span>結論</span>青色と白色の税金を比べます</div>
+ <div class="h"><span>計算</span>青色申告と白色申告で税金を比べます</div>
  <div class="in">
   <div class="full m3">
    <label for="ur">1年間の売上</label>
@@ -201,10 +201,10 @@ body{overflow-x:clip}
    <div class="row"><input type="number" id="sj" inputmode="numeric" min="0" max="999999999" step="1" value="0"><span>円</span></div>
   </div>
   <div class="full">
-   <label>青色申告特別控除</label>
-   <div class="seg aoseg" id="s-ao"><button type="button" data-v="750000">75万円<small>令和9年分から</small></button><button type="button" class="on" data-v="650000">65万円<small>令和8年分</small></button><button type="button" data-v="550000">55万円<small>紙で申告</small></button><button type="button" data-v="100000">10万円<small>簡単な帳簿</small></button></div>
+   <label>青色申告特別控除を選んでください</label>
+   <div class="seg aoseg" id="s-ao"><button type="button" class="on" data-v="650000">65万円<small>電子申告</small></button><button type="button" data-v="550000">55万円<small>紙で申告</small></button><button type="button" data-v="100000">10万円<small>簡単な帳簿</small></button></div>
   </div>
-  <details class="full aodt" id="kojo"><summary>住所・年齢・家族の控除を変える<span id="kj-sum">東京都千代田区・40歳未満・控除なし</span></summary>
+  <details class="full aodt" id="kojo"><summary>条件を変える（住所・年齢・家族・控除）<span id="kj-sum">東京都千代田区・40歳未満・控除なし</span></summary>
 <div class="aoj">
   <div>
    <label for="pref-m">都道府県</label>
@@ -230,7 +230,7 @@ body{overflow-x:clip}
    <div class="seg" id="s-age"><button type="button" class="on" data-v="0">40歳未満</button><button type="button" data-v="1">40〜59歳</button></div>
   </div>
 </div>
-   <p class="aoh" style="padding:0 12px">家族と控除</p>
+   
    <p class="aonote">国民健康保険と国民年金は自動で控除しています。ほかにあるものだけ入力します。生命保険料と地震保険料は、所得税の控除額を入力します。家族に給与を払っているときは、配偶者控除を受けられないので配偶者の欄は選べません。</p>
    <div class="aog"><div class="aod"><label for="hs">配偶者（収入なし）</label><select id="hs"><option value="0">いない</option><option value="1">いる（70歳未満）</option><option value="2">いる（70歳以上）</option></select></div><p class="aoh">扶養している家族（人数）</p><div class="aod"><label for="f1">16〜18歳・23〜69歳</label><select id="f1"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option></select></div><div class="aod"><label for="f2">19〜22歳</label><select id="f2"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option></select></div><div class="aod"><label for="f3">70歳以上</label><select id="f3"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option></select></div><div class="aod"><label for="f4">同居の親（70歳以上）</label><select id="f4"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option></select></div><p class="aoh">ほかの控除（1年の金額）</p><div class="aod"><label for="k1">ほかの社会保険料</label><div class="row"><input type="number" id="k1" inputmode="numeric" min="0" max="99999999" step="1" value="0"><span>円</span></div></div><div class="aod"><label for="k2">小規模企業共済・iDeCo</label><div class="row"><input type="number" id="k2" inputmode="numeric" min="0" max="99999999" step="1" value="0"><span>円</span></div></div><div class="aod"><label for="k3">生命保険料控除</label><div class="row"><input type="number" id="k3" inputmode="numeric" min="0" max="99999999" step="1" value="0"><span>円</span></div></div><div class="aod"><label for="k4">地震保険料控除</label><div class="row"><input type="number" id="k4" inputmode="numeric" min="0" max="99999999" step="1" value="0"><span>円</span></div></div><div class="aod"><label for="k5">医療費控除</label><div class="row"><input type="number" id="k5" inputmode="numeric" min="0" max="99999999" step="1" value="0"><span>円</span></div></div></div>
   </details>
@@ -240,7 +240,8 @@ body{overflow-x:clip}
  <div class="ch" id="gch" style="margin:0 0 16px"></div>
  <ul>
   <li id="o-reg">国民健康保険は東京23区の令和8年度の料率で計算しています（本人1人分）</li>
-  <li>所得税は令和8年分の税率と基礎控除で計算しています（復興特別所得税を含む）。75万円を選んだときも同じです。住民税は標準の税率です</li>
+  <li>所得税は令和8年分の税率と基礎控除で計算しています（復興特別所得税を含む）。住民税は標準の税率です</li>
+  <li>令和9年分からは、条件を満たすと青色申告特別控除が75万円になります</li>
   <li>個人事業税は税率5%の業種で、事業主控除290万円を引いて計算しています</li>
   <li>手取りは、売上から経費・家族への給与・税金・社会保険料を引いた本人の分です。家族の税金は含めていません</li>
  </ul>

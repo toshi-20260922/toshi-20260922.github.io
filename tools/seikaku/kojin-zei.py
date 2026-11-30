@@ -195,7 +195,7 @@ async def body(pg):
     for a in RG:
         if a['s'] in OFF:
             chk('公式ページの料率 ' + a['s'], a['p'], OFF[a['s']])
-    # 2 画面の結果(59の地域×青色4通り×年齢2通り×利益。白色の列と差の一言も)
+    # 2 画面の結果(59の地域×青色3通り×年齢2通り×利益。白色の列と差の一言も)
     def look(R, ao, old, cases, got):
         nonlocal n, bad
         for c, t in zip(cases, got):
@@ -213,7 +213,7 @@ async def body(pg):
                 if bad < 40: print('NG', R['s'], ao, old, c, g2, w2, t['sa'], ws)
     GS = [430000, 740000, 1000000, 4890000, 6550000, 23500000, 24000000, 24500000, 25000000]
     for ri, R in enumerate(regions.REG):
-        for ao in (750000, 650000, 550000, 100000):
+        for ao in (650000, 550000, 100000):   # 75万円は令和9年分からなので選べない(2026-11-30 本人「まだ75万円控除は使えないのでは？」)
             for old in (0, 1):
                 As = [0, 1, 99999, 2000000, 2899999, 2900000, 2901000, 3000000, 5000000, 5550000, 7210000, 8890000, 11500000, 15000000, 20000000, 30000000, 50000000]
                 for g in GS:
@@ -278,6 +278,7 @@ async def body(pg):
     chk('箱の既定 表', [(x[0], d(x[1]), d(x[2])) for x in tb0],
         [(l, A0[k], B0[k]) for l, k in (('所得税', 'it'), ('住民税', 'ju'), ('個人事業税', 'jg'), ('国民健康保険', 'kk'), ('国民年金', 'nen'), ('手取り', 'net'))])
     chk('箱の既定 合計', [d(re.sub(r'<[^>]+>', '', re.search(r'id="%s">.*?<b class="aot">(.*?)</b>' % i, html).group(1))) for i in ('o-aoh', 'o-wh')], [A0['tot'], B0['tot']])
+    chk('75万円の選択肢が無い', ('data-v="750000"' in html, '令和9年分からは、条件を満たすと青色申告特別控除が75万円になります' in html), (False, True))
     chk('箱の既定 地域', re.search(r'id="o-reg">(.*?)</li>', html).group(1), '国民健康保険は%sの令和8年度の料率で計算しています（本人1人分）' % regions.REG[0]['s'])
     # 4-2 青色申告特別控除の表(手で書いた5行。65万円の手取りと、55万円・10万円・白色のときに減る額)
     ab = await pg.evaluate('()=>[].map.call(document.querySelectorAll(":is(#ao ~ .tw):not(#ao ~ .tw ~ .tw) tbody tr"),function(r){return [].map.call(r.cells,function(c){return c.textContent;});})')
