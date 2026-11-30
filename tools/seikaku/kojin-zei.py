@@ -104,16 +104,76 @@ def ref(R, a, ao, old):
     it, ju, jg = shotokuzei(g, sh), juminzei(g, sh), jigyozei(a)
     return dict(k=k, sh=sh, it=it, ju=ju, jg=jg, tax=it + ju + jg, net=a - it - ju - jg - sh)
 
+
+# 2026-11-30 計算の箱を「青色と白色の比較」に作り直した(弥生の個人事業主のかんたん税金計算と同じ入力)。
+# 原本(2026-11-30 確かめた):
+#   国税庁 No.2075 青色事業専従者給与と事業専従者控除(白色:配偶者86万円か「専従者控除前の事業所得÷(専従者数+1)」の少ない方)
+#     https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2075.htm
+#   国税庁 No.1191 配偶者控除(合計所得900万円以下38万円・950万円以下26万円・1,000万円以下13万円。70歳以上48万・32万・16万)
+#   国税庁 No.1180 扶養控除(一般38万円・特定63万円・老人48万円・同居老親等58万円)
+#   住民税の配偶者控除33万・22万・11万(老人38万・26万・13万)・扶養控除33万・45万・38万・45万・調整控除の人的控除の差(基礎5万・配偶者5万/4万/2万・老人10万/6万/3万・一般5万・特定18万・老人10万・同居老親13万)
+#     https://www.tax.metro.tokyo.lg.jp/kazei/life/kojin_ju
+#   財務省「令和8年度税制改正の解説」(75万円は令和9年分から。複式簿記・e-Tax・優良な電子帳簿か請求書などの自動連携)
+#     https://www.mof.go.jp/tax_policy/summary/tins/r8kaiseinoukan.pdf
+#   生命保険料控除の住民税への置き換えは、所得税の控除額の12分の7(上限7万円)とした概算。地震保険料控除は所得税の額の2分の1(上限2.5万円)
+def jin(g, sp, n):
+    """配偶者と扶養。所得税の控除・住民税の控除・調整控除の人的控除の差・人数"""
+    I = J = 0; D = 50000
+    if sp:
+        k = 0 if g <= 9000000 else (1 if g <= 9500000 else (2 if g <= 10000000 else 3))
+        Ii = ([480000, 320000, 160000, 0] if sp == 2 else [380000, 260000, 130000, 0])[k]
+        Jj = ([380000, 260000, 130000, 0] if sp == 2 else [330000, 220000, 110000, 0])[k]
+        I += Ii; J += Jj; D += Ii - Jj
+    n1, n2, n3, n4 = n
+    I += n1 * 380000 + n2 * 630000 + n3 * 480000 + n4 * 580000
+    J += n1 * 330000 + n2 * 450000 + n3 * 380000 + n4 * 450000
+    D += n1 * 50000 + n2 * 180000 + n3 * 100000 + n4 * 130000
+    return I, J, D, (1 if sp else 0) + n1 + n2 + n3 + n4
+
+def one(R, S, E, W, aoc, old, sp=0, n=(0, 0, 0, 0), k=(0, 0, 0, 0, 0)):
+    """aoc は青色申告特別控除。白色は -1"""
+    pre = max(0, S - E)
+    staff = min(W, pre) if aoc >= 0 else (min(860000, pre // 2) if W > 0 else 0)
+    p1 = pre - staff
+    P = max(0, p1 - (min(aoc, p1) if aoc >= 0 else 0))
+    kk = kokuho(R, P, old); sh = kk + NEN
+    if W > 0: sp = 0
+    I, J, D, cnt = jin(P, sp, n)
+    k1, k2, k3, k4, k5 = k
+    k3 = min(120000, k3); k4 = min(50000, k4)
+    si = k1 + k2 + k3 + k4 + k5
+    sj = k1 + k2 + min(70000, (k3 * 7 * 2 + 12) // 24) + k4 // 2 + k5
+    t = max(0, P - sh - si - I - step(KISO, P)) // 1000 * 1000
+    for top, r, dd in SOKUSAN:
+        if top is None or t <= top:
+            b = t * r // 100 - dd
+            break
+    it = max(0, b) * rates.FUKKO_NUM // rates.FUKKO_DEN // 100 * 100
+    hi = 350000 * (1 + cnt) + 100000 + 320000 if cnt else 450000
+    if P <= hi:
+        ju = 0
+    else:
+        tj = max(0, P - sh - sj - step(JKISO, P) - J) // 1000 * 1000
+        x = 0 if P > 25000000 else (min(D, tj) if tj <= 2000000 else max(D - (tj - 2000000), 50000))
+        ju = max(0, tj * 6 // 100 - x * 3 // 100) // 100 * 100 + max(0, tj * 4 // 100 - x * 2 // 100) // 100 * 100 + 5000
+    jg = jigyozei(p1)
+    tot = it + ju + jg + kk + NEN
+    return dict(it=it, ju=ju, jg=jg, kk=kk, nen=NEN, tot=tot, net=S - E - W - tot)
+
 def half_up(fr):
     return (fr.numerator * 2 + fr.denominator) // (2 * fr.denominator)
 
 def d(t):
     return int(''.join(c for c in t if c.isdigit()) or 0)
 
-READ = '''([ri,ao,old,as])=>{''' + PICK_JS + '''(ri);
+READ = '''([ri,ao,old,cs])=>{''' + PICK_JS + '''(ri);
  document.querySelector('#s-ao button[data-v="'+ao+'"]').click();document.querySelector('#s-age button[data-v="'+old+'"]').click();
- var inc=document.getElementById("inc"),o=[];as.forEach(function(a){inc.value=a;inc.dispatchEvent(new Event("input"));
-  o.push(["o-n","o-t","o-s","o-br","o-sh","o-nr"].map(function(i){return document.getElementById(i).textContent;}));});return o;}'''
+ var o=[],ids=["ur","kh","sj","hs","f1","f2","f3","f4","k1","k2","k3","k4","k5"];cs.forEach(function(c){ids.forEach(function(id,i){document.getElementById(id).value=c[i];});
+  document.getElementById("ur").dispatchEvent(new Event("input"));
+  o.push({tb:[].map.call(document.querySelectorAll("#o-tb tr"),function(r){return [].map.call(r.cells,function(x){return x.textContent;});}),
+   ah:document.getElementById("o-aoh").textContent,wh:document.getElementById("o-wh").textContent,sa:document.getElementById("o-sa").textContent,ri:document.getElementById("o-ri").textContent});});return o;}'''
+def cs(S, E=0, W=0, sp=0, n=(0, 0, 0, 0), k=(0, 0, 0, 0, 0)):
+    return [S, E, W, sp] + list(n) + list(k)
 
 async def body(pg):
     n = bad = 0
@@ -135,29 +195,55 @@ async def body(pg):
     for a in RG:
         if a['s'] in OFF:
             chk('公式ページの料率 ' + a['s'], a['p'], OFF[a['s']])
-    # 2 画面の結果
+    # 2 画面の結果(59の地域×青色4通り×年齢2通り×利益。白色の列と差の一言も)
+    def look(R, ao, old, cases, got):
+        nonlocal n, bad
+        for c, t in zip(cases, got):
+            S, E, W, sp = c[0], c[1], c[2], c[3]; nn = tuple(c[4:8]); kk = tuple(c[8:13])
+            A = one(R, S, E, W, ao, old, sp, nn, kk); B = one(R, S, E, W, -1, old, sp, nn, kk); n += 1
+            rows = [[d(x) if i else x for i, x in enumerate(r)] for r in t['tb']]
+            g2 = ([r[0] for r in rows], [r[1] for r in rows], [r[2] for r in rows], d(t['ah'].split('）')[-1]), d(t['wh'].split('）')[-1]), d(t['ri']))
+            w2 = (['所得税', '住民税', '個人事業税', '国民健康保険', '国民年金', '手取り'],
+                  [A['it'], A['ju'], A['jg'], A['kk'], NEN, A['net'] if A['net'] >= 0 else -A['net']],
+                  [B['it'], B['ju'], B['jg'], B['kk'], NEN, B['net'] if B['net'] >= 0 else -B['net']], A['tot'], B['tot'], max(0, S - E - W))
+            gap = B['tot'] - A['tot']
+            ws = ('青色申告なら、白色申告より年 %s円少なくなります' % format(gap, ',')) if gap > 0 else (('この条件では白色申告のほうが年 %s円少なくなります' % format(-gap, ',')) if gap < 0 else 'この条件では青色申告と白色申告で差がありません')
+            if g2 != w2 or t['sa'] != ws:
+                bad += 1
+                if bad < 40: print('NG', R['s'], ao, old, c, g2, w2, t['sa'], ws)
     GS = [430000, 740000, 1000000, 4890000, 6550000, 23500000, 24000000, 24500000, 25000000]
     for ri, R in enumerate(regions.REG):
-        for ao in (650000, 100000, 0):
+        for ao in (750000, 650000, 550000, 100000):
             for old in (0, 1):
-                As = [0, 1, 99999, 2000000, 2899999, 2900000, 2900999, 2901000, 2999999, 3000000, 5000000, 5540000, 5550000,
-                      7200000, 7210000, 8000000, 8890000, 8900000, 11490000, 11500000, 15000000, 20000000, 30000000, 50000000]
+                As = [0, 1, 99999, 2000000, 2899999, 2900000, 2901000, 3000000, 5000000, 5550000, 7210000, 8890000, 11500000, 15000000, 20000000, 30000000, 50000000]
                 for g in GS:
-                    As += [g + ao - 1, g + ao, g + ao + 1, g + ao + 1000]
-                As += list(range(1830000, 20000000, 371000))
-                got = await pg.evaluate(READ, [ri, ao, old, As])
-                for a, t in zip(As, got):
-                    e = ref(R, a, ao, old); n += 1
-                    br = [d(x) for x in re.findall(r'[0-9,]+円', t[3])]
-                    sh = [d(x) for x in re.findall(r'[0-9,]+円', t[4])]
-                    pct = half_up(Fraction(e['net'] * 100, a)) if a else 0
-                    g2 = (-d(t[0]) if t[0].startswith('-') else d(t[0]), d(t[1]), d(t[2]), br, sh, t[5])
-                    w2 = (e['net'], e['tax'], e['sh'], [e['it'], e['ju'], e['jg']], [e['k'], NEN], '利益の%d%%' % pct)
-                    if g2 != w2:
-                        bad += 1
-                        if bad < 40: print('NG', R['s'], a, ao, old, g2, w2)
+                    As += [g + ao - 1, g + ao, g + ao + 1, g - 1, g, g + 1]
+                As += list(range(1830000, 20000000, 997000))
+                cases = [cs(a) for a in As]
+                got = await pg.evaluate(READ, [ri, ao, old, cases])
+                look(R, ao, old, cases, got)
+    # 2-2 経費・専従者給与・配偶者と扶養・ほかの控除(東京23区・大阪市・横浜市)
+    for ri in (0, 8, 15):
+        R = regions.REG[ri]
+        cases = []
+        for S, E in ((8000000, 3000000), (3000000, 500000), (15000000, 2000000), (1200000, 200000)):
+            for W in (0, 600000, 1200000, 3000000, 20000000):
+                cases.append(cs(S, E, W))
+            for sp in (1, 2):
+                cases.append(cs(S, E, 0, sp))
+                cases.append(cs(S, E, 900000, sp))
+            for nn in ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1), (2, 1, 1, 1), (4, 4, 4, 4)):
+                cases.append(cs(S, E, 0, 1, nn))
+            for kk in ((300000, 0, 0, 0, 0), (0, 840000, 0, 0, 0), (0, 0, 120000, 0, 0), (0, 0, 80000, 50000, 0), (0, 0, 0, 0, 150000), (100000, 276000, 90000, 30000, 200000)):
+                cases.append(cs(S, E, 0, 0, (0, 0, 0, 0), kk))
+        for S in (9100000, 9600000, 10100000, 26000000):   # 配偶者控除が減る所得
+            cases.append(cs(S + 650000, 0, 0, 1)); cases.append(cs(S + 650000, 0, 0, 2))
+        for ao in (650000, 100000):
+            for old in (0, 1):
+                got = await pg.evaluate(READ, [ri, ao, old, cases])
+                look(R, ao, old, cases, got)
     # 3 はじめの形に戻して、JS が作る表(11行)
-    await pg.evaluate(READ, [0, 650000, 0, [5000000]])
+    await pg.evaluate(READ, [0, 650000, 0, [cs(5000000)]])
     TK = regions.REG[0]
     rows = await pg.evaluate('()=>[].map.call(document.querySelectorAll("#tb tr"),function(r){return [].map.call(r.cells,function(c){return c.textContent;});})')
     chk('JS の表の行数', len(rows), 11)
@@ -182,18 +268,17 @@ async def body(pg):
             want = [e['it'], e['ju'], e['jg'], e['k'], NEN, tot, e['net'], half_up(Fraction(e['net'], 12)), '%d.%d%%' % (p10 // 10, p10 % 10)]
             chk('表%d %s' % (old, r[0]), [d(x) for x in r[1:9]] + [r[9]], want)
     chk('trNone の残り', html.count('trNone'), 0)
-    # 4-0 計算の箱に直に書いた既定の結果(JS が動く前の HTML)。既定は東京23区・利益500万円・青色65万円・40歳未満
-    e0 = ref(regions.REG[0], d(re.search(r'id="inc"[^>]*value="(\d+)"', html).group(1)), 650000, 0)
-    def raw(i):
-        return re.sub(r'<[^>]+>', '', re.search(r'id="%s">(.*?)</(?:b|em|li)>' % i, html).group(1))
-    chk('既定の入力', re.search(r'id="inc"[^>]*value="(\d+)"', html).group(1), '5000000')
-    chk('箱の既定 手取り', raw('o-n'), f(e0['net']) + '円')
-    chk('箱の既定 手取り率', raw('o-nr'), '利益の%d%%' % half_up(Fraction(e0['net'] * 100, 5000000)))
-    chk('箱の既定 税金', raw('o-t'), f(e0['tax']) + '円')
-    chk('箱の既定 社会保険料', raw('o-s'), f(e0['sh']) + '円')
-    chk('箱の既定 税金の内訳', raw('o-br'), '税金の内訳は、所得税%s円・住民税%s円・個人事業税%s円です' % (f(e0['it']), f(e0['ju']), f(e0['jg'])))
-    chk('箱の既定 社会保険料の内訳', raw('o-sh'), '社会保険料は、国民健康保険%s円と国民年金%s円です' % (f(e0['k']), f(NEN)))
-    chk('箱の既定 地域', raw('o-reg'), '国民健康保険は%sの令和8年度の料率で計算しています' % regions.REG[0]['s'])
+    # 4-0 計算の箱に直に書いた既定の結果(JS が動く前の HTML)。既定は東京23区・売上800万円・経費300万円・青色65万円・40歳未満
+    dS = d(re.search(r'id="ur"[^>]*value="(\d+)"', html).group(1)); dE = d(re.search(r'id="kh"[^>]*value="(\d+)"', html).group(1))
+    chk('既定の入力', (dS, dE), (8000000, 3000000))
+    A0 = one(regions.REG[0], dS, dE, 0, 650000, 0); B0 = one(regions.REG[0], dS, dE, 0, -1, 0)
+    sa0 = re.sub(r'<[^>]+>', '', re.search(r'id="o-sa">(.*?)</p>', html).group(1))
+    chk('箱の既定 差の一言', sa0, '青色申告なら、白色申告より年 %s円少なくなります' % f(B0['tot'] - A0['tot']))
+    tb0 = re.findall(r'<td>([^<]*)</td><td class="ao">([0-9,]+)<i>円</i></td><td>([0-9,]+)<i>円</i></td>', re.search(r'id="o-tb">(.*?)</tbody>', html).group(1))
+    chk('箱の既定 表', [(x[0], d(x[1]), d(x[2])) for x in tb0],
+        [(l, A0[k], B0[k]) for l, k in (('所得税', 'it'), ('住民税', 'ju'), ('個人事業税', 'jg'), ('国民健康保険', 'kk'), ('国民年金', 'nen'), ('手取り', 'net'))])
+    chk('箱の既定 合計', [d(re.sub(r'<[^>]+>', '', re.search(r'id="%s">.*?<b class="aot">(.*?)</b>' % i, html).group(1))) for i in ('o-aoh', 'o-wh')], [A0['tot'], B0['tot']])
+    chk('箱の既定 地域', re.search(r'id="o-reg">(.*?)</li>', html).group(1), '国民健康保険は%sの令和8年度の料率で計算しています（本人1人分）' % regions.REG[0]['s'])
     # 4-2 青色申告特別控除の表(手で書いた5行。65万円の手取りと、55万円・10万円・白色のときに減る額)
     ab = await pg.evaluate('()=>[].map.call(document.querySelectorAll(":is(#ao ~ .tw):not(#ao ~ .tw ~ .tw) tbody tr"),function(r){return [].map.call(r.cells,function(c){return c.textContent;});})')
     chk('青色の表の利益の並び', [d(r[0]) for r in ab], [300, 500, 700, 1000, 1500])
@@ -204,11 +289,11 @@ async def body(pg):
     # 4-3 黄色の行は、入力した利益を超えない中でいちばん近い行
     RW = [200, 300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1500]
     for a in (1990000, 2000000, 5990000, 6000000, 14990000, 15000000, 50000000):
-        hit = await pg.evaluate('''(a)=>{var inc=document.getElementById("inc");inc.value=a;inc.dispatchEvent(new Event("input"));
+        hit = await pg.evaluate('''(a)=>{var u=document.getElementById("ur");document.getElementById("kh").value=0;document.getElementById("sj").value=0;u.value=a;u.dispatchEvent(new Event("input"));
           var t=[].map.call(document.querySelectorAll("#tb tr.hit"),function(r){return r.cells[0].textContent;});return t;}''', a)
         w = [x for x in RW if x * 10000 <= a]
         chk('黄色の行 %d' % a, [d(x) for x in hit], w[-1:])
-    await pg.evaluate(READ, [0, 650000, 0, [5000000]])
+    await pg.evaluate(READ, [0, 650000, 0, [cs(5000000)]])
     pass   # 黄色の文は2026-11-25に消した
     has('均等割と森林環境税', '均等割と森林環境税が合わせて5,000円')
     # 5 本文の数字(東京23区・青色65万円・40歳未満)
