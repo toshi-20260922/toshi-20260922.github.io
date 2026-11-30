@@ -201,7 +201,7 @@ body{overflow-x:clip}
    <div class="row"><input type="number" id="sj" inputmode="numeric" min="0" max="999999999" step="1" value="0"><span>円</span></div>
   </div>
   <div class="full">
-   <label>比べる青色申告特別控除</label>
+   <label>青色申告特別控除</label>
    <div class="seg aoseg" id="s-ao"><button type="button" data-v="750000">75万円<small>令和9年分から</small></button><button type="button" class="on" data-v="650000">65万円<small>令和8年分</small></button><button type="button" data-v="550000">55万円<small>紙で申告</small></button><button type="button" data-v="100000">10万円<small>簡単な帳簿</small></button></div>
   </div>
   <details class="full aodt" id="kojo"><summary>住所・年齢・家族の控除を変える<span id="kj-sum">東京都千代田区・40歳未満・控除なし</span></summary>
@@ -236,7 +236,7 @@ body{overflow-x:clip}
   </details>
  </div>
  <div class="aores"><p class="aor1">利益 <b id="o-ri">5,000,000</b>円で</p><p class="aor2" id="o-sa">青色申告なら、白色申告より<br>年 <b>250,870</b>円少なくなります</p></div>
- <div class="aotw"><table class="aotb"><thead><tr><th></th><th id="o-aoh">青色<span class="aoq">（65万円）</span><b class="aot">1,293,749<i>円</i></b><small class="aotl">税金と保険料の合計</small></th><th id="o-wh">白色<span class="aoq">（控除なし）</span><b class="aot">1,544,619<i>円</i></b><small class="aotl">税金と保険料の合計</small></th></tr></thead><tbody id="o-tb"><tr><td>所得税</td><td class="ao">167,200<i>円</i></td><td>291,200<i>円</i></td></tr><tr><td>住民税</td><td class="ao">324,700<i>円</i></td><td>382,800<i>円</i></td></tr><tr><td>個人事業税</td><td class="ao">105,000<i>円</i></td><td>105,000<i>円</i></td></tr><tr><td>国民健康保険</td><td class="ao">481,809<i>円</i></td><td>550,579<i>円</i></td></tr><tr><td>国民年金</td><td class="ao">215,040<i>円</i></td><td>215,040<i>円</i></td></tr><tr class="nt"><td>手取り</td><td class="ao">3,706,251<i>円</i></td><td>3,455,381<i>円</i></td></tr></tbody></table></div>
+ <div class="aotw"><table class="aotb"><thead><tr><th></th><th id="o-aoh">青色<span class="aoq">（65万円）</span><b class="aot">1,293,749<i>円</i></b><small class="aotl">税金と保険料の合計</small></th><th id="o-wh">白色<span class="aoq">（特別控除なし）</span><b class="aot">1,544,619<i>円</i></b><small class="aotl">税金と保険料の合計</small></th></tr></thead><tbody id="o-tb"><tr><td>所得税</td><td class="ao">167,200<i>円</i></td><td>291,200<i>円</i></td></tr><tr><td>住民税</td><td class="ao">324,700<i>円</i></td><td>382,800<i>円</i></td></tr><tr><td>個人事業税</td><td class="ao">105,000<i>円</i></td><td>105,000<i>円</i></td></tr><tr><td>国民健康保険</td><td class="ao">481,809<i>円</i></td><td>550,579<i>円</i></td></tr><tr><td>国民年金</td><td class="ao">215,040<i>円</i></td><td>215,040<i>円</i></td></tr><tr class="nt"><td>手取り</td><td class="ao">3,706,251<i>円</i></td><td>3,455,381<i>円</i></td></tr></tbody></table></div>
  <div class="ch" id="gch" style="margin:0 0 16px"></div>
  <ul>
   <li id="o-reg">国民健康保険は東京23区の令和8年度の料率で計算しています（本人1人分）</li>
@@ -509,7 +509,7 @@ function render(){
  var S=iv("ur"),E=iv("kh"),W=iv("sj"),D=deds(),A=one(S,E,W,ao,D),B=one(S,E,W,-1,D),gap=B.tot-A.tot;
  document.getElementById("o-ri").textContent=f(Math.max(0,S-E-W));
  document.getElementById("o-sa").innerHTML=gap>0?"青色申告なら、白色申告より<br>年 <b>"+f(gap)+"</b>円少なくなります":(gap<0?"この条件では白色申告のほうが<br>年 <b>"+f(-gap)+"</b>円少なくなります":"この条件では<br>青色申告と白色申告で差がありません");
- document.getElementById("o-aoh").innerHTML="青色<span class=\"aoq\">（"+(ao/10000)+"万円）</span><b class=\"aot\">"+f(A.tot)+"<i>円</i></b><small class=\"aotl\">税金と保険料の合計</small>";document.getElementById("o-wh").innerHTML="白色<span class=\"aoq\">（控除なし）</span><b class=\"aot\">"+f(B.tot)+"<i>円</i></b><small class=\"aotl\">税金と保険料の合計</small>";
+ document.getElementById("o-aoh").innerHTML="青色<span class=\"aoq\">（"+(ao/10000)+"万円）</span><b class=\"aot\">"+f(A.tot)+"<i>円</i></b><small class=\"aotl\">税金と保険料の合計</small>";document.getElementById("o-wh").innerHTML="白色<span class=\"aoq\">（特別控除なし）</span><b class=\"aot\">"+f(B.tot)+"<i>円</i></b><small class=\"aotl\">税金と保険料の合計</small>";
  var R=[["所得税","it"],["住民税","ju"],["個人事業税","jg"],["国民健康保険","kk"],["国民年金","nen"]],h="";
  R.forEach(function(r){h+="<tr><td>"+r[0]+"</td><td class=\"ao\">"+f(A[r[1]])+"<i>円</i></td><td>"+f(B[r[1]])+"<i>円</i></td></tr>";});
  h+="<tr class=\"nt\"><td>手取り</td><td class=\"ao\">"+f(A.net)+"<i>円</i></td><td>"+f(B.net)+"<i>円</i></td></tr>";
