@@ -166,7 +166,7 @@ body{overflow-x:clip}
 #calc .seg button{color:#004d3c;background:#ffffff;border:1.5px solid #b9d3ca}#calc .seg button.on{color:#ffffff;background:#00775a;border-color:#00775a}#calc .seg button.on small{color:#e8f4ef}#calc .seg button small{color:#5b6666}
 #calc .aodt{background:#ffffff;border:1px solid #dbe8e2}#calc .aodt summary{color:#004d3c}#calc .aodt summary:after{color:#00775a}#calc .aodt summary span{color:#5b6666}#calc .aoh{color:#00775a}
 #calc .aores{border:1px solid #dbe8e2}#calc .aotb{border:1px solid #dbe8e2}
-#calc ul{color:#3d4a48}#calc li::marker{color:#00775a}#calc .cust .cn,#calc .cg span{color:#3d4a48}#calc .ch p{color:#004d3c!important}#calc .ch svg{border:1px solid #dbe8e2;background:#ffffff!important}#calc .ch text{fill:#5b6666}#calc .ch line{stroke:#e3e8e6}#calc .ch polyline{stroke:#00775a}#calc .ch circle{fill:#ffffff;stroke:#c25a12}#calc .aotb th,#calc .aotb td{border:0;border-top:1px solid #e6eaea}#calc .aotb th+th,#calc .aotb td+td{border-left:1px solid #e6eaea}</style></head>
+#calc ul{color:#3d4a48}#calc li::marker{color:#00775a}#calc .cust .cn,#calc .cg span{color:#3d4a48}#calc .ch p{color:#004d3c!important}#calc .ch svg{border:1px solid #dbe8e2;background:#ffffff!important}#calc .ch text{fill:#5b6666}#calc .ch line{stroke:#e3e8e6}#calc .ch polyline{stroke:#00775a}#calc .ch circle{fill:#ffffff;stroke:#c25a12}#calc .aoq{display:block}#calc .ch{max-width:680px;margin-left:auto!important;margin-right:auto!important}#calc .ch p{font-size:15px!important}@media(min-width:768px){#calc .ch text{font-size:8px}#calc .aoq{display:inline}#calc .aores,#calc .aotw,#calc .ch{max-width:520px}#calc .aotb td:first-child{width:38%}}#calc .aotb th,#calc .aotb td{border:0;border-top:1px solid #e6eaea}#calc .aotb th+th,#calc .aotb td+td{border-left:1px solid #e6eaea}</style></head>
 <body>
 <header class="hd"><div class="wrap">
  <a class="logo" href="/"><img src="/img/top/logo.png" alt="" width="35" height="38" loading="eager"><span class="lgt"><b>TaxTable</b><small>タックステーブル</small></span></a>
@@ -186,7 +186,7 @@ body{overflow-x:clip}
 </section>
 
 <div class="sum" id="calc">
- <div class="h"><span>結論</span>売上と経費を入力すると、青色申告と白色申告の税金・国民健康保険料・手取りを並べて表示します</div>
+ <div class="h"><span>結論</span>青色申告と白色申告の税金と手取りを比べます</div>
  <div class="in">
   <div class="full m3">
    <label for="ur">1年間の売上</label>
@@ -233,7 +233,7 @@ body{overflow-x:clip}
   </details>
  </div>
  <div class="aores"><p class="aor1">利益 <b id="o-ri">5,000,000</b>円で</p><p class="aor2" id="o-sa">青色申告なら、白色申告より<br>年 <b>0</b>円少なくなります</p></div>
- <div class="aotw"><table class="aotb"><thead><tr><th></th><th id="o-aoh">青色<br>65万円</th><th>白色</th></tr></thead><tbody id="o-tb"></tbody></table></div>
+ <div class="aotw"><table class="aotb"><thead><tr><th></th><th id="o-aoh">青色<span class="aoq">（65万円）</span></th><th>白色</th></tr></thead><tbody id="o-tb"></tbody></table></div>
  <div class="ch" id="gch" style="margin:0 0 16px"></div>
  <ul>
   <li id="o-reg">国民健康保険は東京23区の令和8年度の料率で計算しています</li>
@@ -506,7 +506,7 @@ function render(){
  var S=iv("ur"),E=iv("kh"),W=iv("sj"),D=deds(),A=one(S,E,W,ao,D),B=one(S,E,W,-1,D),gap=B.tot-A.tot;
  document.getElementById("o-ri").textContent=f(Math.max(0,S-E-W));
  document.getElementById("o-sa").innerHTML=gap>0?"青色申告なら、白色申告より<br>年 <b>"+f(gap)+"</b>円少なくなります":(gap<0?"この条件では白色申告のほうが<br>年 <b>"+f(-gap)+"</b>円少なくなります":"この条件では<br>青色申告と白色申告で差がありません");
- document.getElementById("o-aoh").innerHTML="青色<br>"+(ao/10000)+"万円";
+ document.getElementById("o-aoh").innerHTML="青色<span class=\"aoq\">（"+(ao/10000)+"万円）</span>";
  var R=[["所得税<br><small>復興特別所得税を含む</small>","it"],["住民税","ju"],["個人事業税","jg"],["国民健康保険","kk"],["国民年金","nen"]],h="";
  R.forEach(function(r){h+="<tr><td>"+r[0]+"</td><td class=\"ao\">"+f(A[r[1]])+"円</td><td>"+f(B[r[1]])+"円</td></tr>";});
  h+="<tr class=\"sm\"><td>合計</td><td class=\"ao\">"+f(A.tot)+"円</td><td>"+f(B.tot)+"円</td></tr><tr class=\"nt\"><td>手取り</td><td class=\"ao\">"+f(A.net)+"円</td><td>"+f(B.net)+"円</td></tr>";
