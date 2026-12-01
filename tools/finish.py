@@ -110,7 +110,8 @@ FSX = ('<style id="fsxc">.fsb{display:inline-block;margin:8px 0 6px;padding:6px 
 
 # 答えの列だけの表(tools/kotae_retsu.json)。元の表はそのまま残し「ほかの列も見る」の中に入れる。答えの表は元の表から写すので数字は必ず同じ。
 KR = json.load(open(os.path.join(ROOT, 'tools', 'kotae_retsu.json'), encoding='utf-8'))
-KRC = '<style id="krc">.ucw{overflow-x:auto;margin:0 0 8px}.ucw table{width:100%}.ucn tr.hit td{background:#fff59d}.ucn tr.x7hl td{background:#eaf5d8;font-weight:700}.ucb{display:block;margin:4px 0 14px;padding:0;border:0;background:none;font-family:inherit;font-weight:700;color:#00775a;font-size:14px;cursor:pointer;text-decoration:underline}</style>'
+# 答えの列の表で、2段の範囲(63,000〜／73,000未満)を1段にする(2026-12-01 本人「見にくくない？」)
+KRC = '<style id="krc">.ucw{overflow-x:auto;margin:0 0 8px}.ucw table{width:100%}.ucn tr.hit td{background:#fff59d}.ucn tr.x7hl td{background:#eaf5d8;font-weight:700}.ucn td.l small{display:inline;font-size:inherit;color:inherit}.ucn td.l:has(small){white-space:nowrap}.ucb{display:block;margin:4px 0 14px;padding:0;border:0;background:none;font-family:inherit;font-weight:700;color:#00775a;font-size:14px;cursor:pointer;text-decoration:underline}</style>'
 def kotae(me, s):
     s = re.sub(r'<style id="krc">.*?</style><script id="krj">.*?</script>\n?', '', s, flags=re.S)
     if me not in KR:
