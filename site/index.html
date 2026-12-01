@@ -199,6 +199,14 @@ footer .wrap{padding:18px 16px}
 .lg li::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:var(--c)}
 .rc .tot{display:flex;justify-content:space-between;border-top:1px solid #ffffff33;margin:12px 0 0;padding:10px 0 0;font-size:13px}
 .rc .tot b{font-variant-numeric:tabular-nums}
+.wld{font-size:14px;line-height:1.7;color:#2d3a3a;margin:0 0 10px}
+.wseg{grid-template-columns:repeat(3,1fr);margin:0 0 14px}
+.wseg button{font-size:14px;padding:8px 2px;line-height:1.35}
+.wseg button small{display:block;font-size:11px;font-weight:400}
+#tb td.l,.rc .wnx,.rc .wnt,.wld{word-break:auto-phrase;text-wrap-style:pretty}
+.rc .wnx{font-size:14px;line-height:1.7;color:#ffffff;margin:0 0 6px}
+.rc .wnt{font-size:12px;line-height:1.6;color:#b9d3ca;margin:0 0 8px}
+.rc .wct{font-size:13px;color:#b9d3ca;margin:8px 0 0}
 .kb{list-style:none;margin:0;padding:0;font-size:13px}
 .kb li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff33}
 .kb li.x{color:#e3b465;font-weight:700}
@@ -248,7 +256,7 @@ footer .wrap{padding:18px 16px}
  .tabs{padding:0 20px}
  .sim .wrap{grid-template-columns:1fr 1fr;gap:48px}
  .sim h2,.sh h2{font-size:30px}
- .cards{grid-template-columns:1fr 1fr 1fr}
+ .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
  .who{padding:32px 36px}
 }
 
@@ -589,6 +597,7 @@ footer .wrap{padding:18px 16px}
  </div>
  <div class="tp on" id="tp">
   <div>
+   <div id="wtop" hidden><p class="wld">扶養に入って働く人の年収で、どの壁を超えるかが分かります。立場を選んで年収のつまみを動かしてください。</p><div class="seg wseg" id="wseg"><button type="button" class="on" data-w="0">パート<small>配偶者の扶養</small></button><button type="button" data-w="1">学生<small>19〜22歳</small></button><button type="button" data-w="2">60歳以上<small>家族の扶養</small></button></div></div>
    <div class="sl"><span id="sl-l">報酬月額</span><input type="range" id="sl" aria-label="金額"><b id="sl-v">50万円</b></div>
    <div class="tw"><table><thead><tr id="th"><th>報酬月額</th><th>社会保険料<br>（本人・年）</th><th>所得税<br>（年）</th><th>住民税<br>（年）</th><th>手取り<br>（月あたり）</th><th>手取り率</th></tr></thead><tbody id="tb"><tr data-v="350000"><td>35万円</td><td>613,008</td><td>64,600</td><td>190,000</td><td>277,699</td><td>79.3%</td></tr><tr data-v="400000"><td>40万円</td><td>698,148</td><td>84,700</td><td>229,500</td><td>315,638</td><td>78.9%</td></tr><tr data-v="450000"><td>45万円</td><td>749,232</td><td>113,800</td><td>272,500</td><td>355,372</td><td>79.0%</td></tr><tr data-v="500000" class="hit"><td>50万円</td><td>851,400</td><td>152,400</td><td>310,200</td><td>390,500</td><td>78.1%</td></tr><tr data-v="550000"><td>55万円</td><td>953,568</td><td>191,000</td><td>348,000</td><td>425,619</td><td>77.4%</td></tr><tr data-v="600000"><td>60万円</td><td>1,004,652</td><td>320,000</td><td>397,000</td><td>456,529</td><td>76.1%</td></tr><tr data-v="650000"><td>65万円</td><td>1,106,820</td><td>409,500</td><td>440,700</td><td>486,915</td><td>74.9%</td></tr></tbody></table></div>
    <p class="nt" id="nt">40歳未満・令和8年分・協会けんぽ東京都。単身・賞与なし。役員は雇用保険に入らないので雇用保険料は含めていません。住民税は前の年も同じ報酬だった場合。行を選ぶか、つまみを動かしてください</p>
@@ -732,8 +741,12 @@ function wl(a){var W=320,H=78,L=10,R=10,x0=900000,x1=2200000;function X(v){retur
  g+='<circle cx="'+X(Math.min(Math.max(a,x0),x1))+'" cy="40" r="6" fill="#0f3d31" stroke="#ffffff" stroke-width="3"/><text x="'+(W-R)+'" y="76" font-size="9" fill="#b9d3ca" text-anchor="end">万円</text>';
  return '<div class="ch">'+g+'</svg></div>';}
 function pctf(t){return t+"%";}function mn(t){return (t/10000)+'万';}
-var WALL=[[1190000,"住民税がかかり始める","本人の住民税"],[1300000,"社会保険の扶養から外れる","親・配偶者の健康保険",1],[1360000,"扶養控除・配偶者控除が使えなくなる","親・配偶者の所得税"],[1690000,"配偶者特別控除が減り始める","配偶者の所得税"],[1780000,"所得税がかかり始める","本人の所得税"],[2070000,"配偶者特別控除がなくなる","配偶者の所得税"]];
-function ov(a,w){return w[3]?a>=w[0]:a>w[0];}
+var WS=[
+ [[1190000,"自分に住民税がかかり始める"],[1300000,"夫や妻の社会保険の扶養から外れる。自分で国民年金・国民健康保険などに入る",1],[1360000,"夫や妻の控除が、配偶者控除から配偶者特別控除に変わる（控除額38万円は同じ）"],[1690000,"夫や妻の配偶者特別控除が減り始める"],[1780000,"自分に所得税がかかり始める"],[2070000,"夫や妻の配偶者特別控除がなくなる"]],
+ [[1190000,"自分に住民税がかかり始める"],[1360000,"親の控除が、扶養控除から特定親族特別控除に変わる（控除額63万円は同じ）"],[1500000,"親の社会保険の扶養から外れる。自分で国民健康保険などに入る",1],[1590000,"親の控除（特定親族特別控除）が減り始める"],[1780000,"自分に所得税がかかり始める"],[1970000,"親の控除（特定親族特別控除）がなくなる"]],
+ [[1780000,"自分に所得税がかかり始める（給与だけの場合）"],[1800000,"家族の社会保険の扶養から外れる（年金も収入に数える）",1]]];
+var wsi=0,WALL=WS[0];
+function ov(a,w){return w[2]?a>=w[0]:a>w[0];}
 var T=[
  {lb:"報酬月額",min:100000,max:1500000,st:10000,v:500000,step:50000,link:["/yakuin-tedori/","役員報酬の手取り早見表を開く →"],
   th:["報酬月額","社会保険料<br>（本人・年）","所得税<br>（年）","住民税<br>（年）","手取り<br>（月あたり）","手取り率"],
@@ -751,10 +764,10 @@ var T=[
   card:function(p){var x=kjn(p);return '<p class="k">事業の利益 '+man(p)+' のとき</p><p class="k" style="margin-top:8px">手取り（月あたり）</p><p class="big">'+f(Math.round(x.te/12))+'<i>円</i></p><p class="sub">手取り率 '+(x.te/p*100).toFixed(1)+'%（1年の手取り '+f(x.te)+'円）</p>'+lc([{d:ser('kp',2000000,20000000,500000,function(v){return kjn(v).te/v*100;}),c:'#00775a',f:function(v){return kjn(v).te/v*100;}}],p,{y0:50,y1:90,yt:[50,60,70,80,90],yf:pctf,xt:[2000000,10000000,20000000],xf:mn,al:'事業の利益ごとの手取り率'})+bar([["所得税",x.it,C2],["住民税",x.ju,C3],["個人事業税",x.jg,"#d98cff"],["国保・年金",x.ko+x.nen,C1],["手取り",x.te,C4]],p)+'<div class="tot"><span>税金・保険料の合計（年）</span><b>'+f(p-x.te)+'円</b></div>';},
   nt:"40歳未満・単身・所得税は令和8年分、住民税は令和9年度。青色申告65万円控除・東京23区の国保（令和8年度）・国民年金。個人事業税は税率5%の業種。行を選ぶか、つまみを動かしてください"},
  {lb:"年収",min:900000,max:2200000,st:10000,v:1400000,wall:1,link:["/nenshu-kabe/","年収の壁 早見表を開く →"],
-  th:["年収の壁","超えると起きること","かかわる税金・保険","いまの年収"],
+  th:["年収の壁","超えると起きること","いまの年収"],
   card:function(a){var n=0,nx=null;WALL.forEach(function(w){if(ov(a,w))n++;else if(!nx)nx=w;});
-   return '<p class="k">年収 '+man(a)+' のとき</p><p class="k" style="margin-top:8px">超えている壁</p><p class="big">'+n+'<i>つ</i></p><p class="sub">'+(nx?'次の壁は '+man(nx[0])+'（あと '+man(nx[0]-a)+'）':'表の壁はすべて超えています')+'</p>'+wl(a)+'<ul class="kb">'+WALL.map(function(w){return '<li'+(ov(a,w)?' class="x"':'')+'><span>'+man(w[0])+'</span><span>'+(ov(a,w)?'超えた':'まだ')+'</span></li>';}).join("")+'</ul>';},
-  nt:"令和8年分以降（住民税は令和9年度以降）の数字。住民税は単身・1級地の目安。社会保険は家族の扶養（130万円）の場合。行を選ぶか、つまみを動かしてください"}
+   return '<p class="k">年収 '+man(a)+' のとき</p>'+(nx?'<p class="k" style="margin-top:8px">次の壁</p><p class="big">'+man(nx[0])+'</p><p class="sub">あと '+man(nx[0]-a)+'</p><p class="wnx">超えると、'+nx[1]+'</p>'+(nx[2]?'<p class="wnt">社会保険の壁は、超えると自分で保険料を払うので手取りが大きく減ります</p>':''):'<p class="k" style="margin-top:8px">次の壁</p><p class="big">なし</p><p class="sub">この立場の壁はすべて超えています</p>')+wl(a)+'<p class="wct">超えている壁 '+n+'つ（全部で'+WALL.length+'つ）</p>';},
+  nt:"令和8年分以降の数字です。年収は給与だけの場合です。"}
 ];
 var cur=0,sl=document.getElementById("sl"),vals=T.map(function(t){return t.v;});
 var HM=[
@@ -784,12 +797,12 @@ function render(){var t=T[cur],v=vals[cur];
  document.getElementById("sl-l").textContent=t.lb;document.getElementById("sl-v").textContent=man(v);
  document.getElementById("th").innerHTML=t.th.map(function(h){return "<th>"+h+"</th>";}).join("");
  var h="";
- if(t.wall){WALL.forEach(function(w){h+='<tr data-v="'+(w[0]+10000)+'"'+(ov(v,w)?' class="hit"':'')+'><td>'+man(w[0])+'</td><td class="l">'+w[1]+'</td><td class="l">'+w[2]+'</td><td>'+(ov(v,w)?'超えた':'まだ')+'</td></tr>';});}
+ if(t.wall){WALL.forEach(function(w){h+='<tr data-v="'+(w[2]?w[0]:w[0]+10000)+'"'+(ov(v,w)?' class="hit"':'')+'><td>'+man(w[0])+'</td><td class="l">'+w[1]+'</td><td>'+(ov(v,w)?'超えた':'まだ')+'</td></tr>';});}
  else{var c=Math.round(v/t.step)*t.step,st=Math.max(t.min,Math.min(c-3*t.step,t.max-6*t.step));
   if(st<t.step)st=t.step;
   for(var k=0;k<7;k++){var x=st+k*t.step;if(x>t.max)break;h+='<tr data-v="'+x+'"'+(x===c?' class="hit"':'')+'><td>'+t.row(x).join("</td><td>")+'</td></tr>';}}
  document.getElementById("tb").innerHTML=h;
- document.getElementById("rc").innerHTML=t.card(v);document.getElementById("nt").textContent=t.nt;
+ document.getElementById("rc").innerHTML=t.card(v);document.getElementById("wtop").hidden=!t.wall;document.getElementById("nt").textContent=t.nt+(t.wall?(WALL.some(function(w){return /住民税/.test(w[1]);})?"住民税は令和9年度以降の単身・1級地の目安です。":"")+"行を選ぶか、つまみを動かしてください":"");
  var a=document.getElementById("tlink");a.href=t.link[0];a.textContent=t.link[1];
  drawHero();
 }
@@ -798,6 +811,7 @@ function setTab(i){cur=i;var t=T[i];sl.min=t.min;sl.max=t.max;sl.step=t.st;sl.va
 sl.addEventListener("input",function(){vals[cur]=+sl.value;render();});
 document.getElementById("tb").addEventListener("click",function(e){var tr=e.target.closest("tr");if(!tr)return;vals[cur]=+tr.dataset.v;sl.value=vals[cur];render();});
 document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){setTab(+b.dataset.t);});});
+document.querySelectorAll("#wseg button").forEach(function(b){b.addEventListener("click",function(){wsi=+b.dataset.w;WALL=WS[wsi];document.querySelectorAll("#wseg button").forEach(function(x){x.classList.toggle("on",x===b);});render();});});
 setTab(0);
 /* 国保と任意継続 */
 var KC=[[950,34990,33908,660000],[306,11191,10845,260000],[260,18682,0,170000],[28,1841,0,30000]];
