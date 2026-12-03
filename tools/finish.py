@@ -117,7 +117,7 @@ def kotae(me, s):
     if me not in KR:
         return s
     js = ('<script id="krj">(function(){var C=%s;var w=document.querySelector("main .tw");if(!w)return;var t=w.querySelector("table");if(!t)return;'
-          'var ths=t.querySelectorAll("thead th"),hid=[];for(var i=0;i<ths.length;i++)if(C.indexOf(i)<0)hid.push(ths[i].textContent.replace(/\\s+/g,""));'
+          'var ths=t.querySelectorAll("thead th"),hid=[];for(var i=0;i<ths.length;i++)if(C.indexOf(i)<0)hid.push(ths[i].textContent.replace(/\\s+/g,"").replace(/（[^（）]*）$/,""));'
           'var u=document.createElement("div");u.className="ucw";var nt=document.createElement("table");nt.className="ucn";u.appendChild(nt);'
           'var fb=w.previousElementSibling&&w.previousElementSibling.className==="fsb"?w.previousElementSibling:null;w.parentNode.insertBefore(u,fb||w);'
           'var bt=document.createElement("button");bt.type="button";bt.className="ucb";var lb="ほかの列も見る（"+hid.slice(0,3).join("・")+(hid.length>3?"など":"")+"）";bt.textContent=lb;w.parentNode.insertBefore(bt,w);w.hidden=true;'
