@@ -43,6 +43,8 @@ for f in files:
         bad(f, '動詞から始めて後ろの言葉にかけた見出し・ラベル', _m.group(2))
     # 表の4桁以上の数字はカンマを入れる(2026/11/23 法人成りの表で「1113」を見つけた)
     for _m in re.finditer(r'<td[^>]*>([+−-]?\d{4,})(?:<small>|</td>)', s):
+        if '登録番号</th>' in s[max(0, _m.start() - 30):_m.start()]:
+            continue  # 税理士登録番号は金額ではないのでカンマを入れない
         bad(f, '表の数字にカンマが無い', _m.group(1))
     # 早見表の大見出しを1つの年齢に固定しない。年齢で変わる表は切り替えか、同じ見出しの下に並べる(2026/11/23 本人「40歳以上の人が見たら私が使える早見表がない」)
     for _m in re.finditer(r'<h2[^>]*>([^<]*早見表[^<]*（[^<]*歳[^<]*）)</h2>', s):
@@ -224,8 +226,10 @@ JS = r'''() => {
  const t = main.innerText;
  const out = {touten: [], zen: [], nan: /NaN|undefined/.test(t)};
  const t2 = t.replace(/「[^」]*」/g, '「」').replace(/法人税、住民税及び事業税/g, '');
+ // 本人が確定した文(data-honnin を付けた所)は一字も変えないので「、」を数えない(2026-12-12 本人「文章自体は変更不要」)
+ const hn = [...document.querySelectorAll('[data-honnin]')].map(e => e.innerText.replace(/「[^」]*」/g, '「」')).join('\n');
  for (const line of t2.split(/[\n\t]/)) for (const sen of line.split('。')) {
-   if ((sen.match(/、/g) || []).length >= 2) out.touten.push(sen.trim());
+   if ((sen.match(/、/g) || []).length >= 2 && !hn.includes(sen.trim())) out.touten.push(sen.trim());
  }
  const z = t.match(/[Ａ-Ｚａ-ｚ０-９]+/g); if (z) out.zen = z.slice(0, 5);
  out.ov = document.documentElement.scrollWidth - window.innerWidth;
