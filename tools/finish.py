@@ -10,6 +10,9 @@ def nav_for(me):
     for p in PAGES:
         if p['path'].strip('/') == me:
             continue
+        # 最低賃金の都道府県ページは一覧に出さない。「最低賃金の一覧」から開く(2026-12-11 本人「Googleで検索されるように大幅に変えろ」)
+        if p['path'].startswith('/saitei-chingin-'):
+            continue
         lines.append(' <a href="%s">%s</a>' % (p['path'], p['label']))
     lines.append(' <a href="/">トップへ</a>')
     lines.append('</nav>')
@@ -296,6 +299,64 @@ def fontu(s):
     at = i if 0 <= i < h else h
     return s[:at] + FONT_LINK + FONT_CSS + '\n' + s[at:]
 
+# 検索の設定(2026-12-11 本人「Googleで検索されるように大幅に変えろ」)
+# ①最低賃金の都道府県ページ(型に数字を入れ替えたページ47枚)は検索に出さない(noindex)。リンクはたどってよい(follow)
+# ②全ページに構造化データ(JSON-LD)を入れる:どのページか・作った税理士・運営者・ページの位置。何度流しても同じ結果になる
+ROBOTS = '<meta name="robots" content="noindex,follow">'
+def robots(me, s):
+    s = re.sub(r'\n?<meta name="robots" content="[^"]*">', '', s)
+    if me.startswith('saitei-chingin-'):
+        s = re.sub(r'(<meta name="viewport"[^>]*>)', lambda m: m.group(1) + '\n' + ROBOTS, s, count=1)
+    return s
+AUTHOR = {"@type": "Person", "@id": "https://taxtable.jp/#author", "name": "大山 俊郎", "jobTitle": "税理士",
+          "memberOf": {"@type": "Organization", "name": "近畿税理士会"},
+          "identifier": {"@type": "PropertyValue", "name": "税理士登録番号", "value": "127208"},
+          "url": "https://taxtable.jp/policy/"}
+SITEORG = {"@type": "Organization", "@id": "https://taxtable.jp/#org", "name": "タックステーブル", "url": "https://taxtable.jp/"}
+def jdate(s, word):
+    m = re.search(word + r'[：:]\s*(\d{4})年(\d{1,2})月(\d{1,2})日', s)
+    return '%s-%02d-%02d' % (m.group(1), int(m.group(2)), int(m.group(3))) if m else None
+def ldjson(me, s):
+    s = re.sub(r'\n?<script type="application/ld\+json" id="ttld">.*?</script>', '', s, flags=re.S)
+    canon = re.search(r'<link rel="canonical" href="([^"]+)">', s)
+    title = re.search(r'<title>(.*?)</title>', s, re.S)
+    if not canon or not title:
+        return s
+    desc = re.search(r'<meta name="description" content="([^"]*)">', s)
+    name = html.unescape(re.sub(r'\s+', ' ', title.group(1)).strip())
+    url = canon.group(1)
+    if me == '':
+        graph = [{"@type": "WebSite", "@id": "https://taxtable.jp/#site", "url": "https://taxtable.jp/", "name": "タックステーブル",
+                  "inLanguage": "ja", "publisher": {"@id": SITEORG["@id"]}}, SITEORG, AUTHOR]
+    else:
+        page = {"@type": "WebPage", "@id": url + "#page", "url": url, "name": name, "inLanguage": "ja",
+                "isPartOf": {"@id": "https://taxtable.jp/#site"}, "author": {"@id": AUTHOR["@id"]},
+                "publisher": {"@id": SITEORG["@id"]}, "breadcrumb": {"@id": url + "#bc"}}
+        if desc:
+            page["description"] = html.unescape(desc.group(1))
+        for k, w in (("dateModified", "更新日"), ("datePublished", "公開日")):
+            d = jdate(s, w)
+            if d:
+                page[k] = d
+        items = [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://taxtable.jp/"}]
+        if me.startswith('saitei-chingin-'):
+            items.append({"@type": "ListItem", "position": 2, "name": "最低賃金の一覧", "item": "https://taxtable.jp/saitei-chingin/"})
+        h1 = re.search(r'<h1[^>]*>(.*?)</h1>', s, re.S)
+        label = next((p['label'] for p in PAGES if p['path'].strip('/') == me), None) or (html.unescape(re.sub(r'<[^>]+>', '', h1.group(1))).strip() if h1 else name)
+        items.append({"@type": "ListItem", "position": len(items) + 1, "name": label, "item": url})
+        graph = [page, {"@type": "BreadcrumbList", "@id": url + "#bc", "itemListElement": items}, SITEORG, AUTHOR]
+    js = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    tag = '<script type="application/ld+json" id="ttld">' + js + '</script>'
+    return s.replace('</head>', tag + '\n</head>', 1)
+def sitemap_fix():
+    sm = os.path.join(SITE, 'sitemap.xml')
+    t = open(sm, encoding='utf-8').read()
+    n = re.sub(r'\s*<url>\s*<loc>https://taxtable\.jp/saitei-chingin-[a-z]+/</loc>.*?</url>', '', t, flags=re.S)
+    if n != t:
+        open(sm, 'w', encoding='utf-8').write(n)
+        return 1
+    return 0
+
 changed = 0
 for f in sorted(glob.glob(os.path.join(SITE, '*', 'index.html'))):
     me = os.path.basename(os.path.dirname(f))
@@ -333,9 +394,12 @@ for f in sorted(glob.glob(os.path.join(SITE, '*', 'index.html'))):
     if me == 'kyuyo-meisai':
         import phrase
         s = phrase.apply_page(s)
+    s = robots(me, s)
+    s = ldjson(me, s)
     if s != o:
         open(f, 'w', encoding='utf-8').write(s)
         changed += 1
+changed += sitemap_fix()
 
 # トップページは上の作り直しの対象外なので、計測タグだけそろえる
 _tf = os.path.join(SITE, 'index.html')
@@ -347,6 +411,11 @@ if track(_ts) != _ts:
 _ts = open(_tf, encoding='utf-8').read()
 if fontu(_ts) != _ts:
     open(_tf, 'w', encoding='utf-8').write(fontu(_ts))
+    changed += 1
+
+_ts = open(_tf, encoding='utf-8').read()
+if ldjson('', _ts) != _ts:
+    open(_tf, 'w', encoding='utf-8').write(ldjson('', _ts))
     changed += 1
 
 json.dump(PUB, open(PUBF, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
