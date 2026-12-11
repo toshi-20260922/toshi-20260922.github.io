@@ -20,6 +20,17 @@ allp = {p['path'].strip('/') for p in PAGES}
 for f in files:
     s = open(f, encoding='utf-8').read()
     me = os.path.basename(os.path.dirname(f)) if f.endswith('/index.html') and os.path.dirname(f) != SITE else ''
+    # 構造化データ(JSON-LD)が1つだけ入っていて、読める書き方か(2026-12-11 本人「なぜそれをやらなかった？いままで」。プロゴは全ページに入れている)
+    _ld = re.findall(r'<script type="application/ld\+json" id="ttld">(.*?)</script>', s, re.S)
+    if len(_ld) != 1:
+        bad(f, '構造化データの数', len(_ld))
+    else:
+        try:
+            _g = json.loads(_ld[0])['@graph']
+            if not any(x.get('@type') == 'Person' and x.get('name') == '大山 俊郎' for x in _g):
+                bad(f, '構造化データに監修・制作税理士が無い', '')
+        except Exception as _e:
+            bad(f, '構造化データが読めない', str(_e)[:60])
     # 普段の会話で言わない「算出」(2026/11/22 本人「算出とか言うかよ　計算ちゃうんか」)。国税庁の表・法令の名前だけ例外。
     _vis = re.sub(r'<script.*?</script>|<style.*?</style>|<[^>]+>', '', s, flags=re.S)
     for _m in re.finditer(r'算出(?!率)', _vis):
