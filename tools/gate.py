@@ -106,7 +106,11 @@ for f in files:
         m = re.search(r'<nav class="tools">(.*?)</nav>', s, re.S)
         have = {h.strip('/') for h in re.findall(r'href="(/[^"]+/)"', m.group(1))} if m else set()
         for p in allp - have - {me}:
+            if p.startswith('saitei-chingin-'):
+                continue  # 都道府県の最低賃金は一覧に出さない。「最低賃金の一覧」から開く(2026-12-12 本人「トップページに全都道府県のせるなよ」)
             bad(f, '一覧の抜け', p)
+        if m and 'saitei-chingin-' in m.group(1):
+            bad(f, '一覧に都道府県の最低賃金がある', me)
     if me and 'id="calc"' in s:
         hy, ca = s.find('class="hy1"'), s.find('id="calc"')
         if hy < 0 or hy > ca:

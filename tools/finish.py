@@ -10,8 +10,8 @@ def nav_for(me):
     for p in PAGES:
         if p['path'].strip('/') == me:
             continue
-        # 最低賃金の都道府県ページは一覧に出さない。「最低賃金の一覧」から開く(2026-12-11 本人「Googleで検索されるように大幅に変えろ」)
-        if False and p['path'].startswith('/saitei-chingin-'):  # 本人の決定待ち(2026-12-11)
+        # 最低賃金の都道府県ページは一覧に出さない。「最低賃金の一覧」から開く(2026-12-12 本人「トップページに全都道府県のせるなよ　なおせ」)
+        if p['path'].startswith('/saitei-chingin-'):
             continue
         lines.append(' <a href="%s">%s</a>' % (p['path'], p['label']))
     lines.append(' <a href="/">トップへ</a>')
