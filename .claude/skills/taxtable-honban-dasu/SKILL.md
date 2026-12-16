@@ -21,7 +21,7 @@ description: タックステーブル(taxtable.jp)で何かを直したら毎回
 ## 出す手順(毎回すべて)
 
 1. 直したファイルを site/ に入れる
-2. `python3 tools/finish.py` → `python3 tools/gate.py`。最後の行が「問題 0 件」でなければ出さない
+2. `python3 tools/prerender.py`(早見表の表をファイルに書き写す)→ `python3 tools/finish.py` → `python3 tools/gate.py`。最後の行が「問題 0 件」でなければ出さない
 3. VERSION の数字を1つ上げる
 4. push の直前に `git fetch --depth=50 origin taxtable` をして、ほかのチャット(Claude.ai の予約)が先に入れた分があれば重ねる
 5. `git push origin HEAD:taxtable`

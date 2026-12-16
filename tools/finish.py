@@ -277,6 +277,24 @@ def comma(me, s):
         return s.replace('</body>', tag + '\n</body>', 1)
     return s
 
+# よくある質問の札(FAQPage の構造化データ)(2026-12-16 本人「ミスを放置するんだね」。プロゴは入れていて、うちは入れていなかった)。
+# ページの「よくある質問」の欄(<h2 id="qa">)の見出しの質問(h3)と、その下の答えから作る。画面の文と同じ中身だけを入れる。何度流しても同じ結果。
+def faqld(me, s):
+    s = re.sub(r'<script type="application/ld\+json" id="faqld">.*?</script>\n?', '', s, flags=re.S)
+    m = re.search(r'<h2 id="qa"[^>]*>.*?</h2>(.*?)(?=<h2|<div class="src"|<div class="close"|</main>)', s, re.S)
+    if not m:
+        return s
+    qs = re.findall(r'<h3[^>]*>(.*?)</h3>\s*((?:<p[^>]*>.*?</p>\s*|<ul.*?</ul>\s*|<ol.*?</ol>\s*|<table.*?</table>\s*)+)', m.group(1), re.S)
+    def plain(x):
+        x = re.sub(r'<li[^>]*>', '・', x)
+        x = html.unescape(re.sub(r'<[^>]+>', '', x))
+        return re.sub(r'\s+', ' ', x).strip()
+    ent = [{'@type': 'Question', 'name': plain(q), 'acceptedAnswer': {'@type': 'Answer', 'text': plain(a)}} for q, a in qs if plain(q) and plain(a)]
+    if not ent:
+        return s
+    js = json.dumps({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': ent}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    return s.replace('</head>', '<script type="application/ld+json" id="faqld">' + js + '</script>\n</head>', 1)
+
 def font_keep(sel):
     return any(x.strip() in FONT['firstview_keep'] for x in sel.split(','))
 def fontu(s):
@@ -376,6 +394,7 @@ for f in sorted(glob.glob(os.path.join(SITE, '*', 'index.html'))):
     s = track(s)
     s = fontu(s)
     s = comma(me, s)
+    s = faqld(me, s)
     if '<nav class="tools">' in s:
         s = re.sub(r'<nav class="tools">.*?</nav>', lambda m: nav_for(me), s, count=1, flags=re.S)
     canon = re.search(r'<link rel="canonical" href="([^"]+)">', s)

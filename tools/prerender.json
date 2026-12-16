@@ -1,0 +1,6 @@
+{"_": "早見表の表を JavaScript で作るページの、表(tbody)の id。tools/prerender.py がブラウザで開いて作られた行をページのファイルに書き写す。gate.py はファイルの中の表と開いたあとの表が同じかを数える(2026-12-16 本人「ミスを放置するんだね」。プロゴは表をファイルに書いている)。",
+ "fukugyo": ["gtb"], "furusato": ["tb"], "hensai": ["tbm"], "hoteifukurihi": ["tb"], "houjinnari": ["tb"],
+ "houjinzei-keisan": ["tb", "tu"], "juminzei": ["jtb"], "kakutei-shinkoku": ["tb"], "kojin-zei": ["tb"],
+ "kokuho-keisan": ["tb", "rtb"], "kokuho": ["ktb", "rtb"], "koyohoken": ["gtb"], "shakaihoken": ["gtb", "ptb"],
+ "soneki-bunkiten": ["tb"], "taishoku-jumin": ["tb", "tb2"], "taishokukin": ["tb", "tb2"], "tedori": ["ttb"],
+ "yakuin-tedori": ["ttb", "ctb"], "yatou-hiyou": ["tb"]}

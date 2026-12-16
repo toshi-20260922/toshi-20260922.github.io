@@ -1,6 +1,7 @@
 # 公開前の関所:全ページを数えて、最後の行が「問題 0 件」のときだけ site/gate_ok.txt を作る。
 # 使い方:リポジトリの直下で python3 tools/finish.py のあと python3 tools/gate.py
 import asyncio, glob, json, os, re
+import html as html_mod
 from playwright.async_api import async_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, 'site')
@@ -70,6 +71,11 @@ for f in files:
         bad(f, 'フォントの共通設定が無い', 'python3 tools/finish.py を流す')
     if '税理士事務所' in s:
         bad(f, '税理士事務所', '')
+    # 土台の漏れ(2026-12-16 本人「ミスを放置するんだね」):よくある質問の札・空の表
+    if '<h2 id="qa"' in s and 'id="faqld"' not in s:
+        bad(f, 'よくある質問の札(FAQPage)が無い', 'python3 tools/finish.py を流す')
+    for _t in re.findall(r'<tbody([^>]*)>\s*</tbody>', s):
+        bad(f, '中身が空の表(ファイルの中に行が無い)', _t.strip() + ' tools/prerender.json に足して tools/prerender.py を流す')
     canon = re.search(r'<link rel="canonical" href="([^"]+)">', s)
     want = 'https://taxtable.jp/' + (me + '/' if me else '')
     if not canon or canon.group(1) != want:
@@ -267,6 +273,20 @@ COMMA_LEFT = """() => [...document.querySelectorAll('input[type=number]')].filte
   const st = e.getAttribute('step') || '1', mx = parseFloat(e.getAttribute('max'));
   return st.indexOf('.') < 0 && !(mx && mx < 1000);
 }).map(e => e.id || e.name || e.getAttribute('aria-label') || '(名前なし)')"""
+# ファイルに書き写した表(tools/prerender.json)が、開いたあとに JavaScript が作る表と同じか(2026-12-16)
+PRE = {k: v for k, v in json.load(open(os.path.join(ROOT, 'tools', 'prerender.json'), encoding='utf-8')).items() if not k.startswith('_')}
+def _flat(x):
+    return re.sub(r'\s+', '', html_mod.unescape(re.sub(r'<[^>]+>', '', x)))
+async def pre_check(pg, f):
+    me = os.path.basename(os.path.dirname(f))
+    if me not in PRE:
+        return
+    src = open(f, encoding='utf-8').read()
+    for i in PRE[me]:
+        m = re.search(r'<tbody id="%s"[^>]*>(.*?)</tbody>' % re.escape(i), src, re.S)
+        live = await pg.evaluate('id => { const e = document.getElementById(id); return e ? e.innerHTML : ""; }', i)
+        if not m or _flat(m.group(1)) != _flat(live):
+            bad(f, 'ファイルの中の表が開いたあとの表と違う', '#%s python3 tools/prerender.py を流す' % i)
 async def comma_check(pg, f):
     await pg.evaluate("""() => { for (const b of document.querySelectorAll('button')) if (/行を足す|行を追加|追加する/.test(b.innerText)) { b.click(); break; } }""")
     for x in await pg.evaluate(COMMA_LEFT):
@@ -299,6 +319,7 @@ async def main():
                 if r['ov'] > 0: bad(f, 'はみ出し', '%dpx 幅%d' % (r['ov'], w))
                 if r['nan']: bad(f, 'NaN', str(w))
                 if w == 390:
+                    await pre_check(pg, f)
                     await comma_check(pg, f)
                     for x in r['touten']: bad(f, '「、」2つ以上', x)
                     for x in r['zen']: bad(f, '全角英数字', x)
