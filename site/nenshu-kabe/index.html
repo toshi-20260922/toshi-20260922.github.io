@@ -221,6 +221,8 @@ body{overflow-x:clip}
 .vd span{display:block;font-size:14px;line-height:1.6;margin-top:4px}
 .vd.no{border-left-color:#00775a}
 .vd.no b{color:#00775a}
+.vd span,.nx span{text-wrap:pretty}
+.nx{background:#ffffff;color:#0f3d31;border-left:8px solid #0f3d31;border-radius:6px;padding:12px 16px;margin:0 0 12px}.nx small{display:block;font-size:13px;color:#4a5a5a}.nx b{display:block;font-size:20px;line-height:1.4;font-weight:700}.nx span{display:block;font-size:14px;line-height:1.6;margin-top:2px}
 .amt.jdg{grid-template-columns:1fr 1fr}
 .amt.jdg div.tot{grid-column:1/3}
 .amt.jdg b{white-space:nowrap;font-size:22px}
@@ -584,9 +586,10 @@ body{overflow-x:clip}
  <div class="ct">自分の年収で確かめる</div>
  <div class="in">
   <div class="full"><label for="inc">1月から12月の給与収入（年収）</label><div class="row"><input type="number" id="inc" inputmode="numeric" min="0" max="10000000" step="1000" value="1300000"><span>円</span></div><input type="range" id="incr" min="500000" max="2500000" step="1000" value="1300000" aria-label="1月から12月の給与収入（年収）"></div>
-  <div class="full"><label>働く人</label><div class="seg s3" id="s-who"><button type="button" class="on" data-v="0">配偶者</button><button type="button" data-v="1">19〜22歳の子</button><button type="button" data-v="2">60歳以上</button></div></div>
+  <div class="full"><label>働く人</label><div class="seg s3" id="s-who"><button type="button" class="on" data-v="0">配偶者</button><button type="button" data-v="1">19〜22歳</button><button type="button" data-v="2">60歳以上</button></div></div>
  </div>
  <div class="vd" id="vd"><b id="o-vd">社会保険の扶養から外れます</b><span id="o-vds">年収が130万円以上なので自分で社会保険に入ります。勤め先の社会保険に入らない場合は、国民年金と国民健康保険に加入します。</span></div>
+ <div class="nx" id="nx"><small>次の壁まで</small><b id="nx-b">136万円まであと60,000円</b><span id="nx-s">配偶者控除の上限です。1か月にならすと約5,000円です。</span></div>
  <div class="amt jdg">
   <div><small>自分の所得税</small><b id="j1">かからない</b><em>178万円まで0円</em></div>
   <div><small>自分の住民税</small><b id="j2">かかる</b><em>119万円まで0円（目安）</em></div>
@@ -695,14 +698,15 @@ body{overflow-x:clip}
   <div class="su">税金の壁（令和8年の年収）</div>
   <div class="ruler"><div class="ln"></div>
     <span class="tk l" style="left:0">100万</span><span class="tk" style="left:50%">160万</span><span class="tk r" style="left:100%">220万</span>
-    <span class="m" style="left:30%"><b>136</b></span><span class="m d" style="left:65%"><b>178</b></span><span class="m" style="left:90.8%"><b>209</b></span>
+    <span class="m" style="left:30%"><b>136</b></span><span class="m" style="left:90.8%"><b>209</b></span><span class="m d" style="left:94.2%"><b>213</b></span>
   </div>
   <dl class="st">
     <div><dt>136万円</dt><dd>子の年収がこれを超えると、ひとり親控除の対象の子でなくなる</dd></div>
-    <div><dt>178万円</dt><dd>自分に所得税がかかり始める</dd></div>
     <div><dt>209万円</dt><dd>ここまでなら令和9年度の住民税がかからない（合計所得135万円以下。令和8年度は204万3,999円まで）</dd></div>
+    <div><dt>213万円</dt><dd>自分に所得税がかかり始める（給与所得控除74万円＋基礎控除104万円＋ひとり親控除35万円。寡婦控除27万円の人は205万円）</dd></div>
     <div><dt>677.7万円</dt><dd>ひとり親控除が使える上限（合計所得500万円以下）。令和9年分から控除額が35万円から38万円になる</dd></div>
   </dl>
+  <div class="kangae"><p class="kh">この数字から考えること</p><p>ひとり親の方は所得税の213万円より先に、209万円で住民税がかかり始めます。年収の上限を決めるときは209万円を先に見てください。</p></div>
 </div>
 
 <div class="pnl" id="p6">
@@ -729,7 +733,7 @@ body{overflow-x:clip}
 </div>
 <p class="was">令和7年分は 65万＋95万＝160万円でした</p>
 <h3>令和8年と令和9年だけの上乗せ</h3>
-<p>給与所得控除の74万円のうち5万円と基礎控除の104万円のうち42万円は、2年だけの特例です。<span class="mk">令和10年分からは、基礎控除の上乗せを受けられるのは合計所得132万円以下の人だけになります。上乗せ額は37万円になります。</span></p>
+<p>給与所得控除の74万円のうち5万円と基礎控除の104万円のうち42万円は、2年だけの特例です。<span class="mk">令和10年分からは、基礎控除の上乗せを受けられるのは合計所得132万円以下の人だけになります。上乗せ額は37万円になります。今の法律のままなら、令和10年分の所得税の壁は168万円（給与所得控除69万円＋基礎控除99万円）に下がります。</span></p>
 <table class="dd">
   <thead><tr><th>合計所得金額</th><th>令和7年</th><th>令和8・9年</th></tr></thead>
   <tbody>
@@ -932,6 +936,10 @@ function V(on,b,sp){document.getElementById("vd").className=on?"vd":"vd no";T("o
 function TOK(sh){var T=[[620000,63],[850000,63],[900000,61],[950000,51],[1000000,41],[1050000,31],[1100000,21],[1150000,11],[1200000,6],[1230000,3]];for(var i=0;i<T.length;i++)if(sh<=T[i][0])return T[i][1];return 0}
 function SPO(x){if(x<=1360000)return 38;var T=[[1690000,38],[1740000,36],[1790000,31],[1840000,26],[1890000,21],[1940000,16],[1990000,11],[2040000,6],[2070000,3]];for(var i=0;i<T.length;i++)if(x<=T[i][0])return T[i][1];return 0}
 function sho(x){return Math.max(0,x-740000)}
+var W=[[[1190000,"自分に住民税がかかり始める年収です"],[1300000,"社会保険の扶養から外れる年収です"],[1360000,"配偶者控除の上限です"],[1690000,"配偶者特別控除が減り始める年収です"],[1780000,"自分に所得税がかかり始める年収です"],[2070000,"配偶者特別控除がなくなる年収です"]],[[1190000,"自分に住民税がかかり始める年収です"],[1360000,"親の扶養控除の上限です"],[1500000,"親の社会保険の扶養から外れる年収です"],[1590000,"親の特定親族特別控除が減り始める年収です"],[1780000,"自分に所得税がかかり始める年収です"],[1970000,"親の特定親族特別控除がなくなる年収です"]],[[1190000,"自分に住民税がかかり始める年収です"],[1780000,"自分に所得税がかかり始める年収です"],[1800000,"社会保険の扶養から外れる年収です"]]];
+function nx(x){var L=W[who],i,w=null;for(i=0;i<L.length;i++){var soc=(L[i][1].indexOf("社会保険")>=0);if(soc?x<L[i][0]:x<=L[i][0]){w=L[i];break}}
+ if(!w){T("nx-b","この立場の壁はすべて超えています");T("nx-s","ここから先の手取りは、年収の手取りの早見表で確かめられます。");return}
+ var d=w[0]-x;T("nx-b",(w[0]/10000)+"万円まであと"+f(d)+"円");T("nx-s",w[1]+"。1か月にならすと約"+f(Math.floor(d/12/100)*100)+"円です。")}
 var who=0;
 function draw(){var x=Math.max(0,parseInt(document.getElementById("inc").value,10)||0),lim=[1300000,1500000,1800000][who],si=x<lim,ti=x<=1360000,a=0,tx;
  T("j1",x>=1782000?"かかる":"かからない");T("j2",x>1190000?"かかる":"かからない");
@@ -943,6 +951,7 @@ function draw(){var x=Math.max(0,parseInt(document.getElementById("inc").value,1
  if(!si)V(1,"社会保険の扶養から外れます","年収が"+(lim/10000)+"万円以上なので自分で社会保険に入ります。勤め先の社会保険に入らない場合は、国民年金と国民健康保険に加入します。");
  else if(ti)V(0,"扶養のままでいられます","税金の扶養にも社会保険の扶養にも入れます");
  else V(0,"社会保険の扶養には入れます",a?"家族の控除は"+(who?"特定親族特別控除":"配偶者特別控除")+a+"万円になります":"家族の扶養控除は使えなくなります");
+ nx(x);
 }
 function seg(id,cb){var bs=document.querySelectorAll("#"+id+" button");bs.forEach(function(b){b.addEventListener("click",function(){bs.forEach(function(x){x.classList.remove("on")});b.classList.add("on");cb(+b.dataset.v);draw()})})}
 var inc=document.getElementById("inc"),incr=document.getElementById("incr");inc.addEventListener("input",function(){incr.value=inc.value;draw()});incr.addEventListener("input",function(){inc.value=incr.value;draw()});
