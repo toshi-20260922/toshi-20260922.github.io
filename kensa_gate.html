@@ -14,6 +14,7 @@ function orphan(d,w){d.querySelectorAll('main :is(p,li,h1,h2,h3,td,th,figcaption
 async function one(w,p){var src=await (await fetch('site/'+p,{cache:'force-cache'})).text();
  var f=document.createElement('iframe');f.style.cssText='position:absolute;left:-9999px;top:0;border:0;width:'+w+'px;height:800px';
  var add='<base href="'+new URL('site/'+p,location.href).href+'"><style>html{scrollbar-width:none}::-webkit-scrollbar{display:none}</style><script>window.__e=[];addEventListener("error",function(e){if(e.message)__e.push(e.message)});addEventListener("unhandledrejection",function(e){__e.push(String(e.reason))})<\/script>';
+ if(q.get('c'))src=src.replace(/<main[^>]*>/,function(m){return m+'<p>わざと、壊した、文です。１</p><div style="width:2000px">undefined</div><input type="number" id="ng">'}).replace(/(<tbody id="ttb"[^>]*>)/,'$1<tr><td>9</td></tr>').replace('</body>','<script>throw new Error("わざと")<\/script></body>');
  f.srcdoc=src.replace(/<head[^>]*>/i,function(m){return m+add});
  await new Promise(function(r){f.onload=r;document.body.appendChild(f);setTimeout(r,8000)});await new Promise(function(r){setTimeout(r,120)});
  var W=f.contentWindow,d=f.contentDocument,r=W.eval('('+JS+')()');
