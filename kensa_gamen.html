@@ -139,7 +139,7 @@ var GY=(() => {
   };
 });
 function fix(d){d.querySelectorAll('img').forEach(function(i){var s=i.getAttribute('src');if(s&&s[0]==='/')i.src=new URL('live'+s,location.href).href;});}
-function mk(w,h,cb){var f=document.createElement('iframe');f.style.width=w+'px';f.style.height=h+'px';f.width=w;f.onload=function(){fix(f.contentDocument);setTimeout(function(){cb(f)},1500)};f.src=P;return f;}
+function mk(w,h,cb){var f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.width=w+'px';f.style.height=h+'px';f.width=w;f.onload=function(){fix(f.contentDocument);setTimeout(function(){cb(f)},1500)};f.src=P;return f;}
 function run(f,fn){return f.contentWindow.eval('('+fn.toString()+')()');}
 if(q.get('m')==='shot'){var w=+q.get('w'),k=+q.get('k'),y=+q.get('y'),n=+q.get('n')||1,vh=innerHeight;
  for(let i=0;i<n;i++){var c=document.createElement('div');c.className='c';c.style.cssText='left:'+Math.round(i*w*k)+'px;width:'+Math.round(w*k)+'px;height:'+vh+'px';
