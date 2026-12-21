@@ -1,0 +1,155 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>画面の点検</title>
+<style>html,body{margin:0;background:#fff}iframe{border:0;display:block}pre{white-space:pre-wrap;font-size:12px;padding:8px}.c{position:absolute;top:0;overflow:hidden}</style></head><body><script>
+var q=new URLSearchParams(location.search),P='site/'+(q.get('p')||'tedori')+'/index.html?notrack=1';
+var GATE=(() => {
+ const main = document.querySelector('main') || document.body;
+ const t = main.innerText;
+ const out = {touten: [], zen: [], nan: /NaN|undefined/.test(t)};
+ const t2 = t.replace(/「[^」]*」/g, '「」').replace(/法人税、住民税及び事業税/g, '');
+ // 本人が確定した文(data-honnin を付けた所)は一字も変えないので「、」を数えない(2026-12-12 本人「文章自体は変更不要」)
+ const hn = [...document.querySelectorAll('[data-honnin]')].map(e => e.innerText.replace(/「[^」]*」/g, '「」')).join('\n');
+ for (const line of t2.split(/[\n\t]/)) for (const sen of line.split('。')) {
+   if ((sen.match(/、/g) || []).length >= 2 && !hn.includes(sen.trim())) out.touten.push(sen.trim());
+ }
+ const z = t.match(/[Ａ-Ｚａ-ｚ０-９]+/g); if (z) out.zen = z.slice(0, 5);
+ out.ov = document.documentElement.scrollWidth - window.innerWidth;
+ // 表の中で2文字ずつ縦に折れる狭い列(2026/11/22 年収の壁の4列目。本人「見やすい？プロゴとくらべて」)
+ // 文字1つずつの位置を取り、行の数を数える。1行あたり2文字以下で3行以上に折れるセルを数える。
+ out.narrow = [];
+ for (const c of document.querySelectorAll('main td, main th')) {
+   if (!c.getBoundingClientRect().width) continue;
+   const tops = new Set(); let n = 0;
+   const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+   while (w.nextNode()) {
+     const tn = w.currentNode;
+     for (let k = 0; k < tn.length; k++) {
+       if (/\s/.test(tn.data[k])) continue;
+       const rg = document.createRange(); rg.setStart(tn, k); rg.setEnd(tn, k + 1);
+       const rc = rg.getClientRects()[0]; if (!rc) continue;
+       tops.add(rc.top); n++;
+     }
+   }
+   const lh = parseFloat(getComputedStyle(c).fontSize) || 14;
+   const ys = [...tops].sort((a, b) => a - b); let lines = 0, last = -1e9;
+   for (const y of ys) { if (y - last > lh * 0.7) { lines++; last = y; } }
+   if (n >= 4 && lines >= 3 && n / lines <= 2) out.narrow.push((c.innerText || '').replace(/\s/g, '').slice(0, 12) + ' ' + Math.round(c.getBoundingClientRect().width) + 'px');
+ }
+ return out;
+});
+var GY=(() => {
+  const root = document.querySelector("main") || document.body;
+  const BLOCK = "p,li,h1,h2,h3,h4,h5,h6,td,th,button,a,figcaption,dt,dd,caption,div";
+  const skipEl = (el) => !!el.closest(".upd, svg, select, option, script, style");
+  const fonts = [];
+  const seenFont = new Set();
+  const segs = [];
+  function addSeg(nodes) {
+    const items = [];
+    let text = "";
+    for (const tn of nodes) {
+      const el = tn.parentElement;
+      if (!el) continue;
+      const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+      if (fs < 14 && !seenFont.has(el)) {
+        seenFont.add(el);
+        fonts.push({fs: Math.round(fs * 10) / 10, sample: (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 24)});
+      }
+      const raw = tn.data || "";
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw[i];
+        if (ch === "\n" || ch === "\t" || ch === "\r") continue;
+        const rg = document.createRange();
+        rg.setStart(tn, i); rg.setEnd(tn, i + 1);
+        const b = rg.getClientRects()[0];
+        if (!b || b.width < 0.5) continue;
+        items.push({ch, x: b.left, y: b.top, h: b.height, fs, i: text.length});
+        text += ch;
+      }
+    }
+    if (items.length) segs.push({text, items});
+  }
+  function segments(el) {
+    const out = [];
+    let buf = [];
+    function flush() { if (buf.length) { out.push(buf); buf = []; } }
+    function walk(node) {
+      if (node.nodeType === 3) {
+        if (node.parentElement && !skipEl(node.parentElement)) buf.push(node);
+        return;
+      }
+      if (node.nodeType !== 1 || skipEl(node)) return;
+      if (node !== el && node.matches(BLOCK)) { flush(); return; }
+      if (node !== el) {
+        const d = getComputedStyle(node).display;
+        if (d === "block" || d === "flex" || d === "grid" || d === "list-item") {
+          flush();
+          for (const seg of segments(node)) out.push(seg);
+          return;
+        }
+      }
+      for (const c of node.childNodes) walk(c);
+    }
+    walk(el);
+    flush();
+    return out;
+  }
+  const els = [root, ...root.querySelectorAll(BLOCK)];
+  for (const el of els) {
+    if (skipEl(el)) continue;
+    for (const nodes of segments(el)) addSeg(nodes);
+  }
+  const lines = [];
+  function sameRow(r, it) {
+    const a0 = r.y, a1 = r.y + r.h, b0 = it.y, b1 = it.y + it.h;
+    const overlap = Math.min(a1, b1) - Math.max(a0, b0);
+    return overlap > Math.min(r.h, it.h) * 0.45;
+  }
+  for (const rec of segs) {
+    const rows = [];
+    for (const it of rec.items) {
+      let row = null;
+      for (const r of rows) if (sameRow(r, it)) { row = r; break; }
+      if (!row) { row = {y: it.y, h: it.h, items: []}; rows.push(row); }
+      else {
+        row.y = Math.min(row.y, it.y);
+        row.h = Math.max(row.y + row.h, it.y + it.h) - row.y;
+      }
+      row.items.push(it);
+    }
+    for (const row of rows) {
+      row.items.sort((a, b) => a.x - b.x);
+      let s = 0;
+      while (s < row.items.length && /\s/.test(row.items[s].ch)) s++;
+      if (s >= row.items.length) continue;
+      const first = row.items[s];
+      const last = row.items[row.items.length - 1];
+      lines.push({
+        text: rec.text,
+        head: rec.text.slice(first.i, first.i + 2),
+        start: first.i,
+        end: last.i + 1,
+        sample: row.items.slice(s).map(x => x.ch).join("").trim().slice(0, 28)
+      });
+    }
+  }
+  return {
+    ov: document.documentElement.scrollWidth - window.innerWidth,
+    fonts,
+    lines
+  };
+});
+function fix(d){d.querySelectorAll('img').forEach(function(i){var s=i.getAttribute('src');if(s&&s[0]==='/')i.src=new URL('site'+s,location.href).href;});}
+function mk(w,h,cb){var f=document.createElement('iframe');f.style.width=w+'px';f.style.height=h+'px';f.width=w;f.onload=function(){fix(f.contentDocument);setTimeout(function(){cb(f)},1500)};f.src=P;return f;}
+function run(f,fn){return f.contentWindow.eval('('+fn.toString()+')()');}
+if(q.get('m')==='shot'){var w=+q.get('w'),k=+q.get('k'),y=+q.get('y'),n=+q.get('n')||1,vh=innerHeight;
+ for(let i=0;i<n;i++){var c=document.createElement('div');c.className='c';c.style.cssText='left:'+Math.round(i*w*k)+'px;width:'+Math.round(w*k)+'px;height:'+vh+'px';
+  let f=mk(w,844,function(f){var d=f.contentDocument,H=d.documentElement.scrollHeight;f.style.height=H+'px';f.style.transformOrigin='0 0';var s=d.createElement('style');s.textContent='.fbar{display:none!important}body{padding-bottom:0!important}';d.head.appendChild(s);H=d.body.scrollHeight;f.style.height=H+'px';f.style.transform='translateY('+(-(y+i*Math.floor(vh/k))*k)+'px) scale('+k+')';document.title='H='+H+' 1段='+Math.floor(vh/k);});c.appendChild(f);document.body.appendChild(c);}
+}else{var o=document.createElement('pre');document.body.appendChild(o);[360,390,414,1280].forEach(function(w){var f=mk(w,800,function(f){var e=[];f.contentWindow.onerror=function(m){e.push(m)};
+ var a=run(f,GATE),b;try{b=run(f,GY)}catch(x){b=String(x)}
+ a.ov=f.contentDocument.documentElement.scrollWidth-f.contentWindow.innerWidth;
+ var t=f.contentDocument.getElementById('ttb');var fl=function(x){return x.replace(/<[^>]+>/g,'').replace(/\s+/g,'')};
+ fetch(P).then(function(r){return r.text()}).then(function(src){var m=src.match(/<tbody id="ttb"[^>]*>([^]*?)<\/tbody>/);var same=t&&m?fl(m[1])===fl(t.innerHTML):'-';
+ var g=f.contentDocument.getElementById('inc'),cm='-';if(g){g.focus();g.value='1234567';cm=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').get.call(g)}
+ o.textContent+='幅'+w+' 高さ'+f.contentDocument.documentElement.scrollHeight+' '+JSON.stringify(a)+' 表が同じ='+same+' カンマ='+cm+' 残りの数字欄='+f.contentDocument.querySelectorAll('input[type=number]').length+'\n改行='+JSON.stringify(b).slice(0,3500)+'\n\n';});
+ });f.style.position='absolute';f.style.left='-9999px';document.body.appendChild(f);});}
+</script></body></html>
