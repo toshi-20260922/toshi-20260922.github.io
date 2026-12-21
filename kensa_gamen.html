@@ -138,14 +138,14 @@ var GY=(() => {
     lines
   };
 });
-function fix(d){d.querySelectorAll('img').forEach(function(i){var s=i.getAttribute('src');if(s&&s[0]==='/')i.src=new URL('site'+s,location.href).href;});}
+function fix(d){d.querySelectorAll('img').forEach(function(i){var s=i.getAttribute('src');if(s&&s[0]==='/')i.src=new URL('live'+s,location.href).href;});}
 function mk(w,h,cb){var f=document.createElement('iframe');f.style.width=w+'px';f.style.height=h+'px';f.width=w;f.onload=function(){fix(f.contentDocument);setTimeout(function(){cb(f)},1500)};f.src=P;return f;}
 function run(f,fn){return f.contentWindow.eval('('+fn.toString()+')()');}
 if(q.get('m')==='shot'){var w=+q.get('w'),k=+q.get('k'),y=+q.get('y'),n=+q.get('n')||1,vh=innerHeight;
  for(let i=0;i<n;i++){var c=document.createElement('div');c.className='c';c.style.cssText='left:'+Math.round(i*w*k)+'px;width:'+Math.round(w*k)+'px;height:'+vh+'px';
   let f=mk(w,844,function(f){var d=f.contentDocument,H=d.documentElement.scrollHeight;f.style.height=H+'px';f.style.transformOrigin='0 0';var s=d.createElement('style');s.textContent='.fbar{display:none!important}body{padding-bottom:0!important}';d.head.appendChild(s);H=d.body.scrollHeight;f.style.height=H+'px';f.style.transform='translateY('+(-(y+i*Math.floor(vh/k))*k)+'px) scale('+k+')';document.title='H='+H+' 1段='+Math.floor(vh/k);});c.appendChild(f);document.body.appendChild(c);}
 }else{var o=document.createElement('pre');document.body.appendChild(o);[360,390,414,1280].forEach(function(w){var f=mk(w,800,function(f){var e=[];f.contentWindow.onerror=function(m){e.push(m)};
- var a=run(f,GATE),b;try{b=run(f,GY)}catch(x){b=String(x)}
+ var a=run(f,GATE),b;try{b=run(f,GY).lines.filter(function(l){return l.start>0&&l.end-l.start<=2}).map(function(l){return l.sample+'｜'+l.text.slice(-24)})}catch(x){b=String(x)}
  a.ov=f.contentDocument.documentElement.scrollWidth-f.contentWindow.innerWidth;
  var t=f.contentDocument.getElementById('ttb');var fl=function(x){return x.replace(/<[^>]+>/g,'').replace(/\s+/g,'')};
  fetch(P).then(function(r){return r.text()}).then(function(src){var m=src.match(/<tbody id="ttb"[^>]*>([^]*?)<\/tbody>/);var same=t&&m?fl(m[1])===fl(t.innerHTML):'-';
