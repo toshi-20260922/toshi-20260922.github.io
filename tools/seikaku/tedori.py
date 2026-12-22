@@ -36,6 +36,12 @@
 #   (復興特別所得税は令和8年分まで2.1%。令和9年分から1.1%と防衛特別所得税1%) https://www.nta.go.jp/publication/pamph/pdf/0026005-024_03.pdf
 #  協会けんぽ「令和8年10月分(11月納付分)からの保険料額表(東京支部)」(率は3月分と同じ9.85%・1.62%・0.23%・18.300%。端数処理の注記も同じ)
 #   https://www.kyoukaikenpo.or.jp/assets/R8.10_13%E6%9D%B1%E4%BA%AC.pdf
+#  2026-12-22 に足したもの:家族別・40〜64歳・昇給・賞与・令和7年との差の表と、配偶者と扶養の入力(下の tsuika と KZ)。この日にブラウザで開いた原本:
+#   国税庁 No.1191 配偶者控除(38万・26万・13万円。配偶者は合計所得62万円以下・給与だけなら136万円以下) https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1191.htm
+#   国税庁 No.1180 扶養控除(一般38万円・特定63万円・16歳以上が対象) https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1180.htm
+#   国税庁 No.1199 基礎控除(令和7年分・令和8年分と令和9年分・令和10年分以後の表) https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm
+#   国税庁 No.1410 給与所得控除(令和7年分と令和8年分・令和9年分の表) https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1410.htm
+#   住民税の配偶者控除・扶養控除・調整控除・非課税の基準は juminzei_keisan_ref.py の式をそのまま使う。
 # 最後に原本を確かめた日: 2026-11-21(この日に開けたもの:協会けんぽの料率のページと10月分の東京の表・厚生労働省の雇用保険料率・国税庁 No.1410・No.2260・No.2582・
 #  令和8年度税制改正Q&A・暮らしの税情報・総務省「個人住民税」・東京都主税局「個人住民税」。R8_13tokyo.pdf・江東区・中央区・財務省の大綱はこの日は開いていない)
 import os, re, sys
@@ -109,6 +115,97 @@ return cs.map(c=>{if(+pref.value!==c[1]){pref.value=String(c[1]);pref.dispatchEv
  inc.value=String(c[0]);inc.dispatchEvent(new Event('input',{bubbles:true}));
  return ['o-y','o-m','o-d','o-r','o-br'].map(i=>document.getElementById(i).textContent)})}"""
 
+# ---- 家族・賞与・令和7年・会社負担(2026-12-22) ----
+from juminzei_keisan_ref import jumin as jumin_kz
+def itax_kz(a, me, sp=0, n0=0, n1=0, n2=0, n3=0, r7=False):
+    """所得税(復興特別所得税を含む)。r7 は令和7年分の基礎控除と給与所得控除。年収220万円以上は給与所得控除が両年とも同じ。"""
+    g = rates.kyuyo_r7(a) if r7 else kyuyo(a)
+    if a > 8500000 and n0 + n1 + n2: g -= -(-(min(a, 10000000) - 8500000) // 10)
+    kiso = next((v for t, v in ((1320000, 950000), (3360000, 880000), (4890000, 680000), (6550000, 630000), (23500000, 580000)) if g <= t), 0) if r7 else kiso_shotoku(g)
+    hai = next((v for t, v in ((9000000, 380000), (9500000, 260000), (10000000, 130000)) if g <= t), 0) if sp else 0
+    t = max(0, g - me - kiso - hai - 380000 * (n1 + n3) - 630000 * n2) // 1000 * 1000
+    r, d = next((r, d) for top, r, d in SOKUSAN if top is None or t <= top)
+    return (t * r // 100 - d) * rates.FUKKO_NUM // rates.FUKKO_DEN // 100 * 100
+def net_kz(a, rate, old=0, fam=(0, 0, 0, 0, 0), me=None, r7=False):
+    if me is None: me = sum(shaho(a, rate, old))
+    i = itax_kz(a, me, *fam, r7=r7); j = jumin_kz(a, me, *fam)['y']
+    return {'s': me, 'i': i, 'j': j, 't': a - me - i - j}
+def shaho_r7(a):
+    """令和7年度の料率(東京9.91%・雇用保険の本人0.55%・支援金なし)。40歳未満。"""
+    m = a // 12; s = hyojun(m); p = min(max(s, rates.NENKIN_MIN), rates.NENKIN_MAX)
+    return (half(F(s * 991, 20000)) + half(F(p * NENKIN, 20000)) + half(F(m * 55, 10000))) * 12
+def shaho_shoyo(a, n):
+    """賞与 n か月分を年2回に分ける。標準賞与額は1,000円未満切り捨て・厚生年金は1回150万円まで。"""
+    if not n: return sum(shaho(a, rates.TOKYO, 0))
+    m = a // (12 + n); b = (a - m * 12) // 2; h = b // 1000 * 1000
+    k = half(F(h * (rates.TOKYO + SIEN), 20000)) + half(F(min(h, 1500000) * NENKIN, 20000)) + half(F(b * KOYO, 10000))
+    return sum(shaho(m * 12, rates.TOKYO, 0)) + k * 2
+def kaisha(a):
+    """会社負担の1年分(健保と支援金・厚生年金・拠出金0.36%・雇用保険0.85%・労災0.3%)。/yatou-hiyou/ と同じ。"""
+    m = a // 12; s = hyojun(m); p = min(max(s, rates.NENKIN_MIN), rates.NENKIN_MAX); r = rates.TOKYO + SIEN
+    x = s * r // 10000 - half(F(s * r, 20000)) + p * NENKIN // 10000 - half(F(p * NENKIN, 20000)) + p * rates.KYOSHUTSU // 10000
+    return x * 12 + a * rates.KOYO_JIGYO_PER_10000 // 10000 + a * rates.ROSAI // 1000
+
+def tsuika(raw, chk):
+    M = 10000; TK = rates.TOKYO
+    def rows(hid):
+        tb = re.search(r'<table.*?</table>', raw.split('<h2 id="%s"' % hid, 1)[1], re.S).group(0)
+        return [[re.sub(r'<br>', '', re.sub(r'<(?!br)[^>]+>', '', c)) for c in re.findall(r'<td[^>]*>(.*?)</td>', tr, re.S)] for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', tb, re.S)[1:]]
+    N = lambda a, **k: net_kz(a, TK, **k)
+    fu = lambda v: ('＋' if v > 0 else '−' if v < 0 else '') + f(abs(v))
+    R8 = (300, 400, 500, 600, 700, 800, 900, 1000)
+    chk('家族別の表', rows('kazoku'), [[f(r) + '万円'] + [f(N(r * M, fam=k)['t']) for k in ((0,) * 5, (1, 0, 0, 0, 0), (1, 0, 1, 0, 0), (1, 0, 0, 1, 0))] for r in R8])
+    chk('40〜64歳の表', rows('sedai'), [[f(r) + '万円', f(o['t']), f(o['t'] // 12), ritsu(o['t'], r * M) + '%', fu(o['t'] - y['t'])]
+        for r, o, y in ((r, ref(r * M, TK, 1), ref(r * M, TK, 0)) for r in list(range(100, 1001, 50)) + list(range(1100, 2001, 100)))])
+    chk('昇給の表', rows('shokyu'), [['%s万円から%s万円' % (f(a), f(b)), f(N(b * M)['t'] - N(a * M)['t']), f((b - a) * M + kaisha(b * M) - kaisha(a * M))]
+        for a, b in ((300, 350), (400, 450), (500, 550), (600, 650), (650, 700), (800, 850))])
+    B = lambda r, n: N(r * M, me=shaho_shoyo(r * M, n))['t']
+    chk('賞与の表', rows('shoyo'), [[f(r) + '万円'] + [f(B(r, n)) for n in (0, 2, 4)] for r in R8])
+    S7 = {r: N(r * M, me=shaho_r7(r * M), r7=True) for r in R8}
+    chk('令和7年の表', rows('r7'), [[f(r) + '万円', f(S7[r]['t']), f(N(r * M)['t']), fu(N(r * M)['t'] - S7[r]['t'])] for r in R8])
+    n5, h5, d5, o5 = N(5 * 1000000), N(5000000, fam=(1, 0, 0, 0, 0)), N(5000000, fam=(1, 0, 0, 1, 0)), N(5000000, old=1)
+    g5 = kyuyo(5000000); t10 = (g5 - n5['s'] - 620000) // 1000 * 1000; i10 = (t10 // 10 - 97500) * 1021 // 1000 // 100 * 100
+    sg = lambda a, b: (N(b * M)['t'] - N(a * M)['t'], (b - a) * M + kaisha(b * M) - kaisha(a * M))
+    qq = lambda r: '<h3>年収%s万円の手取りはいくらですか？</h3><p>単身・40歳未満・東京都の場合は年%s円で、1か月あたり%s円です。引かれるのは、社会保険料%s円・所得税%s円・住民税%s円です。</p>' % (
+        f(r), *(lambda x: (f(x['t']), f(x['t'] // 12), f(x['s']), f(x['i']), f(x['j'])))(N(r * M)))
+    for lb, w in [
+        ('家族', '年収500万円で配偶者がいる人の手取りは年%s円で、単身の人より%s円多くなります。</span>大学生の子もいると、手取りは年%s円です。' % (f(h5['t']), f(h5['t'] - n5['t']), f(d5['t']))),
+        ('40〜64歳', '年収500万円なら手取りは年%s円で、40歳未満の人より%s円少なくなります。' % (f(o5['t']), f(n5['t'] - o5['t']))),
+        ('昇給', '年収650万円の人を700万円にすると、会社の支払いは%s円増えて本人の手取りは%s円増えます。</span>年収300万円の人を350万円にする場合は、手取りが%s円増えます。' % (f(sg(650, 700)[1]), f(sg(650, 700)[0]), f(sg(300, 350)[0]))),
+        ('令和10年', '年収500万円の単身の人は、所得税が年%s円増えます。' % f(i10 - n5['i'])),
+        ('令和7年', '年収600万円なら手取りが年%s円増えます。' % f(N(6000000)['t'] - S7[600]['t'])),
+        ('質問 家族', '年収500万円で配偶者控除を受ける配偶者がいる人は、単身の人より年%s円多くなります。' % f(h5['t'] - n5['t'])),
+        ('質問 賞与', '年収500万円で賞与が4か月分なら手取りは年%s円で、賞与なしの人より%s円少なくなります。' % (f(B(500, 4)), f(B(500, 0) - B(500, 4)))),
+        ('質問 40歳', '年収300万円で年%s円・年収500万円で年%s円・年収700万円で年%s円減ります。' % tuple(f(N(a)['t'] - N(a, old=1)['t']) for a in (3000000, 5000000, 7000000))),
+        ('質問 300', qq(300)), ('質問 400', qq(400)), ('質問 700', qq(700)),
+        ('質問 手取り500万円', '年収およそ645万円です。1か月の給料にすると約53万8千円です。'),
+        ('境目 474万円', '年収474万円（月の給料39万5千円）に届くと手取りが年およそ4万4千円減ります。元の手取りに戻るのは年収479万円あたりです。'),
+        ('境目 850万円', '850万円をわずかに超えると手取りがおよそ1万円減ります。年収851万5千円ほどで元の手取りに戻ります。'),
+        ('図2の境目', '左から年収618万円・654万円・665万5,556円・690万円です。'),
+        ('昇給 39万5千円', '月給39万4千円の人を39万5千円に上げると、本人の手取りは年におよそ3万3千円減ります。'),
+    ]:
+        chk('文 ' + lb, w in raw, True)
+    tt = lambda a: N(a)['t']
+    chk('手取り500万円になる年収', (min(a for a in range(6000000, 7000001, 1000) if tt(a) >= 5000000), r_half_up(F(6454000, 12 * 1000))), (6454000, 538))
+    chk('474万円の減り方', (43500 <= tt(4739999) - tt(4740000) < 44500, tt(4780000) < tt(4739999) < tt(4790000)), (True, True))
+    chk('850万円の減り方', (9500 <= tt(8500000) - tt(8500001) < 10500, tt(8514000) < tt(8500000) <= tt(8515000)), (True, True))
+    chk('39万4千円と39万5千円', 32500 <= tt(394000 * 12) - tt(395000 * 12) < 33500, True)
+    chk('610万円から700万円で手取りが減る所', [a for a in range(6100001, 7000001) if (a % 12 == 0 or a == 6655557) and tt(a) < tt(a - 1) - 5000], [6180000, 6540000, 6655557, 6900000])
+    chk('賞与で変わる幅', (max(abs(B(r, n) - B(r, 0)) for r in R8 if r <= 800 for n in (2, 4)) < 21000, min(B(r, 0) - B(r, n) for r in (900, 1000) for n in (2, 4)) >= 70000), (True, True))
+    z = [N(r * M)['s'] - S7[r]['s'] for r in R8]; chk('令和7年より増えた社会保険料', '社会保険料が年%s円から%s円増えています' % (f(min(z)), f(max(z))) in raw, True)
+    chk('配偶者控除の上限の年収', (kyuyo(11950000), kyuyo(11950001) > 10000000), (10000000, True))
+    # 図1の数字(万円・四捨五入)
+    want = [y for r in (300, 400, 500, 600, 800, 1000) for x in [N(r * M)] for y in ('%s万円' % f(man(x['t'])), '−%s万円' % f(man(x['s'] + x['i'] + x['j'])))]
+    fig = raw.split('id="zt1"', 1)[1].split('</svg>', 1)[0]
+    chk('図1', re.findall(r'class="z[ws]">(−?[0-9,]+万円)<', fig), want)
+    # 図2の線の点(年収1,000円ごと)
+    fig = raw.split('id="zt2"', 1)[1].split('</svg>', 1)[0]
+    pts = re.search(r'points="([^"]+)"', fig).group(1).split()
+    chk('図2', pts, ['%.1f,%.1f' % (44 + (a - 6100000) / 900000 * 344, 200 - (tt(a) - 4700000) / 620000 * 165) for a in range(6100000, 7000001, 1000)])
+
+KZ = [(a, o, k) for a in list(range(1000000, 20000001, 333333)) + [8500000, 8500001, 10000000, 10950000, 10950001, 11450001, 11950000, 11950001]
+      for o in (0, 1) for k in ((1, 0, 0, 0, 0), (1, 0, 1, 0, 0), (1, 0, 0, 1, 0), (0, 2, 0, 0, 0), (1, 1, 1, 1, 1), (0, 0, 0, 0, 2))]
+
 async def body(pg):
     n = bad = 0
     def chk(label, got, want):
@@ -123,6 +220,18 @@ async def body(pg):
     chk('原本 50万円 厚生年金の折半', F(500000 * NENKIN, 20000), F(45750))
     chk('等級の数', len(TOKYU), 50)
     chk('上の6等級の境目', [t for _, t in TOKYU[43:49]], [1055000, 1115000, 1175000, 1235000, 1295000, 1355000])
+
+    tsuika(raw, chk)
+    # 家族の入力:計算の式(window.__td)と、欄を選んだあとの表示
+    got = await pg.evaluate("cs=>cs.map(c=>{var x=window.__td(c[0],c[1],{sp:c[2][0],n0:c[2][1],n1:c[2][2],n2:c[2][3],n3:c[2][4]});return [x.s,x.i,x.j,x.t]})", KZ)
+    for (a, o, k), g in zip(KZ, got):
+        e = net_kz(a, rates.TOKYO, o, k); chk('家族 %d %d %s' % (a, o, k), g, [e['s'], e['i'], e['j'], e['t']])
+    e = net_kz(6000000, rates.TOKYO, 0, (1, 0, 1, 1, 0))
+    r = await pg.evaluate("""()=>{var i=document.getElementById('inc');i.value='6000000';i.dispatchEvent(new Event('input',{bubbles:true}));document.querySelectorAll('#s-sp button')[1].click();
+ ['n1','n2'].forEach(function(x){var s=document.getElementById(x);s.value='1';s.dispatchEvent(new Event('change',{bubbles:true}))});var o=['o-y','o-kz','o-sa'].map(x=>document.getElementById(x).textContent);
+ document.querySelectorAll('#s-sp button')[0].click();['n1','n2'].forEach(function(x){var s=document.getElementById(x);s.value='0';s.dispatchEvent(new Event('change',{bubbles:true}))});
+ return o.concat([document.getElementById('o-kz').textContent,document.getElementById('o-sa').hidden])}""")
+    chk('家族を選んだ表示', r, [f(e['t']) + '円', '配偶者と扶養2人', '家族の控除で、単身の人より手取りが年%s円多くなります' % f(e['t'] - ref(6000000, rates.TOKYO, 0)['t']), '単身', True])
 
     # 1 都道府県の選択肢
     opts = await pg.eval_on_selector_all('#pref option', 'os=>os.map(o=>[o.textContent,o.value,o.selected])')
@@ -232,7 +341,7 @@ async def body(pg):
         ('住民税の均等割', '課税所得のおよそ10%に、均等割・森林環境税（合計5,000円）を足した額です。'),
         ('箱の住民税の地域', '<li>住民税は東京23区の基準で、前の年も同じ年収だった場合の額です。</li>'),
         ('4,000円きざみの範囲', '年収220万円以上660万円未満は、国税庁の表にあわせて年収を4,000円きざみに切り下げてから計算します。'),
-        ('更新日', '更新日：2026年11月23日'),
+        ('更新日', '更新日：2026年12月22日'),
         ('箱の既定 手取り(1年)', '<b id="o-y">%s<i>円</i></b><em id="o-r">年収の%s%%</em>' % (f(e5['t']), ritsu(e5['t'], 5000000))),
         ('箱の既定 手取り(1か月)', '<b id="o-m">%s<i>円</i></b>' % f(e5['t'] // 12)),
         ('箱の既定 引かれる額', '<b id="o-d">%s<i>円</i></b>' % f(d5)),
