@@ -183,8 +183,8 @@ async def body(pg):
         ('扶養の所得', '<td class="l">62万円以下<br>給与だけなら<br>136万円以下</td><td class="l">58万円以下<br>給与だけなら<br>123万円以下</td>'),
         ('生命保険料控除', '<td class="l">上限6万円</td><td class="l">上限4万円</td>'),
         ('差の表1', '<td class="l">665万5,556円まで</td><td>104万円</td><td>46万円</td>'),
-        ('差の表2', '<td class="l">665万5,556円超〜850万円</td><td>67万円</td><td>9万円</td>'),
-        ('差の表3', '<td class="l">850万円超〜2,545万円</td><td>62万円</td><td>4万円</td>'),
+        ('差の表2', '<td class="l"><span class="nw">665万5,556円超</span><br><span class="nw">850万円まで</span></td><td>67万円</td><td>9万円</td>'),
+        ('差の表3', '<td class="l"><span class="nw">850万円超</span><br><span class="nw">2,545万円まで</span></td><td>62万円</td><td>4万円</td>'),
         ('扶養親族', '<span class="nw">136万円以下</span></td><td class="l"><span class="nw">123万円以下</span>'),
         ('特定親族', '<span class="nw">136万円超</span><br><span class="nw">197万円以下</span></td><td class="l"><span class="nw">123万円超</span><br><span class="nw">188万円以下</span>'),
         ('配偶者特別控除', '<span class="nw">136万円超</span><br><span class="nw">207万円以下</span></td><td class="l"><span class="nw">123万円超</span><br><span class="nw">201万5,999円以下</span>'),
@@ -247,7 +247,7 @@ async def body(pg):
     # 令和8年分の源泉徴収票の交付・給与支払報告書の提出の期限は令和9年2月1日(1月31日が日曜日)
     import datetime
     chk('2027年1月31日は日曜日', datetime.date(2027, 1, 31).weekday(), 6)
-    chk('期限の行', '<td class="l">2027年2月1日まで</td>' in html and '令和8年分は1月31日が日曜日のため、期限は2月1日になる' in html and '翌年1月31日まで' not in html, True)
+    chk('期限の行', '<td class="l">2027年<br>2月1日まで</td>' in html and '令和8年分は1月31日が日曜日のため、期限は2月1日になる' in html and '翌年1月31日まで' not in html, True)
     # JS に小数の率が残っていないか(整数で掛けて割る形)
     js = html[html.index(' var H=[58,'):html.index(' window.__nencho=calc;')]
     chk('JS に小数の定数なし', re.findall(r'(?<![\d])0?\.\d+', js), [])
