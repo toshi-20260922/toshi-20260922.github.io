@@ -39,6 +39,11 @@ def ref(g, T):
     for top, r, d in T:
         if top is None or k <= top * MAN:
             return max(0, k * r // 100 - d * MAN) // 100 * 100   # k は1,000円単位なので割り切れる
+def man(m):
+    if m >= 10000:
+        o, r = divmod(m, 10000)
+        return '%d億' % o + ('%s万円' % format(r, ',') if r else '円')
+    return '%s万円' % format(m, ',')
 def pct1(t, g):
     """もらった額に対する割合。小数1位に四捨五入した文字。"""
     v = Fraction(t * 1000, g)            # 0.1%単位
@@ -142,12 +147,27 @@ async def body(pg):
             for x, y in zip(a, b):
                 ck('速算表 %s %s' % (nm, b[0]), x, y)
     # 5 割合で見る贈与額の表
-    xs = [5, 10, 15, 20, 30, 40]
+    xs = [5, 10, 15, 20, 30, 40, 45, 50]
     ck('割合の表 行数', len(tabs[3]), len(xs))
     for row, x in zip(tabs[3], xs):
         ck('割合の表 %d%% 見出し' % x, row[0], '%d%%' % x)
-        ck('割合の表 %d%% 特例' % x, row[1], '%s万円' % format(maxgift(x, TOKUREI), ','))
-        ck('割合の表 %d%% 一般' % x, row[2], '%s万円' % format(maxgift(x, IPPAN), ','))
+        ck('割合の表 %d%% 特例' % x, row[1], man(maxgift(x, TOKUREI)))
+        ck('割合の表 %d%% 一般' % x, row[2], man(maxgift(x, IPPAN)))
+    # 5の2 相続税の税率の目安の表(No.4155 の速算表から。法定相続分で子の取得分にかかる税率)
+    SOZOKU = [(1000, 10), (3000, 15), (5000, 20), (10000, 30), (20000, 40), (30000, 45), (60000, 50), (None, 55)]
+    def srate(x):
+        for top, r in SOZOKU:
+            if top is None or x <= top:
+                return r
+    st = tabs[4]
+    ES = [5000, 8000, 10000, 15000, 20000, 30000, 50000, 100000]
+    ck('相続税の税率の表 行数', len(st), len(ES))
+    for row, E in zip(st, ES):
+        ck('相続税の税率の表 %d 見出し' % E, row[0], man(E) if E < 10000 or E % 10000 else man(E))
+        for j, (sp, k) in enumerate([(1, 1), (1, 2), (1, 3), (0, 1), (0, 2), (0, 3)]):
+            t = E - (3000 + 600 * (sp + k))
+            exp = 'かからない' if t <= 0 else '%d%%' % srate(Fraction(t, 2 * k) if sp else Fraction(t, k))
+            ck('相続税の税率の表 %d %d' % (E, j), row[j + 1], exp)
     # 6 文章の中の数字(原本の値)
     txt = await pg.evaluate('()=>document.querySelector("main").innerText.replace(/\\s+/g,"")')
     k = base(5000000)
@@ -189,7 +209,7 @@ async def body(pg):
         '一般税率の表は、兄弟の間・夫婦の間・親から18歳未満の子への贈与などに使います。',         # No.4408
         '贈与の額（令和6年以後の分は毎年110万円を引いた残り）を相続財産に足して、相続税を計算します',   # No.4103
         '足し戻した財産にかかっていた贈与税は、相続税から引きます。',                             # No.4161
-        '更新日：2026年11月21日（令和8年4月1日現在の法令）',
+        '更新日：2026年12月24日（令和8年4月1日現在の法令）',
     ]
     for f in facts:
         ck('文 ' + f[:24], f in txt, True)
