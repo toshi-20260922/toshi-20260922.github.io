@@ -57,6 +57,10 @@ def hok(Y, w, big, com): J = Y + 12 * com; return 'E' if J >= w * 52 * (20 if bi
 def tuki(Y, w, old, big, com):
     s = hok(Y, w, big, com); return -(-Y // 12) - (Y - net(Y, s, old, com)[0]) // 12
 def h100(x): return (abs(x) + 50) // 100 * 100
+def kabe_joutai(Y, w, big, com):
+    """年収の壁のページの判定(1,000円単位の年収)と、年収で決まる夫や妻の控除"""
+    hz = hazure(w, 0, big, com); s = 'E' if Y + 12 * com >= hz[7] else 'K' if Y + 12 * com >= 130 * M else 'F'
+    return s, 38 if Y <= 169 * M else next((a for t, a, _, _ in TOKU if Y <= (t + 74) * M), 0)
 _G = {}
 def gensho(w, old, big, com):
     """(勤め先の社会保険が先か, 扶養の上限の月収, 上限の人の手取り, 外れた月の年収, 手取りの減り, 会社の保険料(月), 元に戻る月収)"""
@@ -118,11 +122,15 @@ async def body(pg):
     for m, t in ((80000, 80000), (90000, 90000), (100000, 99459), (108333, 107058)): chk('前の早見表と同じ %d' % m, tuki(m * 12, 1200, 0, 0, 0), t)
     for m, t in ((110000, 93425), (120000, 101948), (130000, 108852), (140000, 116792), (150000, 124715), (180000, 147500)): chk('前の早見表と同じ 51人以上 %d' % m, tuki(m * 12, 1000, 0, 1, 0), t)
     SET = "([m,o,w,b,c])=>{const q=i=>document.getElementById(i),E=(e,t)=>e.dispatchEvent(new Event(t,{bubbles:true})),S=(i,v)=>{q(i).value=v;E(q(i),'input')};S('ky',m);S('kbw',w);S('com',c);document.querySelector('#s-bg2 [data-v=\"'+b+'\"]').click();document.querySelector('#s-old [data-v=\"'+o+'\"]').click();return (" + READ + ")()}"
-    ms = sorted({*range(70000, 200001, 4700)} | {a + d for a in (UE, UE - 5000, 104000, 135924, 140833, 156000, 113333, 145000, 172500) for d in (-1, 0, 1)} | {40000, 50000, 250000, 800000} | {v * M for v in range(8, 19)})
+    ms = sorted({*range(70000, 200001, 4700)} | {a + d for a in (UE, UE - 5000, 104000, 135924, 140833, 156000, 113333, 145000, 172500) for d in (-1, 0, 1)} | {40000, 50000, 250000, 300000} | {v * M for v in range(8, 19)})
     for i, m in enumerate(ms):
         for j in range(4):
             old, big = j % 2, j // 2; w = (1000, 1090, 1177, 1200, 1231, 1500, 1800, 2400)[(i * 3 + j) % 8]; com = (0, 4100, 10000, 5000)[(i + j) % 4]
             one('月収%d 年齢%d 時給%d 人数%d 通勤%d' % (m, old, w, big, com), await pg.evaluate(SET, [m, old, w, big, com]), m * 12, w, old, big, com)
+    # 年収の壁のページから引き継いだときに、同じ立場になるか(年収と月収の境目)
+    for y in (1249, 1299, 1300, 1301, 1359, 1360, 1690, 1691, 2070, 2071):
+        for w, big, com in ((1200, 0, 0), (1300, 0, 5000), (1231, 1, 10000)):
+            nk = kabe_joutai(y * 1000, w, big, com); chk('年収と月収で同じ %d' % y, (hok(y * 1000, w, big, com), hai(y * 1000)), nk)
     # 開く欄の表
     def t(name, end='</table>'):
         i = raw.index(name); x = raw[raw.index('<table', i):]; x = x[:x.index(end)]
