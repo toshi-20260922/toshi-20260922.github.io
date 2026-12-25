@@ -299,7 +299,7 @@ JS = r'''() => {
 YOMERU = {'index.html'}
 YOMERU_HABA = (360, 375, 390, 430, 1240, 1280)
 YOMERU_JS = re.sub(r'(?m)^//.*\n', '', open(os.path.join(ROOT, 'tools', 'yomeru.js'), encoding='utf-8').read()).strip()
-YOMERU_NA = {'chiisai': '14px未満の字', 'honbun': '16px未満の本文', 'usui': '背景との差が4.5対1未満の字', 'sen': '背景との差が3対1未満のグラフの線', 'hami': '画面の右へ出ている部品'}
+YOMERU_NA = {'chiisai': '14px未満の字', 'honbun': '16px未満の本文', 'usui': '背景との差が4.5対1未満の字', 'sen': '背景との差が3対1未満のグラフの線', 'hami': '画面の右へ出ている部品', 'midori': '緑の背景に緑の字'}
 async def yomeru_check(b, f):
     rel = os.path.relpath(f, SITE)
     for w in (YOMERU_HABA if rel in YOMERU else (390,)):
