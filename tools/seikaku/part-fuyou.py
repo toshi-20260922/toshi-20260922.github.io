@@ -82,7 +82,7 @@ def kotae(Y, w, old, big, com, p='a'):
             (tasu or ('' if E else '上限は月%sです。' % en(UE))) + ('週%d時間に達すると勤め先の社会保険に加入し、' % T if E else '超えると国民健康保険と国民年金に加入し、') + ('手取りが月%sほど減ります。' % en(h100(dn)) if dn > 0 and h100(dn) else '手取りはほとんど変わりません。') + ('会社の保険料は月%sほど増えます。' % en(h100(co)) if E else '会社の保険料は増えません。')]
         c = max(0, (T * 4 - 1 if E else mx) - q); k = 'あと週' + hj(c) if c else 'いまが上限です'
     elif s == 'K':
-        g = tuki(Y, w, old, big, com) - t0; r = ['上限の月%sを%s超えるため' % (en(UE), en(m + com - UE)), '扶養から外れます', tasu + '国民健康保険と国民年金に加入します。手取りは扶養の上限で働く人より' + ('ほぼ同じです。' if abs(g) < 500 else '月%s%sなります。' % (en(h100(g)), '少なく' if g < 0 else '多く'))]
+        g = tuki(Y, w, old, big, com) - t0; r = ['上限の月%sを%s超えるため' % (en(UE), en(m + com - UE)), '扶養から外れます', tasu + '国民健康保険と国民年金に加入します。手取りは扶養の上限で働く人' + ('とほぼ同じです。' if abs(g) < 500 else 'より月%s%sなります。' % (en(h100(g)), '少なく' if g < 0 else '多く'))]
         k = '週%s減らせば扶養内' % hj(max(1, q - mx)) if mx else '週約' + hj(q)
     else: r = ['月収にかかわらず', '社会保険に加入', '従業員%sの会社では週%d時間以上働く人が勤め先の社会保険に加入します。' % (nin, T)]; k = '週約' + hj(q)
     # 早見表
