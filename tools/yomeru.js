@@ -1,7 +1,7 @@
 // 読めない字を探す：画面に出た大きさが14px未満の字・16px未満の本文・背景との差が4.5対1未満の字・3対1未満のグラフの線（gate.py が使う）
 // 絵の中の飾りの字（.ic svg と aria-hidden の絵）だけは数えない。表やグラフの中の字は、縮んだあとの大きさで測る。
 () => {
- const out = {chiisai: [], honbun: [], usui: [], sen: []}, seen = new Set();
+ const out = {chiisai: [], honbun: [], usui: [], sen: [], hami: []}, seen = new Set();
  const add = (k, x) => { if (!seen.has(k + x)) { seen.add(k + x); out[k].push(x); } };
  const cv = document.createElement('canvas').getContext('2d', {willReadFrequently: true}); cv.canvas.width = cv.canvas.height = 1;
  const rgb = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
@@ -51,6 +51,12 @@
   const s = getComputedStyle(e); if (e.tagName === 'line' && parseFloat(s.strokeWidth) < 3) continue;
   const c = rgb(s.stroke), r = Math.min(...haikei(e.closest('div')).map(b => ratio(over(c, b), b)));
   if (r < 3) add('sen', e.tagName + ' ' + s.stroke + ' ' + r.toFixed(2) + '対1');
+ }
+ // 画面の右へ出ている部品（ページ全体の横はみ出しを隠していても、部品の位置で見つける）
+ for (const e of document.querySelectorAll('body *')) {
+  const r = e.getBoundingClientRect(); if (!r.width || r.right <= innerWidth + 1 || e.closest('svg')) continue;
+  let p = e.parentElement; while (p && p !== document.body && getComputedStyle(p).overflowX === 'visible') p = p.parentElement;
+  if (!p || p === document.body) add('hami', e.tagName.toLowerCase() + '.' + (e.getAttribute('class') || '') + ' ' + Math.round(r.right - innerWidth) + 'px');
  }
  return out;
 }
