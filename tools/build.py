@@ -21,11 +21,11 @@ CUST='''<div class="full cust" id="cust" hidden>
   </div>'''
 CSS='''
 /* 地域の欄 2026/11/16 */
-.cust{background:#ffffff14;border-radius:8px;padding:12px}
+.cust{background:#0000001a;border-radius:8px;padding:12px}
 .cust[hidden]{display:none}
-.cg{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px;align-items:center;font-size:12px;line-height:1.4;color:#dfeee8;margin:6px 0 0}
+.cg{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px;align-items:center;font-size:12px;line-height:1.4;color:#ffffff;margin:6px 0 0}
 .in .cg input:is([type=number],.cmn){width:100%;min-width:0;font-size:15px;font-weight:700;padding:6px 4px;border-radius:6px}
-.cn{font-size:12px;line-height:1.6;color:#dfeee8;margin:8px 0 0}
+.cn{font-size:12px;line-height:1.6;color:#ffffff;margin:8px 0 0}
 '''
 # 共通の計算(ブラウザ)
 JSK='''

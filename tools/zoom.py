@@ -4,7 +4,7 @@ T='/root/.claude/projects/-home-claude/1402f227-0341-5818-a430-e59d3713da02/tool
 FS=[f.split(':')[0] for f in subprocess.check_output(['fc-list',':lang=ja','file']).decode().split('\n') if 'NotoSansCJK' in f]
 B=ImageFont.truetype([f for f in FS if 'Bold' in f][0],30);R=ImageFont.truetype([f for f in FS if 'Regular' in f or 'DemiLight' in f or 'Medium' in f][0],25)
 H=ImageFont.truetype([f for f in FS if 'Bold' in f][0],40)
-COL={'プロゴ':'#b03030','経営サポートプラスアルファ':'#1d3a8a','うち':'#00775a'}
+COL={'プロゴ':'#b03030','経営サポートプラスアルファ':'#1d3a8a','うち':'#007A72'}
 def img(src):return Image.open(T+src+'.jpg' if not src.endswith('.png') else src).convert('RGB')
 def wrap(d,text,font,w):
     out=[]
@@ -34,7 +34,7 @@ def sheet(out,title,items):
         im.paste(c,(24,y+64));d.rectangle([22,y+62,24+c.width+1,y+64+c.height+1],outline=COL[who],width=4)
         x=CW+56;ty=y+18;d.text((x,ty),head,font=B,fill='#222222');ty+=52
         for lab,body in txt:
-            d.text((x,ty),lab,font=B,fill={'意味':'#555555','使いやすい理由':'#8a5a00','うちは':'#00775a'}.get(lab,'#333333'));ty+=40
+            d.text((x,ty),lab,font=B,fill={'意味':'#555555','使いやすい理由':'#8a5a00','うちは':'#007A72'}.get(lab,'#333333'));ty+=40
             for l in body:d.text((x+10,ty),l,font=R,fill='#2d3a3a');ty+=36
             ty+=14
         y+=h

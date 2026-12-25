@@ -101,7 +101,7 @@ def pubdate(me, s):
 
 # 表の全画面表示。6行以上の表に付ける。2026-11-24 本人「拡大表示するという表現もめちゃくちゃ」「全体が表示されないし拡大すらされない」
 # → ボタンの名前を「表全体を見る」にし、表を画面の幅に縮めて全体を一度に出す。
-FSX = ('<style id="fsxc">.fsb{display:inline-block;margin:8px 0 6px;padding:6px 12px;border:1px solid #0f3d31;border-radius:6px;background:#ffffff;color:#0f3d31;font-weight:700;font-size:13px;cursor:pointer}'
+FSX = ('<style id="fsxc">.fsb{display:inline-block;margin:8px 0 6px;padding:6px 12px;border:1px solid #007A72;border-radius:6px;background:#ffffff;color:#007A72;font-weight:700;font-size:13px;cursor:pointer}'
        '.fso{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:#ffffff;overflow:auto;padding:0 12px 24px}'
        '.fso .fsh{position:sticky;top:0;left:0;background:#ffffff;padding:10px 0;display:flex;justify-content:flex-end}.fso table{min-width:0;margin:0}.fsz{overflow:hidden}</style>'
        '<script id="fsx">(function(){var ws=document.querySelectorAll("main .tw");for(var i=0;i<ws.length;i++){(function(w){if(w.querySelectorAll("tr").length<6)return;'
@@ -114,7 +114,7 @@ FSX = ('<style id="fsxc">.fsb{display:inline-block;margin:8px 0 6px;padding:6px 
 # 答えの列だけの表(tools/kotae_retsu.json)。元の表はそのまま残し「ほかの列も見る」の中に入れる。答えの表は元の表から写すので数字は必ず同じ。
 KR = json.load(open(os.path.join(ROOT, 'tools', 'kotae_retsu.json'), encoding='utf-8'))
 # 答えの列の表で、2段の範囲(63,000〜／73,000未満)を1段にする(2026-12-01 本人「見にくくない？」)
-KRC = '<style id="krc">.ucw{overflow-x:auto;margin:0 0 8px}.ucw table{width:100%}.ucn tr.hit td{background:#fff59d}.ucn tr.x7hl td{background:#eaf5d8;font-weight:700}.ucn td.l small{display:inline;font-size:inherit;color:inherit}.ucn td.l:has(small){white-space:nowrap}.ucb{display:block;margin:4px 0 14px;padding:0;border:0;background:none;font-family:inherit;font-weight:700;color:#00775a;font-size:14px;cursor:pointer;text-decoration:underline}</style>'
+KRC = '<style id="krc">.ucw{overflow-x:auto;margin:0 0 8px}.ucw table{width:100%}.ucn tr.hit td{background:#fff59d}.ucn tr.x7hl td{background:#d8f5f3;font-weight:700}.ucn td.l small{display:inline;font-size:inherit;color:inherit}.ucn td.l:has(small){white-space:nowrap}.ucb{display:block;margin:4px 0 14px;padding:0;border:0;background:none;font-family:inherit;font-weight:700;color:#007A72;font-size:14px;cursor:pointer;text-decoration:underline}</style>'
 def kotae(me, s):
     s = re.sub(r'<style id="krc">.*?</style><script id="krj">.*?</script>\n?', '', s, flags=re.S)
     if me not in KR:
@@ -187,8 +187,8 @@ def tdw(me, s):
     return s.replace('</body>', TDW + '\n</body>', 1)
 
 # ファビコン(2026/11/20)。head に rel="icon" か rel="apple-touch-icon" が無いページは </head> の直前に足す。何度流しても同じ結果になる。
-ICON = '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
-APPLE = '<link rel="apple-touch-icon" href="/apple-touch-icon.png">'
+ICON = '<link rel="icon" href="/img/top/m_favicon.svg" type="image/svg+xml">'
+APPLE = '<link rel="apple-touch-icon" href="/img/top/m_apple-touch-icon.png">'
 def has_link(chunk, rel):
     for tag in re.findall(r'<link\b[^>]*>', chunk):
         m = re.search(r'\brel="([^"]*)"', tag)

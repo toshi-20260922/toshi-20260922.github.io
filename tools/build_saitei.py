@@ -49,8 +49,8 @@ def ds(p):
 
 # ---- 共通の部品(大阪のページから取る) ----
 STYLE = OSAKA[OSAKA.index('<style>'):OSAKA.index('</head>')]
-STYLE = re.sub(r'<link rel="icon" href="/favicon\.svg" type="image/svg\+xml">', '', STYLE)
-STYLE = re.sub(r'<link rel="apple-touch-icon" href="/apple-touch-icon\.png">', '', STYLE)
+STYLE = re.sub(r'<link rel="icon" href="/img/top/m_favicon\.svg" type="image/svg\+xml">', '', STYLE)
+STYLE = re.sub(r'<link rel="apple-touch-icon" href="/img/top/m_apple-touch-icon\.png">', '', STYLE)
 STYLE = STYLE.rstrip()
 HEAD_END = '</head>'
 AUTH = re.search(r'<div class="auth" id="auth">.*?</div>', OSAKA, re.S).group(0)
@@ -71,7 +71,7 @@ FOOT = OSAKA[OSAKA.index('</main>\n<footer'):OSAKA.index('<div class="fbar one">
 TAIL = OSAKA[OSAKA.index('<script id="fbzj">'):]
 LOGO = re.search(r'<a class="logo" href="/">.*?</a>', OSAKA, re.S).group(0)
 PIC = re.search(r'<div class="pic">.*?</div>', OSAKA, re.S).group(0)
-PIC_YEN = '<div class="pic"><svg viewBox="0 0 64 64" width="56" height="56" role="img" aria-label="人と円"><circle cx="32" cy="32" r="31" fill="#eef6f2"/><circle cx="25" cy="24" r="8" fill="#0f3d31"/><path d="M11 50c1-10 7-15 14-15s13 5 14 15z" fill="#0f3d31"/><circle cx="46" cy="40" r="10" fill="#e3b465"/><text x="46" y="45" font-size="13" font-weight="700" text-anchor="middle" fill="#0f3d31" font-family="sans-serif">円</text></svg></div>'
+PIC_YEN = '<div class="pic"><svg viewBox="0 0 64 64" width="56" height="56" role="img" aria-label="人と円"><circle cx="32" cy="32" r="31" fill="#eef6f5"/><circle cx="25" cy="24" r="8" fill="#007A72"/><path d="M11 50c1-10 7-15 14-15s13 5 14 15z" fill="#007A72"/><circle cx="46" cy="40" r="10" fill="#e3b465"/><text x="46" y="45" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2a2a" font-family="sans-serif">円</text></svg></div>'
 STYLE = STYLE  # 同じ見た目
 
 def page(slug, title, desc, upd, body, script, cta, pic=PIC_YEN, auth=None):
@@ -79,7 +79,7 @@ def page(slug, title, desc, upd, body, script, cta, pic=PIC_YEN, auth=None):
         auth = AUTH
     url = 'https://taxtable.jp/%s/' % slug
     return ('<!doctype html>\n<html lang="ja"><head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="color-scheme" content="light">\n'
-            '<title>%s</title>\n<link rel="canonical" href="%s">\n<meta name="description" content="%s">\n%s\n<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"></head>\n<body>\n'
+            '<title>%s</title>\n<link rel="canonical" href="%s">\n<meta name="description" content="%s">\n%s\n<link rel="icon" href="/img/top/m_favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/top/m_apple-touch-icon.png"></head>\n<body>\n'
             '<header class="hd"><div class="wrap">\n %s\n <nav><a href="/#list">早見表・計算ツール</a><a href="#auth">監修・制作税理士</a></nav>\n'
             ' <div class="hcta"><a class="y" href="https://oyama-toshiro.com/contact/" data-cta="%s_head_marunage">経理丸投げの無料相談 →</a></div>\n</div></header>\n\n'
             '<main class="wrap">\n<div class="top">\n %s\n <p class="upd">%s</p>\n <h1>%s</h1>\n</div>\n\n%s\n%s\n%s\n%s'
@@ -97,7 +97,7 @@ def share(slug):
 
 def rel(slug, items):
     li = ''.join('<li>%s<a href="/%s/" data-cta="rel_%s_%s">%s</a></li>' % (t, h, slug, h, l) for h, l, t in items)
-    return '<style>.rl{list-style:none;padding:0;margin:0 0 24px}.rl li{padding:12px 0;border-bottom:1px solid #e6eaea;line-height:1.7}.rl a{display:block;font-weight:700;color:#00775a;margin-top:2px}</style><h2 id="rel">次に確かめること</h2><ul class="rl">%s</ul>\n' % li
+    return '<style>.rl{list-style:none;padding:0;margin:0 0 24px}.rl li{padding:12px 0;border-bottom:1px solid #e6eaea;line-height:1.7}.rl a{display:block;font-weight:700;color:#007A72;margin-top:2px}</style><h2 id="rel">次に確かめること</h2><ul class="rl">%s</ul>\n' % li
 
 def table(head, rows, hit=None):
     th = ''.join('<th>%s</th>' % h for h in head)

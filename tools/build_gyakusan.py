@@ -207,9 +207,9 @@ JS = (r'''(function(){
  render();
 })();''')
 
-PIC = '<div class="pic"><svg viewBox="0 0 64 64" width="56" height="56" role="img" aria-label="手取りから額面へ戻る矢印"><circle cx="32" cy="32" r="31" fill="#eef6f2"/><rect x="12" y="34" width="16" height="16" rx="2" fill="#0f3d31"/><rect x="36" y="16" width="16" height="34" rx="2" fill="#0f3d31"/><path d="M18 28c2-10 10-14 18-12" fill="none" stroke="#e3b465" stroke-width="3.5" stroke-linecap="round"/><path d="M32 12l5 4-5 5" fill="none" stroke="#e3b465" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+PIC = '<div class="pic"><svg viewBox="0 0 64 64" width="56" height="56" role="img" aria-label="手取りから額面へ戻る矢印"><circle cx="32" cy="32" r="31" fill="#eef6f5"/><rect x="12" y="34" width="16" height="16" rx="2" fill="#007A72"/><rect x="36" y="16" width="16" height="34" rx="2" fill="#007A72"/><path d="M18 28c2-10 10-14 18-12" fill="none" stroke="#e3b465" stroke-width="3.5" stroke-linecap="round"/><path d="M32 12l5 4-5 5" fill="none" stroke="#e3b465" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
 
-VD_CSS = '<style>.vd{background:#ffffff;color:#0f3d31;border-left:8px solid #00775a;border-radius:6px;padding:14px 16px;margin:0 0 12px}.vd b{display:block;font-size:24px;line-height:1.4;font-weight:700;color:#00775a}.vd span{display:block;font-size:14px;line-height:1.6;margin-top:4px}@media(max-width:519px){#calc .amt{grid-template-columns:1fr 1fr!important}#calc .amt>div:first-child{grid-column:1/-1}}</style>\n'
+VD_CSS = '<style>.vd{background:#ffffff;color:#1f2a2a;border-left:8px solid #007A72;border-radius:6px;padding:14px 16px;margin:0 0 12px}.vd b{display:block;font-size:24px;line-height:1.4;font-weight:700;color:#007A72}.vd span{display:block;font-size:14px;line-height:1.6;margin-top:4px}@media(max-width:519px){#calc .amt{grid-template-columns:1fr 1fr!important}#calc .amt>div:first-child{grid-column:1/-1}}</style>\n'
 
 body = B.hy_wrap(sec1 + sec1b) + calc_html + '\n' + B.share(slug) + '\n' + intro + '\n' + toc + '\n' + sec2 + '\n' + sec3 + '\n' + sec4 + '\n' + sec6 + '\n' + qa + '\n' + src
 h = B.page(slug, title, desc, upd, body, JS, cta, pic=PIC, auth=B.auth_box('国税庁と協会けんぽ'))

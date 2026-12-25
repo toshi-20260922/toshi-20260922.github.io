@@ -80,7 +80,7 @@ CAP = {'f': '法人にすると、税金と社会保険料の合計が年いく�
 def block(mode):
     h = '<div data-c="%s"%s><p class="bkcap">%s</p>' % (mode, '' if mode == 'f' else ' hidden', CAP[mode])
     if mode == 't': h += '<p class="bktn">会社に残るお金は数えずに、役員報酬から受け取る手取りと個人事業の手取りを比べています。会社にお金を残しても、社長の手取りは増えません。</p>'
-    h += ('<p class="x7lg bklg"><span><i style="background:#dff0d0"></i>プラス：%s</span><span><i style="background:#fff"></i>マイナス：%s</span><span><i style="background:#eceeed"></i>会社が赤字になる組み合わせ</span><span><i class="x7bi"></i>枠：法人にするならいちばん得な役員報酬</span></p>' % LG[mode])
+    h += ('<p class="x7lg bklg"><span><i style="background:#d0f0ee"></i>プラス：%s</span><span><i style="background:#fff"></i>マイナス：%s</span><span><i style="background:#eceeed"></i>会社が赤字になる組み合わせ</span><span><i class="x7bi"></i>枠：法人にするならいちばん得な役員報酬</span></p>' % LG[mode])
     for old in (0, 1, 2):
         h += '<div data-a="%d"%s>' % (old, '' if old == 0 else ' hidden') + table(old, mode) + '</div>'
     return h + '</div>'
@@ -101,8 +101,8 @@ s = s[:i] + ('<h2 id="nokoru">会社に残るお金（法人税などを払っ�
              + ''.join('<div data-a="%d"%s>' % (o, '' if o == 0 else ' hidden') + ntable(o) + '</div>' for o in (0, 1, 2))) + s[j:]
 s = s.replace('<li><a href="#nokoru">会社に残るお金（40歳未満・法人税などを払ったあと）</a></li>', '<li><a href="#nokoru">会社に残るお金（法人税などを払ったあと）</a></li>')
 
-CSS = ('.bka.bka3{grid-template-columns:1fr 1fr 1fr}.bklg span{display:block;margin:2px 0}.bklg i{margin-left:0!important}.bkc button{font-size:13px}.bkcap{font-size:15px;font-weight:700;color:#004d3c;margin:4px 0 6px}'
-       '.x7tb td.x7b{outline:2.5px solid #004d3c;outline-offset:-3px}.x7lg i.x7bi{background:#fff;border:2.5px solid #004d3c}'
+CSS = ('.bka.bka3{grid-template-columns:1fr 1fr 1fr}.bklg span{display:block;margin:2px 0}.bklg i{margin-left:0!important}.bkc button{font-size:13px}.bkcap{font-size:15px;font-weight:700;color:#007A72;margin:4px 0 6px}'
+       '.x7tb td.x7b{outline:2.5px solid #007A72;outline-offset:-3px}.x7lg i.x7bi{background:#fff;border:2.5px solid #007A72}'
        '#bkt{max-width:none}.x7t13 td:first-child small{font-size:10px}')
 if '.bka.bka3{' not in s: s = s.replace('</style>', CSS + '</style>', 1)
 
