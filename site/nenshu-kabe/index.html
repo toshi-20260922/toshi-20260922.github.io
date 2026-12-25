@@ -568,6 +568,7 @@ body{overflow-x:clip}
 
 .kbl p em{font-size:19px}
 @media(max-width:374px){.kbl p{gap:5px}.kbl p b{font-size:16px}.kbl p span{font-size:14px}.kbl p em{font-size:18px}}
+#kd1:has(.nw+.nw){white-space:normal;display:block}@media(max-width:719px){.kbt tbody th b.sn{font-size:14px;line-height:1.9;white-space:nowrap}}
 </style>
 <h1 class="kbh1"><span class="nw">【年収の<wbr>壁の<wbr>早見表】</span><span class="nw">扶養内はいくらまで？</span><span class="h1b"><span class="nw">178万・<wbr>136万・<wbr>130万円</span><span class="nw">【2026年】</span></span></h1>
 <p class="by"><span>更新日：2026年12月16日</span><span>監修・<wbr>制作<span class="kr">：税</span>理士 <a href="#auth">大山 俊郎</a></span></p>
@@ -817,7 +818,7 @@ function draw(){var W0=walls(),nx=W0.filter(function(m){return m[6]!==2&&!over(m
  /* 次に見るページは1つだけ。もう勤め先の社会保険に入る人は会社の負担、扶養の人は立場のページ */
  var N=ins?["yatou-hiyou","社会保険の会社負担はいくらか"]:S.p==="b"?["gakusei-kabe","親の税金はいくら増えるか"]:S.p==="a"||S.p==="c"?["part-fuyou","パートは月いくらまで扶養内か"]:["tedori","年収ごとの手取りはいくらか"];q("knx").setAttribute("href",(q("knx").getAttribute("href").replace(/#.*/,"").replace(/[a-z-]+\/$/,""))+N[0]+"/"+(N[0]==="part-fuyou"?H:""));tx("knt",N[1]);document.querySelectorAll(".mp a[href*=part-fuyou]").forEach(function(e){e.setAttribute("href",e.getAttribute("href").split("#")[0]+H.replace(/p=./,"p=a"))});
  tx("kcp",PN[S.p]);
- q("ktb").innerHTML=W0.map(function(m){var o=over(m),e=left(m);return '<tr class="'+m[1]+(o||m[6]===2?" ov":"")+(m===nx?" nx":"")+'"><th scope="row"><b>'+mn(m[0]).replace("万円","万円</b>").replace(/千円$/,"千円</b>")+(m[1]==="s"?"以上":"超")+'</th><td><b>'+m[2]+"</b>"+kg(m[3])+"</td><td>"+(m[6]===2?"加入<br>対象":o?"超えて<br>います":e>.04?"あと<br><b>"+mn(e)+"</b>":"ちょうど<br>上限")+"</td></tr>"}).join("");
+ q("ktb").innerHTML=W0.map(function(m){var o=over(m),e=left(m);return '<tr class="'+m[1]+(o||m[6]===2?" ov":"")+(m===nx?" nx":"")+'"><th scope="row"><b'+(m[0]%1?' class="sn"':"")+'>'+mn(m[0]).replace("万円","万円</b>").replace(/千円$/,"千円</b>")+(m[1]==="s"?"以上":"超")+'</th><td><b>'+m[2]+"</b>"+kg(m[3])+"</td><td>"+(m[6]===2?"加入<br>対象":o?"超えて<br>います":e>.04?"あと<br><b>"+mn(e)+"</b>":"ちょうど<br>上限")+"</td></tr>"}).join("");
  q("kl").hidden=!sw;if(sw)ls(sw);
  /* 時給から出す時間。15分きざみ */
  var a=nx?KABE.wall(o,[nx[6]===1?999:nx[0],nx[1]]):0,cut=0;if(sw&&!ins&&nx&&a>=T-.25&&nx[6]===1){a=T-.25;cut=1}else if(sw&&!ins&&a>=T){a=T-.25;cut=1}
