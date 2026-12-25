@@ -85,6 +85,11 @@ for f in files:
         bad(f, 'og:url', ogu.group(1) if ogu else 'なし')
     if me and not re.search(r'<meta property="og:title" content="[^"]+">', s):
         bad(f, 'og:title', 'なし')
+    # iPhoneのSafariは word-break:keep-all の文で「、」や「（」の前後でも改行しない。改行を禁じた言葉を <wbr> なしで続けると、
+    # 1つの長い行になってページが横に広がる(2026-12-26 トップの見本mk3。パソコンのブラウザでは再現しないので、HTMLで数える)
+    if 'keep-all' in s:
+        for _m in re.finditer(r'white-space:\s*nowrap[^>]*>((?:(?!</span>).)*)</span><span[^>]*white-space:\s*nowrap', s):
+            bad(f, '改行を禁じた言葉が続いている(iPhoneで横にはみ出す)', re.sub(r'<[^>]+>', '', _m.group(1))[:20])
     # 計測タグは finish.py の tt-track の1か所だけ。目印付きと自動操作では読み込まない(2026/11/25)
     _tn = len(re.findall(r'<script id="tt-track">', s))
     if _tn != 1:
@@ -154,7 +159,7 @@ def _names(start, end, tag):
     b = _top[i:_top.find(end, i)]
     if tag == 'a':
         return re.findall(r'<a href="/[^"#]+"[^>]*>([^<]*)</a>', b)
-    return [re.sub(r'<br>', '', x) for x in re.findall(r'<a href="/[^"#]+"[^>]*>(?:(?!</a>).)*?<%s>(.*?)</%s>' % (tag, tag), b, re.S)]
+    return [re.sub(r'<br>', '', x) for x in re.findall(r'<a href="/[^"#]+"[^>]*>(?:(?!</a>).)*?<%s(?: style="[^"]*")?>(.*?)</%s>' % (tag, tag), b, re.S)]
 _mi = re.search(r'id="list"', _top); _ti = re.search(r'id="tools"', _top)
 for _where, _st, _en, _tag, _want in [
     ('メニューの早見表一覧', '<button type="button">早見表一覧</button>', '</div></div>', 'a', True),
@@ -168,6 +173,23 @@ for _where, _st, _en, _tag, _want in [
         if not _want and '早見表' in _n:
             bad(os.path.join(SITE, 'index.html'), '計算ツールの一覧に早見表の名前', _where + ' ' + _n)
 
+# トップの早見表・計算ツールの名前を、開いた先のページの題名と同じ言葉にする(2026-12-25。「年収別の手取り早見表」を開くと「年収と手取りの早見表」だった)。
+# 「の」「と」とかぎかっこ、終わりの「早見表」「計算」の違いは数えない(一覧の見出しに種類を合わせる決まりが先)。
+_NZ = lambda x: re.sub(r'[のと「」『』【】・\s]', '', html_mod.unescape(re.sub(r'<br ?/?>|<wbr>|<[^>]+>', '', x)))
+_NAMAE_OK = {'簡易課税の消費税計算'}  # 題名の「簡易課税」と「納める消費税の計算」が離れているだけ
+for _m in re.finditer(r'<a\b[^>]*href="/([a-z0-9-]+)/[^"]*"[^>]*>(.*?)</a>', _top, re.S):
+    _q = re.search(r'</i><b>(.*?)</b>', _m.group(2), re.S) or re.search(r'loading="eager"><span[^>]*>(.*?)</span>', _m.group(2), re.S)
+    _n = _q.group(1) if _q else _m.group(2)
+    _t = re.sub(r'<br ?/?>|<wbr>|<[^>]+>', '', _n).strip()
+    if _t in _NAMAE_OK or not re.search(r'(早見表|計算|一覧|比較|逆算|区分|シミュレーション)$', _t) or '詳しく' in _t:
+        continue
+    _p = os.path.join(SITE, _m.group(1), 'index.html')
+    if not os.path.exists(_p):
+        continue
+    _w = _NZ(re.search(r'<title>(.*?)</title>', open(_p, encoding='utf-8').read(), re.S).group(1))
+    if re.sub(r'(早見表|計算)$', '', _NZ(_n)) not in _w:
+        bad(os.path.join(SITE, 'index.html'), 'トップの名前が開いた先の題名と違う', '%s → /%s/' % (_t, _m.group(1)))
+
 # 同じページはトップページの中で同じ名前にする(2026/11/22)。早見表の名前と計算の名前はそれぞれ1つまで。
 _all = {}
 for _st, _en, _tag in [('<button type="button">早見表一覧</button>', '</div></div>', 'a'), ('<button type="button">計算ツール</button>', '</div></div>', 'a'),
@@ -177,9 +199,9 @@ for _st, _en, _tag in [('<button type="button">早見表一覧</button>', '</div
     if _i < 0:
         continue
     _b = _top[_i:_top.find(_en, _i)]
-    _pat = r'<a href="(/[^"#]+)"[^>]*>([^<]*)</a>' if _tag == 'a' else r'<a href="(/[^"#]+)"[^>]*>(?:(?!</a>).)*?<%s>(.*?)</%s>' % (_tag, _tag)
+    _pat = r'<a href="(/[^"#]+)"[^>]*>([^<]*)</a>' if _tag == 'a' else r'<a href="(/[^"#]+)"[^>]*>(?:(?!</a>).)*?<%s(?: style="[^"]*")?>(.*?)</%s>' % (_tag, _tag)
     for _h, _n in re.findall(_pat, _b, re.S):
-        _all.setdefault(_h, set()).add(re.sub(r'<br>|\s', '', _n))
+        _all.setdefault(_h, set()).add(re.sub(r'<br>|<wbr>|\s', '', _n))  # <wbr> は改行してよい所の印で、名前の違いではない
 for _h, _ns in _all.items():
     for _grp in ([x for x in _ns if '早見表' in x], [x for x in _ns if '早見表' not in x]):
         if len(_grp) > 1:
@@ -191,6 +213,11 @@ _sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import kotoba as _kotoba
 for _f, _c in _kotoba.find():
     bad(os.path.join(ROOT, _f), '言い方(kotoba.py)', _c)
+
+# 言葉の検査(tools/kuse.py。2026-12-25)。直し終えたページは0件必須、まだのページは tools/kuse.json の件数より増えたら止める。
+import kuse as _kuse
+for _f, _k, _c in _kuse.check():
+    bad(os.path.join(SITE, _f), _k, _c)
 
 # 全ページ共通の部品が全ページ同じか(2026/11/22 本人「やるべきことやってよ」。トップだけ違うロゴ・ファビコンの欠けを本人が見つけた)
 # ヘッダー・画面下のボタン・フッター・監修・制作税理士の欄を、全ページで比べる。いちばん多い形と違うページを問題として数える。
@@ -266,6 +293,36 @@ JS = r'''() => {
  }
  return out;
 }'''
+# 読めない字(2026-12-25 本人「読めないサイズの字をつかうな」「緑に緑の配色はバカのやることだわ」)。
+# 画面に出た大きさが14px未満の字・16px未満の本文・背景との差が4.5対1未満の字を tools/yomeru.js で数える。
+# 直し終えたページ(YOMERU)は0件必須。ほかのページは件数の報告だけ。直したら YOMERU に足す。
+YOMERU = {'index.html'}
+YOMERU_HABA = (360, 375, 390, 430, 1240, 1280)
+YOMERU_JS = re.sub(r'(?m)^//.*\n', '', open(os.path.join(ROOT, 'tools', 'yomeru.js'), encoding='utf-8').read()).strip()
+YOMERU_NA = {'chiisai': '14px未満の字', 'honbun': '16px未満の本文', 'usui': '背景との差が4.5対1未満の字', 'sen': '背景との差が3対1未満のグラフの線', 'hami': '画面の右へ出ている部品', 'midori': '緑の背景に緑の字'}
+async def yomeru_check(b, f):
+    rel = os.path.relpath(f, SITE)
+    for w in (YOMERU_HABA if rel in YOMERU else (390,)):
+        pg = await b.new_page(viewport={'width': w, 'height': 800})
+        await pg.goto('file://' + f); await pg.evaluate('() => document.fonts.ready')
+        kekka = [await pg.evaluate(YOMERU_JS)]
+        if rel in YOMERU:
+            # 切り替えのボタンを1つずつ選び、つまみを両端に動かし、たたみを開いた画面も数える
+            for q in ('.tabs button', '.ways button', '#kold button'):
+                for i in range(await pg.locator(q).count()):
+                    await pg.locator(q).nth(i).evaluate('e => e.click()')
+                    await pg.evaluate("() => document.querySelectorAll('details').forEach(d => { d.open = true; })")
+                    for v in (('min', 'max') if q == '.tabs button' else ('',)):
+                        if v:
+                            await pg.evaluate("v => { const s = document.getElementById('sl'); s.value = s[v]; s.dispatchEvent(new Event('input', {bubbles: true})); }", v)
+                        kekka.append(await pg.evaluate(YOMERU_JS))
+        await pg.close()
+        for k, na in YOMERU_NA.items():
+            xs = sorted({x for r in kekka for x in r[k]})
+            if rel in YOMERU:
+                for x in xs: bad(f, na, '幅%d %s' % (w, x))
+            elif xs:
+                print('報告\t%s\t%s %d件' % (rel, na, len(xs)))
 # 金額の入力欄のカンマ(2026-11-27 本人「金額の入力欄に「,」が入らない。これは完全に撲滅してほしい」)。
 # ① 行を足すボタンを押したあとも、整数で上限1000以上(または上限なし)の type=number の欄が残っていれば問題。
 # ② カンマの仕組みが付いた欄(.cmn)には、たたみを開いて実際に 1234567 を打ち、カンマが付かなければ問題。
@@ -325,6 +382,8 @@ async def main():
                     for x in r['zen']: bad(f, '全角英数字', x)
                     for x in r['narrow'][:3]: bad(f, '表の列が狭くて縦に折れる', x)
                 await pg.close()
+        for f in files:
+            await yomeru_check(b, f)
         await b.close()
 asyncio.run(main())
 
