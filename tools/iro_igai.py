@@ -5,6 +5,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROO
 def m(s):
     s = re.sub(r'background-image:(?:radial-gradient\(ellipse at 15% 0%,#1d5a46 0,rgba\(15,61,49,0\) 60%\),linear-gradient\(180deg,#123f33,#0c3329\)|none)', 'background-image:@', s)
     s = re.sub(r'(?<!&)#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z])', '#', s); s = re.sub(r'(rgba?)\(\d+, ?\d+, ?\d+', r'\1(', s)
+    s = s.replace('table th{color:#;', 'table th{')  # 白い字で読めなかった表の見出し
     s = s.replace('margin-top:4px;color:#">上で選んだ', 'margin-top:4px">上で選んだ')  # 灰色の字を白にした1か所
     s = re.sub(r'/img/top/m_(favicon\.svg|apple-touch-icon\.png)', r'/\1', s); return re.sub(r'/img/top/m_logo\.png', '/img/top/logo.png', s)
 n = 0; fs = sorted(glob.glob('site/*/index.html'))

@@ -68,6 +68,9 @@ def naosu(s):
     s = kasane(ippan(css(re.sub(r'<svg\b.*?</svg>', svg, s, flags=re.S))))
     for a, b in [('/img/top/logo.png', '/img/top/m_logo.png'), ('/favicon.svg', '/img/top/m_favicon.svg'), ('/apple-touch-icon.png', '/img/top/m_apple-touch-icon.png')]: s = s.replace('"%s"' % a, '"%s"' % b)
     for k in 'bldg calc coin doc hand heart shop yen'.split(): s = s.replace('/img/top/i_%s.png' % k, '/img/top/m_%s.png' % k)
+    # 前から白い背景に白い字で読めなかった2か所(2026-12-26 に見つけた)
+    if '/gensen-hoshu/">' in s[:4000]: s = s.replace('.seg button{color:#ffffff;background:#0000001a;border-color:#ffffff55}', '.seg button{color:%s;background:#ffffff;border-color:%s}' % (D, K))
+    if '/taiyonensu/">' in s[:4000]: s = s.replace('table th{background:#d2ebe9;', 'table th{color:%s;background:#d2ebe9;' % SUMI)
     return re.sub(r'\0(\d+)\0', lambda m: fuda[int(m.group(1))], s)
 def nokori(s):  # 前の緑の残り
     s = re.sub(r'<script type="application/ld\+json">.*?</script>', '', s, flags=re.S)
