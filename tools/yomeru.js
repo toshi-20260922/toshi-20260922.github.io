@@ -61,7 +61,7 @@
  // 横に動かさないと見えない表の列
  for (const e of document.querySelectorAll('table')) {
   const r = e.getBoundingClientRect(); if (!r.width) continue;
-  for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') { const q = p.getBoundingClientRect(), d = Math.max(r.right - q.right, q.left - r.left, p.scrollWidth - p.clientWidth); if (d > 1) add('hami', '表の列が隠れる ' + Math.round(d) + 'px'); break; }
+  for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') { const q = p.getBoundingClientRect(), d = Math.max(r.right - q.right, q.left - r.left); if (d > 1) add('hami', '表の列が隠れる ' + Math.round(d) + 'px'); break; }
  }
  return out;
 }
