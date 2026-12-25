@@ -756,7 +756,7 @@ function tx(i,t){q(i).textContent=t}
 function nw(a){return a.map(function(t){return '<span class="nw">'+kg(t)+"</span>"}).join("")}
 function ag(){return S.p==="b"?2:S.p==="d"?3:S.old}
 /* 言葉の途中で行が変わらないように、変わってよい所だけに印(wbr)を入れる */
-function kg(t){return t.replace(/<[^>]*>|[^<]+/g,function(x){return x.charAt(0)==="<"?x:x.replace(/([、。）」・])(?=[^、。）」・])|([ぁ-ん])(?=[一-龥々ァ-ヶ0-9（「])/g,function(a,b,c,i){return c&&/^(か[月所]|り[始替]|き方)/.test(x.substr(i,2))?a:a+""})})}
+function kg(t){return t.replace(/<[^>]*>|[^<]+/g,function(x){return x.charAt(0)==="<"?x:x.replace(/([、。）」・])(?=[^、。）」・])|([ぁ-ん])(?=[一-龥々ァ-ヶ0-9（「])/g,function(a,b,c,i){return c&&/^(か[月所]|り[始替]|き方)/.test(x.substr(i,2))?a:a+"<w"+"br>"})})}
 /* 絵。道は1万円が15cm。人は動かさず、道と壁が動く。壁の面に数字を書くための向きは絵を作ったときの値 */
 var IM={p:"/nenshu-kabe/",s:"/nenshu-kabe/s/"},DX=6.635,DY=-1.7375,TW=531;
 function scene(W0,nx){var sp=dv.clientWidth<700,W=sp?390:1000,H=sp?204:312.5,xp=sp?100:230,yb=sp?170:252,s="",i,L=[],U=function(k){return IM[sp?"s":"p"]+k+".webp"},o=W0.filter(over),c=W0.filter(function(m){return !over(m)}),x;

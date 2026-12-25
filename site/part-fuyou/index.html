@@ -469,7 +469,7 @@ function face(m){return m[6]===1?KABE.ft(co())+"時間":man1(m[0]*1e4/12)}
 function far(m){return "月"+man1(m[0]*1e4/12)+"円"}
 function now(){return "月"+man1(Math.ceil(S.Y/12))+"円"}
 /* 言葉の途中で行が変わらないように、変わってよい所だけに印(wbr)を入れる */
-function kg(t){return t.replace(/<[^>]*>|[^<]+/g,function(x){return x.charAt(0)==="<"?x:x.replace(/([、。）」・])(?=[^、。）」・])|([ぁ-ん])(?=[一-龥々ァ-ヶ0-9（「])/g,function(a,b,c,i){return c&&/^(か[月所]|り[始替]|き方)/.test(x.substr(i,2))?a:a+""})})}
+function kg(t){return t.replace(/<[^>]*>|[^<]+/g,function(x){return x.charAt(0)==="<"?x:x.replace(/([、。）」・])(?=[^、。）」・])|([ぁ-ん])(?=[一-龥々ァ-ヶ0-9（「])/g,function(a,b,c,i){return c&&/^(か[月所]|り[始替]|き方)/.test(x.substr(i,2))?a:a+"<w"+"br>"})})}
 /* 絵。道は1万円が15cm。人は動かさず、道と壁が動く。壁の面に数字を書くための向きは絵を作ったときの値 */
 var IM={p:"/nenshu-kabe/",s:"/nenshu-kabe/s/"},DX=6.635,DY=-1.7375,TW=531;
 function scene(W0,nx){var sp=dv.clientWidth<700,W=sp?390:1000,H=sp?204:312.5,xp=sp?100:230,yb=sp?170:252,s="",i,L=[],U=function(k){return IM[sp?"s":"p"]+k+".webp"},o=W0.filter(over),c=W0.filter(function(m){return !over(m)}),x;
@@ -515,7 +515,7 @@ function draw(){var o=co(),e=KABE.ev(o),T=KABE.ft(o),s=st(S.Y),m=Math.ceil(S.Y/1
  R=R.filter(function(x,i){return !R.some(function(z,j){return j>i&&z.Y===x.Y})});var hit=R.filter(function(x){return Math.ceil(x.Y/12)===m})[0];if(hit){hit.now=1;hit.Y=S.Y}else R.push({Y:S.Y,l:yen(m),n:"いま",now:1});
  R.sort(function(x,y){return x.Y-y.Y});
  q("ktb").innerHTML=R.map(function(x){var z=st(x.Y),H=S.p==="a"?hai(x.Y):x.Y<=1360000?38:0;return '<tr class="'+(x.now?"nx ":"")+z+'"><th scope="row"><b>'+x.l.replace("円","</b><i>円</i>")+(x.n?"<small>"+x.n+"</small>":x.now?"<small>いま</small>":"")+"</th><td>"+(z==="F"?"<b>扶養内</b>":z==="K"?"扶養外<br>国保と年金":"勤め先の<br>社会保険")+"</td><td><b>"+f(tm(x.Y))+"</b>円</td><td>"+(H?H+"万円":"0円")+"</td></tr>"}).join("");
- tx("khh",S.p==="a"?"夫や妻の控除":"家族の控除");
+ q("khh").innerHTML=kg(S.p==="a"?"夫や妻の控除":"家族の控除");
  /* 扶養内に収めるか、超えて長く働いてもらうか */
  var Z=[{Y:12*lm,l:"月"+yen(lm),s:"扶養の上限",c:"g"},{Y:Yo,l:"月"+yen(lm+1),s:E?"週"+T+"時間":"扶養から外れる",c:"r"},{Y:12*bk,l:"月"+yen(bk),s:"扶養の上限と同じ手取り",c:"g"}];
  if(S.p==="a")Z.push({Y:12*140833,l:"月140,833円",s:"控除が満額になる上限",c:"g"});
