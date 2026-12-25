@@ -548,7 +548,7 @@ body{overflow-x:clip}
 <div class="kb-c"><label class="n" for="rw">従業員の時給</label><span class="v"><input type="text" inputmode="numeric" id="kbw" value="1,200" aria-label="時給を数字で入れる">円</span><button type="button" id="w0" aria-label="時給を10円下げる">−</button><button type="button" id="w1" aria-label="時給を10円上げる">＋</button><input type="range" id="rw" min="1000" max="2000" step="10" value="1200"></div>
 <div class="kb-c"><label class="n" for="rh">週に働く時間</label><span class="v"><input type="text" inputmode="decimal" id="kbh" value="18" aria-label="週に働く時間を数字で入れる">時間</span><button type="button" id="h0" aria-label="週の時間を30分減らす">−</button><button type="button" id="h1" aria-label="週の時間を30分増やす">＋</button><input type="range" id="rh" min="8" max="36" step="0.5" value="18"></div>
 </div>
-<div class="kb-a" id="kba"><div class="kb-r"><div><small id="kbt1">超えると従業員の手取りは</small><b id="kbd1">−272,251円</b><small id="kbs1">年額。元に戻るのは週26時間15分から</small></div><div><small id="kbt2">超えると会社の社会保険料は</small><b id="kbd2">0円</b><small id="kbs2">本人が国民健康保険などに入ります</small></div></div></div></div>
+<div class="kb-a" id="kba"><div class="kb-r"><div><small id="kbt1">超えると従業員の手取りは</small><b id="kbd1">−272,251円</b><small id="kbs1"><span class="nw">年額。元に戻るのは</span><span class="nw">週26時間15分から</span></small></div><div><small id="kbt2">超えると会社の社会保険料は</small><b id="kbd2">0円</b><small id="kbs2"><span class="nw">本人が国民健康保険</span><span class="nw">などに入ります</span></small></div></div></div></div>
 <details><summary><span id="kbz"><span class="nw">40歳未満・</span><span class="nw">50人以下・</span><span class="nw">通勤手当なし</span></span><u>条件を変える</u></summary><div class="kb-u">
 <div><span class="lb">従業員の年齢</span><div class="sg" id="s-age"><button type="button" class="on" data-v="0">40歳未満</button><button type="button" data-v="1">40〜59歳</button><button type="button" data-v="2">19〜22歳の学生</button><button type="button" data-v="3">60〜64歳</button></div></div>
 <div><span class="lb">会社の人数</span><div class="sg" id="s-big"><button type="button" class="on" data-v="0">50人以下</button><button type="button" data-v="1">51人以上</button></div></div>
@@ -793,6 +793,7 @@ function scene(r){var g=G=geo(r),X=g.X,Y=g.Y,W=g.W,H=g.H,sp=g.sp,i,k,s="",gd="",
  for(i=10;i<=35;i+=5)s+=T(X(i),H-(sp?6:9),i+(i===10?"時間":""),"#8fb3a6",sp?12:15,"middle",0);
  q("kbg").setAttribute("viewBox","0 0 "+W+" "+H);q("kbg").innerHTML=s}
 function tx(i,t){q(i).textContent=t}
+function nw(i,a){q(i).innerHTML=a.map(function(t){return '<span class="nw">'+t+"</span>"}).join("")}
 function yen(v){return(v<0?"−":"＋")+f(Math.abs(v))+"円"}
 function draw(){var r=KABE.calc(S),lim=KABE.LIM[S.age]/1e4,F=r.s==="F",x=F?r.nx:r,d=q("kba"),rm=r.max-r.h;scene(r);
  if(document.activeElement!==q("kbw"))q("kbw").value=f(S.w);if(document.activeElement!==q("kbh"))q("kbh").value=S.h;q("rw").value=S.w;q("rh").value=S.h;
@@ -800,8 +801,8 @@ function draw(){var r=KABE.calc(S),lim=KABE.LIM[S.age]/1e4,F=r.s==="F",x=F?r.nx:
  if(F){tx("kbl","扶養のまま、この従業員に頼める時間");tx("kbn",rm>0?"週あと"+hd(rm):"いまが上限です")}
  else if(r.diff<0){tx("kbl","扶養を超えています。手取りが元に戻るまで");tx("kbn","週あと"+hd(r.back-r.h))}
  else{tx("kbl","扶養のまま働くより増える手取り");tx("kbn","年"+f(r.diff)+"円")}
- var U=!F&&r.diff>=0;tx("kbt1",U?"手取りが元に戻る時間は":F?"超えると従業員の手取りは":"いまの従業員の手取りは");tx("kbd1",U?"週"+hm(r.back):yen(F?r.drop:r.diff));tx("kbs1",U?"いまはこれより長い時間です":(F?"年額。":"扶養の上限のときとの差（年額）。")+"元に戻るのは週"+hm(r.back)+"から");
- tx("kbt2",F?"超えると会社の社会保険料は":"会社の社会保険料は");tx("kbd2",x.co?"＋"+f(x.co)+"円":"0円");tx("kbs2",x.co?"年額。勤め先の社会保険に入ります":"本人が国民健康保険などに入ります");
+ var U=!F&&r.diff>=0;tx("kbt1",U?"手取りが元に戻る時間は":F?"超えると従業員の手取りは":"いまの従業員の手取りは");tx("kbd1",U?"週"+hm(r.back):yen(F?r.drop:r.diff));nw("kbs1",U?["いまはこれより","長い時間です"]:[F?"年額。元に戻るのは":"上限のときとの差。戻るのは","週"+hm(r.back)+"から"]);
+ tx("kbt2",F?"超えると会社の社会保険料は":"会社の社会保険料は");tx("kbd2",x.co?"＋"+f(x.co)+"円":"0円");nw("kbs2",x.co?["年額。勤め先の","社会保険に入ります"]:["本人が国民健康保険","などに入ります"]);
  tx("kby",(S.com?"通勤手当込みの":"いまの")+"年収は約"+f(r.J/1e4)+"万円。扶養は"+(r.nx.s==="E"?"週"+Math.round(r.max+.25)+"時間未満":lim+"万円未満"));
  q("kbz").innerHTML=[AG[S.age],S.big?"51人以上":"50人以下","通勤手当"+(S.com?"月"+f(S.com)+"円":"なし")].map(function(t,i){return '<span class="nw">'+t+(i<2?"・":"")+"</span>"}).join("");
  [["s-age",S.age],["s-big",S.big]].forEach(function(z){q(z[0]).querySelectorAll("button").forEach(function(b){var on=+b.dataset.v===z[1];b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})});
