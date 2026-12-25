@@ -70,7 +70,7 @@ def nokori(s):  # 前の緑の残り
     o = ['#' + full(m.group(1)) for m in re.finditer(r'(?<!&)' + HEX, s) if full(m.group(1)) not in LINE and (mae(rgb(m.group(1))) or full(m.group(1)) in TSUYOI)]
     o += [m.group(0) for m in re.finditer(r'rgba?\((\d+), ?(\d+), ?(\d+)', s) if mae(tuple(map(int, m.groups())))]
     return o + re.findall(r'"(/favicon\.svg|/apple-touch-icon\.png|/img/top/(?:logo|i_\w+)\.png)"', s)
-NOZOKU = {'iro_mars.py', 'mae_midori.py', 'gate.py', 'kuse.py', 'test_kuse.py'}
+NOZOKU = {'iro_mars.py', 'iro_igai.py', 'mae_midori.py', 'gate.py', 'kuse.py', 'test_kuse.py'}
 if __name__ == '__main__':
     fs = sorted(glob.glob(SITE + '/**/*.html', recursive=True)); n = 0
     if '--check' in sys.argv:
