@@ -553,6 +553,9 @@ body{overflow-x:clip}
 
 @media(min-width:720px){.kbl li{display:grid;grid-template-columns:330px 1fr;align-items:center;gap:14px}.kbl .bt{margin:0}.kl .sg{max-width:460px}.kb .by{margin-top:-8px}}
 .src .fdn ul{padding:8px 16px 14px 34px;margin:0}.src .fdn p{padding:0 16px 12px;margin:0}
+
+/* もう扶養から外れている人は、次の壁より先にそのことを言う */
+.kb-a:has(.up){display:flex;flex-direction:column}.kb .kb-z.up{order:-1;border-top:0;border-bottom:1px solid #c3d3cc;margin:0 0 9px!important;padding:0 0 9px;text-align:center}.kb-a .kb-z.up b{color:#b8450c;font-size:18px}.kb-a:has(.up) .kb-n{font-size:34px}
 </style>
 <h1 class="kbh1"><span class="nw">【年収の壁の早見表】</span><span class="nw">扶養内はいくらまで？</span><span class="h1b"><span class="nw">178万・136万・130万円</span><span class="nw">【2026年】</span></span></h1>
 <p class="by"><span>更新日：2026年12月16日</span><span>監修・制作税理士 <a href="#auth">大山 俊郎</a></span></p>
@@ -791,8 +794,8 @@ function draw(){var W0=walls(),nx=W0.filter(function(m){return m[6]!==2&&!over(m
  q("kba").className="kb-a"+(nx?nx[1]==="s"?" s":"":" no");
  tx("kbl",nx?nx[6]===1?"週"+T+"時間（年収"+mn(nx[0])+"）まで":"次の"+nx[0]+"万円の壁まで":ins?"ほかの壁は":"この立場の壁は");tx("kbn",nx?d>.04?"あと"+mn(d):"ちょうど上限":"どれも超えています");
  q("kby").innerHTML=nx&&nx[1]==="s"?nw(e.s==="E"?["届くと勤め先の社会保険に入り、","手取りが<b>年"+man(-e.d)+"</b>ほど減ります。","会社の保険料は<b>年"+man(e.co)+"</b>ほど増えます。"]:["届くと"+hk()+"に入り、","手取りが<b>年"+man(-e.d)+"</b>ほど減ります。","会社の保険料は増えません。"]):nx?(d>.04?"超えると":"これを超えると")+nx[5]:"いまの年収は"+mn(S.y)+"です。";
- var ko=sw&&!ins&&over(sw);q("kbi").hidden=!ins&&!ko;if(ko)q("kbi").innerHTML="<b>もう家族の扶養から外れる人です。</b>"+(S.com?"年収と通勤手当を足して":"年収")+sw[7]+"万円以上なので"+hk()+"に入ります。";if(ins)q("kbi").innerHTML="<b>もう勤め先の社会保険に入る人です。</b>時給"+f(S.w)+"円なら週約"+hm(h)+"です。"+(T===20?"従業員51人以上の会社では":S.p==="b"?"学生でも":"従業員50人以下の会社でも")+"週"+T+"時間以上なら年収にかかわらず入ります。";
- tx("kbw2","時給"+f(S.w)+"円");q("kbz").innerHTML=nw([sw&&S.p!=="b"?"従業員"+(S.big?"51人以上":"50人以下")+"の会社・":"","時給"+f(S.w)+"円",S.com?"・通勤手当あり":""]);
+ var ko=sw&&!ins&&over(sw);q("kbi").hidden=!ins&&!ko;q("kbi").classList.toggle("up",!!(ko||ins));if(ko)q("kbi").innerHTML="<b>もう家族の扶養から外れる人です。</b>"+(S.com?"年収と通勤手当を足して":"年収")+sw[7]+"万円以上なので"+hk()+"に入ります。";if(ins)q("kbi").innerHTML="<b>もう勤め先の社会保険に入る人です。</b>時給"+f(S.w)+"円なら週約"+hm(h)+"です。"+(T===20?"従業員51人以上の会社では":S.p==="b"?"学生でも":"従業員50人以下の会社でも")+"週"+T+"時間以上なら年収にかかわらず入ります。";
+ tx("kbw2","時給"+f(S.w)+"円");q("kbz").innerHTML=nw([sw&&S.p!=="b"?"従業員"+(S.big?"51人以上":"50人以下")+"の会社・":"","時給"+f(S.w)+"円"+(S.com?"・":""),S.com?"通勤手当あり":""]);
  /* 進んだ先に、入れた数字を引き継ぐ */
  var H="#p="+S.p+"&y="+S.y+"&b="+S.big+"&w="+S.w+"&c="+S.com+"&o="+S.old;
  /* 次に見るページは1つだけ。もう勤め先の社会保険に入る人は会社の負担、扶養の人は立場のページ */
