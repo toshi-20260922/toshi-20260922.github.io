@@ -54,10 +54,13 @@ USUI = '#f6f6f6'
 SHITA = [r'\.pnl', r'\.kangae', r'\.bkw', r'\.ans', r'#calc\.sum', r'\.hy1 table\.wl td\.n']
 KOI = [r'\.x7tb td\.x7p', r'\.aotb tr\.nt td', r'#calc \.bt tr\.tt th,#calc \.bt tr\.tt td', r'\.hy1 table\.wl tr\.g td', r'table\.wl tr\.g td', r'\.ruler \.m b']
 def kasane(s):
+    s = s.replace('<p class="note" style="margin-top:4px">上で選んだ', '<p class="note" style="margin-top:4px;color:#ffffff">上で選んだ')  # 濃い緑の上の灰色の字(前から読みにくかった)
     for q in SHITA: s = re.sub(r'((?:^|[}\s/>])%s\{[^{}]*?background:)#(?:e8f4f3|f6fbfb|f6faf9|f6fafa|e9f4f3)' % q, r'\1' + USUI, s)
     s = re.sub(r'(\.ig-(?:b|c>div)\{[^{}]*?background:)#(?:f6fbfb|f6f6f6)', r'\1#fafafa', s)  # 赤い字も載る欄は、差4.5を割らない明るさにする
     for q in KOI: s = re.sub(r'((?:^|[}\s/>])%s\{(?:[^{}]*;)?color:)#007A72' % q, r'\1' + SUMI, s)
     s = re.sub(r'(\.hy1 table\.wl td\.n small\{[^{}]*background:)#e3f1f0', r'\1#ffffff', s)
+    s = re.sub(r'(\.amt \.s b\{color:)#d0661c|(\.kp-k li\.s b\{color:)#f3a466', lambda m: (m.group(1) or m.group(2)) + '#ffdcc2', s)  # 濃い緑の上のオレンジの字は明るくする
+    s = re.sub(r'(\.kp-k b\{[^{}]*color:)#e0b15a', r'\1' + CR, s)
     return re.sub(r'(\.kp-e\{[^{}]*color:)#e0b15a', r'\1' + CR, s)
 def naosu(s):
     fuda = []  # 構造化データは触らない
