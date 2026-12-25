@@ -93,7 +93,7 @@ def kotae(Y, w, old, big, com, p='a'):
     hit = [y for y in X if -(-y // 12) == m]
     if hit: z = X.pop(hit[-1] if v20 not in hit or not E else v20); X[Y] = [z[0], z[1] or 'いま']
     else: X[Y] = [en(m), 'いま']
-    NA = {'F': '扶養内', 'K': '扶養外・国保と年金', 'E': '勤め先の社会保険'}
+    NA = {'F': '扶養内', 'K': '扶養外国保と年金', 'E': '勤め先の社会保険'}
     tb = [[X[y][0] + X[y][1], NA[hok(y, w, big, com)], en(tuki(y, w, old, big, com)), ('%d万円' % h if h else '0円') if (h := hai(y) if p == 'a' else 38 if y <= 136 * M else 0) or 1 else '', y == Y] for y in sorted(X)]
     # 手取りの棒
     kj = 12 * (169 * M // 12); B = [(12 * lm, '月' + en(lm), '扶養の上限', 'g'), (Yo, '月' + en(lm + 1), '週%d時間' % T if E else '扶養から外れる', 'r'), (12 * bk, '月' + en(bk), '扶養の上限と同じ手取り', 'g')]
