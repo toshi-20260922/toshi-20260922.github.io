@@ -123,8 +123,8 @@ SET_INC = """([pre, id, vals, outs])=>{var $=function(i){return document.getElem
 TOP_TAB = """([i, vals])=>{document.querySelector('.tabs button[data-t="'+i+'"]').click();var sl=document.getElementById('sl');
  return vals.map(function(v){sl.value=String(v);sl.dispatchEvent(new Event('input',{bubbles:true}));
   var hit=document.querySelector('#tb tr.hit');
-  return {v:document.getElementById('sl-v').textContent,hit:hit?[].map.call(hit.children,function(c){return c.textContent}):null,
-   rows:[].map.call(document.querySelectorAll('#tb tr'),function(r){return [].map.call(r.children,function(c){return c.textContent})}),
+  return {v:document.getElementById('sl-v').textContent,hit:hit?[].map.call(hit.children,function(c){return [].filter.call(c.childNodes,function(n){return !n.classList||!n.classList.contains('ma')}).map(function(n){return n.textContent}).join('')}):null,
+   rows:[].map.call(document.querySelectorAll('#tb tr'),function(r){return [].map.call(r.children,function(c){return [].filter.call(c.childNodes,function(n){return !n.classList||!n.classList.contains('ma')}).map(function(n){return n.textContent}).join('')})}),
    card:document.getElementById('rc').innerText.replace(/\\s+/g,' '),nt:document.getElementById('nt').textContent,
    link:[document.getElementById('tlink').getAttribute('href'),document.getElementById('tlink').textContent]}})}"""
 

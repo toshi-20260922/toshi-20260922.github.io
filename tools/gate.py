@@ -288,6 +288,36 @@ JS = r'''() => {
  }
  return out;
 }'''
+# 読めない字(2026-12-25 本人「読めないサイズの字をつかうな」「緑に緑の配色はバカのやることだわ」)。
+# 画面に出た大きさが14px未満の字・16px未満の本文・背景との差が4.5対1未満の字を tools/yomeru.js で数える。
+# 直し終えたページ(YOMERU)は0件必須。ほかのページは件数の報告だけ。直したら YOMERU に足す。
+YOMERU = {'index.html'}
+YOMERU_HABA = (360, 375, 390, 430, 1240, 1280)
+YOMERU_JS = re.sub(r'(?m)^//.*\n', '', open(os.path.join(ROOT, 'tools', 'yomeru.js'), encoding='utf-8').read()).strip()
+YOMERU_NA = {'chiisai': '14px未満の字', 'honbun': '16px未満の本文', 'usui': '背景との差が4.5対1未満の字'}
+async def yomeru_check(b, f):
+    rel = os.path.relpath(f, SITE)
+    for w in (YOMERU_HABA if rel in YOMERU else (390,)):
+        pg = await b.new_page(viewport={'width': w, 'height': 800})
+        await pg.goto('file://' + f); await pg.evaluate('() => document.fonts.ready')
+        kekka = [await pg.evaluate(YOMERU_JS)]
+        if rel in YOMERU:
+            # 切り替えのボタンを1つずつ選び、つまみを両端に動かし、たたみを開いた画面も数える
+            for q in ('.tabs button', '.ways button', '#kold button'):
+                for i in range(await pg.locator(q).count()):
+                    await pg.locator(q).nth(i).evaluate('e => e.click()')
+                    await pg.evaluate("() => document.querySelectorAll('details').forEach(d => { d.open = true; })")
+                    for v in (('min', 'max') if q == '.tabs button' else ('',)):
+                        if v:
+                            await pg.evaluate("v => { const s = document.getElementById('sl'); s.value = s[v]; s.dispatchEvent(new Event('input', {bubbles: true})); }", v)
+                        kekka.append(await pg.evaluate(YOMERU_JS))
+        await pg.close()
+        for k, na in YOMERU_NA.items():
+            xs = sorted({x for r in kekka for x in r[k]})
+            if rel in YOMERU:
+                for x in xs: bad(f, na, '幅%d %s' % (w, x))
+            elif xs:
+                print('報告\t%s\t%s %d件' % (rel, na, len(xs)))
 # 金額の入力欄のカンマ(2026-11-27 本人「金額の入力欄に「,」が入らない。これは完全に撲滅してほしい」)。
 # ① 行を足すボタンを押したあとも、整数で上限1000以上(または上限なし)の type=number の欄が残っていれば問題。
 # ② カンマの仕組みが付いた欄(.cmn)には、たたみを開いて実際に 1234567 を打ち、カンマが付かなければ問題。
@@ -347,6 +377,8 @@ async def main():
                     for x in r['zen']: bad(f, '全角英数字', x)
                     for x in r['narrow'][:3]: bad(f, '表の列が狭くて縦に折れる', x)
                 await pg.close()
+        for f in files:
+            await yomeru_check(b, f)
         await b.close()
 asyncio.run(main())
 
