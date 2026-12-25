@@ -283,7 +283,7 @@ body{overflow-x:clip}
 .ptb tbody th{white-space:nowrap}.kb .ptb tbody th b,.kb .ptb tbody td b{display:inline;margin:0}.ptb tbody th b{font-size:17.5px;font-weight:700}.ptb tbody th i{font-style:normal;font-size:14px}.ptb tbody th small{display:block;font-size:13.5px;line-height:1.35}.ptb td{font-size:15px!important;line-height:1.4!important}.ptb td b{font-size:16.5px}.ptb td:nth-child(n+3){text-align:right!important;white-space:nowrap}.ptb thead th:nth-child(n+3){text-align:right!important;white-space:normal}
 .ptb tr.F td:nth-child(2) b{color:#00664c}.ptb tr.K td:nth-child(2),.ptb tr.E td:nth-child(2){color:#a63d08}.ptb tr.nx>*{background:#fff7d6}.ptb tr.nx small{font-weight:700;color:#b8450c}
 @media(max-width:374px){.kb-c.m{grid-template-columns:auto 1fr 40px 40px}.kb-c.m .v input{width:4.9em;font-size:20px}.ptb tbody th b{font-size:16px}.ptb td{font-size:14px!important}.ptb td b{font-size:15px}.ptb thead th{font-size:13px!important}}
-@media(min-width:720px){.ptb td:nth-child(2) br{display:none}.ptb tbody th small{display:inline;margin-left:8px;font-size:14.5px}.ptb tbody th b{font-size:19px}.ptb td{font-size:16px!important}.ptb td b{font-size:18px}.ptb thead th{font-size:16px!important}.ptb thead th:nth-child(3){width:22%}}
+@media(min-width:720px){.ptb td:nth-child(2) br{display:none}.ptb tbody th small{display:inline;margin-left:8px;font-size:14.5px}.ptb tbody th b{font-size:19px}.ptb td{font-size:16px!important}.ptb td b{font-size:18px}.ptb thead th{font-size:16px!important}.ptb thead th:nth-child(3){width:22%}.ptb thead th br{display:none}#kh2 .nw+.nw{margin-left:.6em}.kbl li{grid-template-columns:372px 1fr}}
 </style>
 <h1 class="kbh1"><span class="nw">【パートの扶養の計算】</span><span class="nw">月収いくらまで扶養内？</span><span class="h1b"><span class="nw">月8万〜18万円の早見表</span><span class="nw">【2026年】</span></span></h1>
 <p class="by"><span>更新日：2026年11月21日</span><span>監修・制作税理士 <a href="#auth">大山 俊郎</a></span></p>
@@ -539,8 +539,8 @@ function draw(){var o=co(),e=KABE.ev(o),T=KABE.ft(o),s=st(S.Y),m=Math.ceil(S.Y/1
  tx("kbw2","時給"+f(S.w)+"円");tx("kd1",s==="F"?c?"週あと"+hm(c):"いまが上限です":s==="K"&&mx?"週"+hm(Math.max(.25,r))+"減らすと扶養内":"週約"+hm(h));
  q("kbz").innerHTML=nw(["従業員"+(S.big?"51人以上":"50人以下")+"の会社・","時給"+f(S.w)+"円"]);
  /* 月収ごとの早見表。いまの月収の行を足す */
- var R=[8,9,10,11,12,13,14,15,16,17,18].map(function(v){return{Y:v*12e4,l:v+"万円"}});R.push({Y:12*(TOP-S.com),l:yen(TOP-S.com),n:"扶養の上限"});if(S.p==="a")R.push({Y:12*140833,l:"140,833円",n:"控除の上限"});
- if(E&&S.Y!==e.v)R.push({Y:e.v,l:yen(Math.ceil(e.v/12)),n:"週"+T+"時間"});
+ var R=[8,9,10,11,12,13,14,15,16,17,18].map(function(v){return{Y:v*12e4,l:v+"万円"}});if(!E)R.push({Y:12*(TOP-S.com),l:yen(TOP-S.com),n:"扶養の上限"});if(S.p==="a")R.push({Y:12*140833,l:"140,833円",n:"控除の上限"});
+ if(E)R.push({Y:e.v,l:yen(Math.ceil(e.v/12)),n:"週"+T+"時間"});
  R=R.filter(function(x,i){return !R.some(function(z,j){return j>i&&z.Y===x.Y})});var hit=R.filter(function(x){return Math.ceil(x.Y/12)===m})[0];if(hit){hit.now=1;hit.Y=S.Y}else R.push({Y:S.Y,l:yen(m),n:"いま",now:1});
  R.sort(function(x,y){return x.Y-y.Y});
  q("ktb").innerHTML=R.map(function(x){var z=st(x.Y),H=S.p==="a"?hai(x.Y):x.Y<=1360000?38:0;return '<tr class="'+(x.now?"nx ":"")+z+'"><th scope="row"><b>'+x.l.replace("円","</b><i>円</i>")+(x.n?"<small>"+x.n+"</small>":x.now?"<small>いま</small>":"")+"</th><td>"+(z==="F"?"<b>扶養内</b>":z==="K"?"外れて<br>国保と年金":"勤め先の<br>社会保険")+"</td><td><b>"+f(tm(x.Y))+"</b>円</td><td>"+(H?H+"万円":"0円")+"</td></tr>"}).join("");
