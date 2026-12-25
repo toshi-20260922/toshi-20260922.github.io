@@ -103,7 +103,7 @@ def kotae(Y, w, old, big, com, p='a'):
     for y, l, n, c in B:
         t = tuki(y, w, old, big, com); g = t - t0; bb.append([l, n, ('−' if g < 0 else '＋') * (h100(g) > 0) + ('' if h100(g) else '±') + en(h100(g)) if c != 'g' or (y == kj and h100(g)) else '', '手取り月' + en(t)])
     ky = '会社の社会保険料は' + ('月%s増えます。' % en(int(co)) if co else '増えません。')
-    zen = '＋と−は、扶養の上限の手取りとの差額です。時給%s・%s・賞与なし・東京都の保険料で計算しています。' % (en(w), '40〜59歳' if old else '40歳未満') + '週20時間以上働く人は、雇用保険料も引いています。' + ('社会保険の扶養は月%sの通勤手当を含めて判定しています。' % en(com) if com else '')
+    zen = '＋と−は、扶養の上限の手取りとの差額です。時給%s・%s・賞与なし・東京都の保険料で計算しています。' % (en(w), '40〜59歳' if old else '40歳未満') + '週20時間以上働く人の手取りは、雇用保険料も引いた金額です。' + ('社会保険の扶養は月%sの通勤手当を含めて判定しています。' % en(com) if com else '')
     return r + [k, '時給' + en(w), '従業員%sの会社・時給%s' % (nin, en(w))], tb, [bb, ky, zen]
 def plain(x): return html.unescape(re.sub(r'<[^>]+>', '', x))
 async def body(pg):
