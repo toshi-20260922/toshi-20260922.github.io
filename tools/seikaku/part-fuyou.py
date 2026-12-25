@@ -78,7 +78,7 @@ def kotae(Y, w, old, big, com, p='a'):
     mx = max([0] + [i for i in range(1, T * 4) if int(F(w * i * 52, 4) + F(1, 2)) + 12 * com < 130 * M])
     tasu = '給与と通勤手当の合計は月%sです。' % en(m + com) if com else ''
     if s == 'F':
-        d = (-(-v20 // 12) if E else lm) - m; r = ['週%d時間（月収%s）まで' % (T, en(-(-v20 // 12))) if E else '社会保険の扶養に入れる月収の上限まで', 'あと' + en(d) if d > 0 else 'ちょうど上限',
+        d = (-(-v20 // 12) if E else lm) - m; r = ['週%d時間（月収%s）まで' % (T, en(-(-v20 // 12))) if E else '社会保険の扶養の月収上限まで', 'あと' + en(d) if d > 0 else 'ちょうど上限',
             (tasu or ('' if E else '上限は月%sです。' % en(UE))) + ('週%d時間に達すると勤め先の社会保険に加入し、' % T if E else ('上限の月%sを' % en(UE) if com else '') + '超えると国民健康保険と国民年金に加入し、') + ('手取りが月%sほど減ります。' % en(h100(dn)) if dn > 0 and h100(dn) else '手取りはほとんど変わりません。') + ('会社の保険料は月%sほど増えます。' % en(h100(co)) if E else '会社の保険料は増えません。')]
         c = max(0, (T * 4 - 1 if E else mx) - q); k = '週にあと' + hj(c) if c else 'いまが上限です'
     elif s == 'K':
