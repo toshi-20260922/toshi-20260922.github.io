@@ -71,7 +71,7 @@ FOOT = OSAKA[OSAKA.index('</main>\n<footer'):OSAKA.index('<div class="fbar one">
 TAIL = OSAKA[OSAKA.index('<script id="fbzj">'):]
 LOGO = re.search(r'<a class="logo" href="/">.*?</a>', OSAKA, re.S).group(0)
 PIC = re.search(r'<div class="pic">.*?</div>', OSAKA, re.S).group(0)
-PIC_YEN = '<div class="pic"><svg viewBox="0 0 64 64" width="56" height="56" role="img" aria-label="人と円"><circle cx="32" cy="32" r="31" fill="#eef6f5"/><circle cx="25" cy="24" r="8" fill="#007A72"/><path d="M11 50c1-10 7-15 14-15s13 5 14 15z" fill="#007A72"/><circle cx="46" cy="40" r="10" fill="#e3b465"/><text x="46" y="45" font-size="13" font-weight="700" text-anchor="middle" fill="#007A72" font-family="sans-serif">円</text></svg></div>'
+PIC_YEN = '<div class="pic"><svg viewBox="0 0 64 64" width="56" height="56" role="img" aria-label="人と円"><circle cx="32" cy="32" r="31" fill="#eef6f5"/><circle cx="25" cy="24" r="8" fill="#007A72"/><path d="M11 50c1-10 7-15 14-15s13 5 14 15z" fill="#007A72"/><circle cx="46" cy="40" r="10" fill="#e3b465"/><text x="46" y="45" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2a2a" font-family="sans-serif">円</text></svg></div>'
 STYLE = STYLE  # 同じ見た目
 
 def page(slug, title, desc, upd, body, script, cta, pic=PIC_YEN, auth=None):

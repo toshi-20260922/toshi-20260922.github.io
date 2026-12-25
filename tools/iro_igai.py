@@ -3,7 +3,7 @@
 import re, subprocess, sys, os, glob
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); V = sys.argv[1]
 def m(s):
-    s = re.sub(r'background-image:(?:radial-gradient\(ellipse at 15% 0%,#1d5a46 0,rgba\(15,61,49,0\) 60%\),linear-gradient\(180deg,#123f33,#0c3329\)|none)', 'background-image:@', s)
+    s = re.sub(r'background-image:(?:radial-gradient\(ellipse at 15% 0%,#007A72 0,rgba\(15,61,49,0\) 60%\),linear-gradient\(180deg,#007A72,#0c3330\)|none)', 'background-image:@', s)
     s = re.sub(r'(?<!&)#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z])', '#', s); s = re.sub(r'(rgba?)\(\d+, ?\d+, ?\d+', r'\1(', s)
     s = re.sub(r'/img/top/m_(favicon\.svg|apple-touch-icon\.png)', r'/\1', s); return re.sub(r'/img/top/m_logo\.png', '/img/top/logo.png', s)
 n = 0; fs = sorted(glob.glob('site/*/index.html'))

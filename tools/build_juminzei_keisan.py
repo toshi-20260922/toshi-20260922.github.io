@@ -235,7 +235,7 @@ JS = r'''(function(){
  render();
 })();'''
 
-PIC = '<div class="pic"><svg viewBox="0 0 64 64" width="56" height="56" role="img" aria-label="家と円"><circle cx="32" cy="32" r="31" fill="#eef6f5"/><path d="M12 30 28 16l16 14v20H12z" fill="#007A72"/><rect x="23" y="36" width="10" height="14" fill="#eef6f5"/><circle cx="46" cy="42" r="10" fill="#e3b465"/><text x="46" y="47" font-size="13" font-weight="700" text-anchor="middle" fill="#007A72" font-family="sans-serif">円</text></svg></div>'
+PIC = '<div class="pic"><svg viewBox="0 0 64 64" width="56" height="56" role="img" aria-label="家と円"><circle cx="32" cy="32" r="31" fill="#eef6f5"/><path d="M12 30 28 16l16 14v20H12z" fill="#007A72"/><rect x="23" y="36" width="10" height="14" fill="#eef6f5"/><circle cx="46" cy="42" r="10" fill="#e3b465"/><text x="46" y="47" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2a2a" font-family="sans-serif">円</text></svg></div>'
 
 VD_CSS = '<style>.vd{background:#ffffff;color:#1f2a2a;border-left:8px solid #007A72;border-radius:6px;padding:14px 16px;margin:0 0 12px}.vd.no{border-left-color:#6b7473}.vd b{display:block;font-size:24px;line-height:1.4;font-weight:700;color:#007A72}.vd span{display:block;font-size:14px;line-height:1.6;margin-top:4px}#calc select{width:100%}@media(max-width:519px){#calc .amt{grid-template-columns:1fr 1fr!important}#calc .amt>div:first-child{grid-column:1/-1}}</style>\n'
 

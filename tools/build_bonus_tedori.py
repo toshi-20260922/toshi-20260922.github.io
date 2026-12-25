@@ -153,7 +153,7 @@ main p,.lead2,main li,.hint,.note,main h1,main h2,main h3,main td,main th,main b
 #calc .bt td{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
 #calc .bt tr.sub th,#calc .bt tr.sub td{font-size:15px;font-weight:500;color:#4a5656;padding:5px 0;border-bottom:1px dashed #e3eceb}
 #calc .bt tr.sub th{padding-left:1em;white-space:normal}
-#calc .bt tr.tt th,#calc .bt tr.tt td{background:#eef6f5;color:#007A72;font-size:18px;font-weight:700;border-bottom:0;padding:10px 8px}
+#calc .bt tr.tt th,#calc .bt tr.tt td{background:#eef6f5;color:#1f2a2a;font-size:18px;font-weight:700;border-bottom:0;padding:10px 8px}
 #calc .bt tr.tt th{border-radius:6px 0 0 6px}
 #calc .bt tr.tt td{border-radius:0 6px 6px 0}
 .bres ul{margin:12px 0 0;padding:0 0 0 1.2em;font-size:14px;color:#4a5656;line-height:1.7}
