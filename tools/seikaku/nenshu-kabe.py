@@ -96,7 +96,7 @@ def kabe(p, y, old, w, big, com):
     rows = [[mny(x[0]), '以上' if x[1] else '超', 'もう加入' if x[3] == 2 else '超えています' if ov(x) else ap(x[0] - y), x is nx] for x in mine]; t = None
     if soc:
         c = [hazure(w, age, b, com) for b in ([big] if age == 2 else [0, 1])]
-        t = ['%d万円の壁を超えると手取りはいくら減るか' % lim, ['週%d時間（年収%s）' % (x[2], mny(x[1] // 1000)) if x[0] == 'E' else '年収%d万円' % lim for x in c], ['勤め先の社会保険' if x[0] == 'E' else hk for x in c], ['年%s減る' % man(x[3]) for x in c], [mny(x[4] // 1000) for x in c], ['年%s増える' % man(x[5]) if x[5] else '増えない' for x in c]]
+        t = ['%d万円の壁を超えると手取りはいくら減るか' % lim, ['年収%s（週%d時間）' % (mny(x[1] // 1000), x[2]) if x[0] == 'E' else '年収%d万円' % lim for x in c], ['勤め先の社会保険' if x[0] == 'E' else hk for x in c], ['年%s減る' % man(x[3]) for x in c], [mny(x[4] // 1000) for x in c], ['年%s増える' % man(x[5]) if x[5] else '増えない' for x in c]]
         z = '時給%s円・%s・賞与なし・東京都の保険料で計算しています。' % (f(w), ('40歳未満', '40〜59歳', '学生', '60〜64歳')[age])
         if (ins or ov(soc_ := next(x for x in mine if x[1]))) and y <= 4000:
             g = net(y * 1000, 'E' if ins else 'K', age)[0] - hz[6]; z = 'いまの年収%sの手取りは、扶養のまま働ける上限の人%s' % (mny(y), 'とほぼ同じです。' if abs(g) < 5000 else 'より年%s%sなります。' % (man(abs(g)), '少なく' if g < 0 else '多く')) + z
