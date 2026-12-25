@@ -541,7 +541,7 @@ function graph(c){var W=Math.max(300,dv.clientWidth||390),sp=W<700,H=sp?218:330,
   put(c.bl,[[bx+9*z,y0+4*z],[bx+9*z,y0+12*z],[bx+9*z,y0+22*z],[bx+8*z,y0-50*z,"end"],[bx+2*z,y0-54*z,"end"],[bx-4*z,y0-46*z,"end"]],1,[bx,y0])}
  c.mk.forEach(function(m){if(m[0]<c.x0||m[0]>c.x1)return;var x=P(m[0]),y=Q(c.F(m[0])),h=m[1].length*18*z;
   var C=[];[6,14,24,36,50].forEach(function(d){C.push([x+4,y+d,"start"],[x,y+d,"middle"],[x+4,y+d,"end"])});[8,16,28,44].forEach(function(d){C.push([x-6,y-d-h,"end"],[x-20*z,y-d-h,"end"],[x,y-d-h,"middle"])});
-  C.forEach(function(q){q[2]=m[3]||q[2]});if(put(m[1].map(function(t,j){return[t,j?14:15,ink]}),C,m[2],[x,y]))s+='<circle cx="'+n1(x)+'" cy="'+n1(y)+'" r="'+(sp?4:5.5)+'" fill="#fff" stroke="'+ink+'" stroke-width="2"/>'});
+  C.forEach(function(q){q[2]=m[3]||q[2]});if(put(m[1].map(function(t,j){return[t,j?14:15,ink]}),C,m[2],[x,y])||m[1].length>1&&put([[m[1].join(""),14,ink]],[[x-4,1,"end"],[x-4,4,"end"],[x-4,8,"end"],[x,y+8,"middle"],[x-4,y+14,"end"]],0,[x,y]))s+='<circle cx="'+n1(x)+'" cy="'+n1(y)+'" r="'+(sp?4:5.5)+'" fill="#fff" stroke="'+ink+'" stroke-width="2"/>'});
  /* 横の目盛りの字と、縦の目盛りの字。ほかの字に重なる所は出さない */
  for(x=Math.ceil(c.x0/c.st)*c.st;x<=c.x1;x+=c.st)if(put([[c.u(x),14,ink]],[[P(x),Yb+5,"middle"]]))s+='<path d="M'+n1(P(x))+" "+Yb+'v5" stroke="#4b5661" stroke-width="1.5"/>';
  for(g=Math.ceil(lo/c.gt)*c.gt;g<=hi;g+=c.gt)put([[c.u(g),14,"#44544e"]],sp?[[W-8,Q(g),"end"],[W-8,Q(g)-17,"end"]]:[[L-8,Q(g)-9,"end"]]);
