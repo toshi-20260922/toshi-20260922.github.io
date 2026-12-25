@@ -1,4 +1,4 @@
-# /nenshu-kabe/ 従業員の時給と週の時間から「扶養のまま週あと何時間か」を出す部分と、年収の壁の早見表(2026-12-25 に mk2 として作り直した)。
+# /nenshu-kabe/ 従業員の時給と週の時間から「扶養のまま週あと何時間か」を出す部分と、年収の壁の早見表(2026-12-25 に mk3 として作り直した)。
 # 原本:
 #  日本年金機構「従業員が家族を被扶養者にするとき…」(130万円・19歳以上23歳未満150万円・60歳以上と障害者180万円) https://www.nenkin.go.jp/service/kounen/tekiyo/hihokensha1/20141202.html
 #  日本年金機構「労働契約内容による年間収入での被扶養者の認定の取り扱いについて」(賃金には諸手当と賞与も含む。通勤手当の額が不明なら使えない) https://www.nenkin.go.jp/oshirase/taisetu/jigyosho/2026/202605/0501.html
@@ -18,7 +18,6 @@ import juminzei_keisan_ref as jk
 from _lib import run
 M = 10000
 LIM = [130 * M, 130 * M, 150 * M, 180 * M]
-W = [[(119, 'h'), (130, 's'), (136, 'k'), (169, 'k'), (178, 'h'), (207, 'k')]] * 2 + [[(119, 'h'), (136, 'k'), (150, 's'), (159, 'k'), (178, 'h'), (197, 'k')], [(119, 'h'), (136, 'k'), (178, 'h'), (180, 's')]]
 STEP = [(1950000, 5), (3300000, 10), (6950000, 20), (9000000, 23), (18000000, 33), (40000000, 40), (None, 45)]
 def f(n): return '{:,}'.format(n)
 def half(x):
@@ -61,14 +60,18 @@ def answer(w, q, age, big, com):
     elif d < 0: r = ['週あと' + hd(bk - q), y(d), '＋%s円' % f(co) if co else '0円']
     else: r = ['年%s円' % f(d), '週' + hm(bk), '＋%s円' % f(co) if co else '0円']
     rows = []
-    for v, k in W[age]:
+    def wal(v, k):
         x = 240
         ok = (lambda x: int(F(w * x * 52, 4) + F(1, 2)) + 12 * com < v * M) if k == 's' else (lambda x: int(F(w * x * 52, 4) + F(1, 2)) <= v * M)
         while not ok(x): x -= 1
         rows.append(['%d万円' % v, '超えています' if q > x else '週' + hm(x)])
-    if age != 2: rows.append(['週20時間', '超えています' if big and q >= 80 else '週19時間45分'])
+    for v in (119, 178): wal(v, 'h')
+    rows.append(['106万円', '撤廃'])
+    for v in (130, 150, 180): wal(v, 's')
+    rows.append(['週20時間', '超えています' if big and q >= 80 and age != 2 else '週19時間45分'])
     rows.append(['週30時間', '超えています' if q >= 120 else '週29時間45分'])
-    return r, rows
+    for v in (136, 169, 207, 136, 159, 197, 209): wal(v, 'k')
+    return r, rows, mx
 # 開く表
 SP = [(100, 38, 26, 13), (105, 36, 24, 12), (110, 31, 21, 11), (115, 26, 18, 9), (120, 21, 14, 7), (125, 16, 11, 6), (130, 11, 8, 4), (131, 6, 4, 2), (133, 3, 2, 1)]
 JH = [(100, 33), (105, 31), (110, 26), (115, 21), (120, 16), (125, 11), (130, 6), (133, 3)]
@@ -90,20 +93,20 @@ async def body(pg):
     def chk(name, got, want):
         C[0] += 1
         if got != want: C[1] += 1; print('合わない', name, '画面', got, '計算', want)
-    READ = "()=>[['kbn','kbd1','kbd2'].map(i=>document.getElementById(i).textContent),[...document.querySelectorAll('#ktb tr')].map(r=>[r.cells[0].textContent,r.cells[2].textContent])]"
+    READ = "()=>[['kbn','kbd1','kbd2'].map(i=>document.getElementById(i).textContent),[...document.querySelectorAll('#ktb tr:not(.g)')].map(r=>[r.cells[0].textContent,r.cells[2].textContent])]"
     # 開いたときと、ファイルに直に書いた最初の答え
-    r, rows = answer(1200, 72, 0, 0, 0)
+    r, rows, _ = answer(1200, 72, 0, 0, 0)
     chk('開いたとき', await pg.evaluate(READ), [r, rows])
     for i, v in zip(('kbn', 'kbd1', 'kbd2'), r): chk('書いてある答え ' + i, plain(re.search(r'id="%s"[^>]*>(.*?)</' % i, raw).group(1)), v)
     tb = re.search(r'<tbody id="ktb">(.*?)</tbody>', raw, re.S).group(1)
-    chk('書いてある早見表', [[plain(c) for c in re.findall(r'<td>(.*?)</td>', x, re.S)][::2] for x in re.findall(r'<tr.*?</tr>', tb, re.S)], rows)
+    chk('書いてある早見表', [[plain(c) for c in re.findall(r'<td>(.*?)</td>', x, re.S)][::2] for x in re.findall(r'<tr class="[hsk].*?</tr>', tb, re.S)], rows)
     SET = "([w,h,a,b,c])=>{const q=i=>document.getElementById(i),E=e=>e.dispatchEvent(new Event('input',{bubbles:true}));q('rw').value=w;E(q('rw'));q('rh').value=h;E(q('rh'));document.querySelector('#s-age [data-v=\"'+a+'\"]').click();document.querySelector('#s-big [data-v=\"'+b+'\"]').click();q('com').value=c;E(q('com'));return (" + READ + ")()}"
     for w in (1000, 1090, 1130, 1177, 1200, 1231, 1280, 1350, 1500, 1800, 2000):
         for q in (32, 48, 60, 72, 78, 80, 82, 84, 90, 96, 100, 110, 118, 120, 132, 144):
             for age in range(4):
                 for big in (0, 1):
                     com = (w // 10 * 10 + q) % 3 * 5000
-                    r, rows = answer(w, q, age, big, com); g = await pg.evaluate(SET, [w, q / 4, age, big, com])
+                    r, rows, mxq = answer(w, q, age, big, com); g = await pg.evaluate(SET, [w, q / 4, age, big, com])
                     n = '時給%d 週%s 年齢%d 人数%d 通勤%d' % (w, hm(q), age, big, com); chk(n, g[0], r)
                     for a, b in zip(g[1], rows): chk(n + ' ' + b[0], a, b)
     # 開く表
@@ -121,7 +124,7 @@ async def body(pg):
     # 文の数字
     top = honnin(1299000); bk = max(a for a in range(1300000, 2500001, 1000) if honnin(a) < top) + 1000
     mx = lambda lim: max(a for a in range(1000000, 3000000, 1000) if rates.kyuyo_r8(a) <= lim) // M
-    for w in ('手取りが元に戻るのは年収%d万%d千円からです。' % (bk // M, bk % M // 1000), '年収600万円なら年%s円です。' % f(d(600 * M)), '%d万円までは夫や妻の控除は38万円のまま' % mx(95 * M), '%d万円を超えるとなくなります' % mx(133 * M),
+    for w in ('手取りが元に戻るのは年収%d万%d千円からです。' % (bk // M, bk % M // 1000), '年収600万円なら年%s円です。' % f(d(600 * M)), '%d万円までは夫や妻の控除は38万円のまま' % mx(95 * M), '時給1,200円なら週%sまで、1,300円なら週%sまでです' % (hm(answer(1200, 40, 0, 0, 0)[2]), hm(answer(1300, 40, 0, 0, 0)[2])), '時給1,200円の人が週20時間働くと、会社の社会保険料は年%s円増えます' % f(at(1200, 80, 0, 1, 0)[2]), '本人の年収が%d万%d千円まで' % divmod(max(a for a in range(6000000, 8000000, 1000) if rates.kyuyo_r8(a) <= 5000000) // 1000, 10), '%d万円を超えるとなくなります' % mx(133 * M),
               '住民税は年収%d万円まで満額の33万円です' % mx(100 * M), '住民税が%d万円まで45万円です' % mx(95 * M), '住民税が%d万円・所得税が%d万円からかかります' % (mx(135 * M), 74 + 104 + 35), '寡婦の所得税は%d万円から' % (74 + 104 + 27),
               '所得税は%d万円からになります' % (74 + 104 + 38), '年金だけの人に所得税がかかり始めるのは%d万円' % (110 + 104), '所得税の壁が%d万円に下がります' % (69 + 99), '残りの%d万円分は年末調整' % (104 - 62), '令和7年分は%d万円でした' % (65 + 95)):
         chk('文 ' + w, w in plain(raw), True)
