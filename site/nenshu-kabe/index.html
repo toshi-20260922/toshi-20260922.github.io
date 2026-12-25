@@ -809,8 +809,8 @@ function draw(){var W0=walls(),nx=W0.filter(function(m){return m[6]!==2&&!over(m
  var d=nx?left(nx):0,hx=S.y*1e4/(S.w*52),h=Math.round(hx*4)/4;if(hx<T&&h>=T)h=T-.25;
  q("kba").className="kb-a"+(nx?nx[1]==="s"?" s":"":" no");
  tx("kbl",nx?nx[6]===1?"週"+T+"時間（年収"+mn(nx[0])+"）まで":"次の"+nx[0]+"万円の壁まで":ins?"ほかの壁は":"この立場の壁は");tx("kbn",nx?d>.04?"あと"+mn(d):"ちょうど上限":"どれも超えています");
- q("kby").innerHTML=nx&&nx[1]==="s"?nw(e.s==="E"?["週"+T+"時間に達すると","勤め先の社会保険に加入し、","手取りが<b>年"+sen(-e.d)+"</b>ほど減ります。","会社の社会保険料は<b>年"+man(e.co)+"</b>ほど増えます。"]:["壁に達すると",hk()+"に加入し、","手取りが<b>年"+sen(-e.d)+"</b>ほど減ります。","会社の社会保険料は増えません。"]):nx?(d>.04?"超えると":"これを超えると")+nx[5]:"いまの年収は"+mn(S.y)+"です。";
- var ko=sw&&!ins&&over(sw);q("kbi").hidden=!ins&&!ko;q("kbi").classList.toggle("up",!!(ko||ins));if(ko)q("kbi").innerHTML="<b>社会保険の扶養から外れる年収です。</b>"+(S.com?"年収と通勤手当の合計":"年収")+"が"+sw[7]+"万円以上のため、"+hk()+"に加入します。";if(ins)q("kbi").innerHTML="<b>勤め先の社会保険の加入対象です。</b>時給"+f(S.w)+"円なら週約"+hm(h)+"です。"+(T===20?"従業員51人以上の会社では":S.p==="b"?"学生でも":"従業員50人以下の会社でも")+"週"+T+"時間以上働く人は年収にかかわらず加入します。";
+ q("kby").innerHTML=nx&&nx[1]==="s"?nw(e.s==="E"?["週"+T+"時間に達すると","勤め先の社会保険に加入し、","手取りが<b>年"+sen(-e.d)+"</b>ほど減ります。","会社の社会保険料は<b>年"+man(e.co)+"</b>ほど増えます。"]:["壁に達すると",hk()+"に加入し、","手取りが<b>年"+sen(-e.d)+"</b>ほど減ります。","会社の社会保険料は増えません。"]):nx?kg((d>.04?"超えると":"これを超えると")+nx[5]):"いまの年収は"+mn(S.y)+"です。";
+ var ko=sw&&!ins&&over(sw);q("kbi").hidden=!ins&&!ko;q("kbi").classList.toggle("up",!!(ko||ins));if(ko)q("kbi").innerHTML=kg("<b>社会保険の扶養から外れる年収です。</b>"+(S.com?"年収と通勤手当の合計":"年収")+"が"+sw[7]+"万円以上のため、"+hk()+"に加入します。");if(ins)q("kbi").innerHTML=kg("<b>勤め先の社会保険の加入対象です。</b>時給"+f(S.w)+"円なら週約"+hm(h)+"です。"+(T===20?"従業員51人以上の会社では":S.p==="b"?"学生でも":"従業員50人以下の会社でも")+"週"+T+"時間以上働く人は年収にかかわらず加入します。");
  tx("kbw2","時給"+f(S.w)+"円");q("kbz").innerHTML=nw([sw&&S.p!=="b"?"従業員"+(S.big?"51人以上":"50人以下")+"の会社・":"","時給"+f(S.w)+"円"+(S.com?"・":""),S.com?"通勤手当あり":""]);
  /* 進んだ先に、入れた数字を引き継ぐ */
  var H="#p="+S.p+"&y="+S.y+"&b="+S.big+"&w="+S.w+"&c="+S.com+"&o="+S.old;
@@ -824,7 +824,7 @@ function draw(){var W0=walls(),nx=W0.filter(function(m){return m[6]!==2&&!over(m
  if(document.activeElement!==q("kbw"))q("kbw").value=f(S.w);
  var c=Math.max(0,a-h);
  tx("kd1",nx?c?"週にあと"+(c<1?c*60+"分":hm(c)):"いまが上限です":"週約"+hm(h));
- q("ks1").innerHTML=nx?nw(["この年収の労働時間は週約"+hm(h)+"です。"].concat(cut?["週"+T+"時間から勤め先の社会保険の対象になるため、","加入せずに働ける上限は週"+hm(a)+"です。"]:nx[1]==="s"?["時給"+f(S.w)+"円で社会保険の扶養に収まる上限は","週"+hm(a)+"です。"]:[mn(nx[0])+"の壁を超えない上限は","週"+hm(a)+"です。"]).concat(!sw&&hx>=T?["いまの労働時間は勤め先の社会保険の加入対象です。"]:[])):"いまの年収を時給と52週で割った時間です。";
+ q("ks1").innerHTML=nx?nw(["この年収の労働時間は週約"+hm(h)+"です。"].concat(cut?["週"+T+"時間から勤め先の社会保険の対象になるため、","加入せずに働ける上限は週"+hm(a)+"です。"]:nx[1]==="s"?["時給"+f(S.w)+"円で社会保険の扶養に収まる上限は","週"+hm(a)+"です。"]:[mn(nx[0])+"の壁を超えない上限は","週"+hm(a)+"です。"]).concat(!sw&&hx>=T?["いまの労働時間は勤め先の社会保険の加入対象です。"]:[])):kg("いまの年収を時給と52週で割った時間です。");
  [["s-big",S.big],["s-bg2",S.big],["s-old",S.old]].forEach(function(z){q(z[0]).querySelectorAll("button").forEach(function(b){var on=+b.dataset.v===z[1];b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})});
  q("kold").hidden=S.p==="b"||S.p==="d"}
 document.querySelectorAll(".mp button").forEach(function(b){b.addEventListener("click",function(){S.p=b.dataset.p;draw();dv.scrollIntoView({block:"start",behavior:"smooth"})})});
