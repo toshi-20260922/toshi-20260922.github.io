@@ -69,7 +69,7 @@ HAITOKU = [(95, 38, 26, 13), (100, 36, 24, 12), (105, 31, 21, 11), (110, 26, 18,
 TOKUTEI = [(85, 63), (90, 61), (95, 51), (100, 41), (105, 31), (110, 21), (115, 11), (120, 6), (123, 3)]
 JUMIN_TANSHIN = 350000 + 100000                      # 単身の住民税の非課税の限度(所得)
 JUMIN_HITORIOYA = 1350000
-SHAHO = [1300000, 1500000, 1800000]                  # 配偶者・19〜22歳・60歳以上
+SHAHO = [1300000, 1500000, 1800000, 1300000]         # 配偶者・19〜22歳・60歳以上・それ以外の家族
 
 def saidai(f, lim):
     """給与所得が lim 以下になる一番大きい年収。"""
@@ -96,7 +96,7 @@ def tool(x, who):
     ti = s <= FUYO8
     a = 0
     if ti:
-        j3, j3e = '入れる', ['配偶者控除38万円', '扶養控除63万円', '扶養控除の対象'][who]
+        j3, j3e = '入れる', ['配偶者控除38万円', '扶養控除63万円', '扶養控除の対象', '扶養控除の対象'][who]
     else:
         if who == 0:
             a = next((r[1] for r in HAITOKU if s <= r[0] * M), 0)
@@ -115,6 +115,81 @@ def tool(x, who):
     return {'j1': 'かかる' if zei > 0 else 'かからない', 'j2': 'かかる' if s > JUMIN_TANSHIN else 'かからない',
             'j3': j3, 'j3e': j3e, 'j4': '入れる' if si else '外れる', 'j4e': '%d万円未満まで' % (lim // M),
             'o-vd': vd[0], 'o-vds': vd[1]}
+
+# ---- 2026-12-25 に足したもの:手取りの折れ線グラフ・年収別の手取り・178万円の壁で減る所得税・2027年の壁・保険料調整制度 ----
+# 原本:日本年金機構「保険料調整制度の概要」(負担割合の表・約3か月後に還付・最長3年) https://www.nenkin.go.jp/service/kounen/hokenryo/hokenryochosei/gaiyo.html
+#  同「対象となる事業所・申出期限」 …/hokenryochosei/jigyosho.html / 江戸川区「所得控除の控除額一覧」(住民税の配偶者特別控除33万円は所得100万円以下・特定親族特別控除45万円は95万円以下)
+#  自由民主党・日本維新の会「令和9年度税制改正大綱」(2026-12-18。基礎控除・給与所得控除・配偶者控除の額を変える記載なし) https://storage2.jimin.jp/pdf/news/policy/214884_1.pdf
+#  令和9年分の税額表は基礎控除62万円の前提(差の42万円は年末調整) …/zeigakuhyo2027/
+import re
+from fractions import Fraction as F
+import juminzei_keisan_ref as jk
+def f(n): return '{:,}'.format(n)
+def shaho_n(a):
+    """令和8年4月分からの料率を12か月分。協会けんぽ東京都・40歳未満・賞与なし。"""
+    m = a // 12; s = jk.std(m); p = min(max(s, rates.NENKIN_MIN), rates.NENKIN_MAX)
+    return 12 * (jk.r50(F(s * (rates.TOKYO + rates.SIEN), 20000)) + jk.r50(F(p * rates.NENKIN, 20000)) + jk.r50(F(m * rates.KOYO, 10000)))
+STEP = [(1950000, 5), (3300000, 10), (6950000, 20), (9000000, 23), (18000000, 33), (40000000, 40), (None, 45)]
+def zei(kazei):
+    """課税所得から所得税と復興特別所得税(段ごとに足す)。100円未満切り捨て。"""
+    k = max(0, kazei) // 1000 * 1000; lo = 0; z = F(0)
+    for hi, r in STEP:
+        top = k if hi is None else min(k, hi)
+        if top > lo: z += F((top - lo) * r, 100)
+        lo = hi if hi is not None else lo
+        if hi is None or k <= hi: break
+    return int(int(z) * F(1021, 1000)) // 100 * 100
+def tedori(a, sh):
+    g = shotoku8(a); i = zei(g - sh - kiso8(g)); j = jk.jumin(a, sh)['y']
+    return a - sh - i - j, i, j
+def honnin(a): return tedori(a, 0 if a < 1300000 else shaho_n(a))[0]
+JH = [(100, 33), (105, 31), (110, 26), (115, 21), (120, 16), (125, 11), (130, 6), (133, 3)]
+def otto(a, H=5000000):
+    """パートの年収 a のとき、年収 H の夫や妻が払う所得税と住民税。"""
+    s = shotoku8(a); sh = shaho_n(H); g = shotoku8(H)
+    d = 380000 if s <= FUYO8 else next((r[1] * M for r in HAITOKU if s <= r[0] * M), 0)
+    e = next((v * M for top, v in JH if s <= top * M), 0)
+    k = max(0, g - sh - 430000 - e) // 1000 * 1000
+    sa = 50000 + (50000 if s <= FUYO8 else 0)
+    ch = min(sa, k) if k <= 2000000 else max(sa - (k - 2000000), 50000)
+    return zei(g - sh - kiso8(g) - d) + sum(int(F(k * r, 100) - F(ch * q, 100)) // 100 * 100 for r, q in ((6, 3), (4, 2))) + 5000
+def kiso7(g): return next((k * M for top, k in KISO7 if g <= top * M), 0)
+def tsuika(raw, chk):
+    def rows(hid):
+        tb = re.search(r'<table.*?</table>', raw.split('id="%s"' % hid, 1)[1], re.S).group(0)
+        return [[re.sub(r'<[^>]+>', '', c) for c in re.findall(r'<td[^>]*>(.*?)</td>', x, re.S)] for x in re.findall(r'<tr[^>]*>(.*?)</tr>', tb, re.S)[1:]]
+    chk('夫や妻の税金の計算と住民税の計算ページ', otto(1000000) - zei(shotoku8(5000000) - shaho_n(5000000) - 1040000 - 380000), jk.jumin(5000000, shaho_n(5000000), sp=1)['y'])
+    want = [[f(y) + '万円', f(honnin(y * M)), f(otto(y * M) - otto(1000000)), f(honnin(y * M) - otto(y * M) + otto(1000000))] for y in (100, 110, 120, 125, 129, 130, 136, 140, 150, 153, 160, 169, 178, 190, 200, 207, 220, 250)]
+    chk('年収別の手取り', rows('nenshu'), want)
+    want = []
+    for y in (200, 250, 300, 400, 500, 600, 665, 700, 800, 900, 1000, 1500, 2000):
+        a = y * M; sh = shaho_n(a); g7, g8 = shotoku7(a), shotoku8(a)
+        want.append([f(y) + '万円', '%d万円' % (kiso7(g7) // M), '%d万円' % (kiso8(g8) // M), f(zei(g7 - sh - kiso7(g7)) - zei(g8 - sh - kiso8(g8)))])
+    chk('減る所得税', rows('genzei'), want)
+    d = lambda a: zei(shotoku7(a) - shaho_n(a) - kiso7(shotoku7(a))) - zei(shotoku8(a) - shaho_n(a) - kiso8(shotoku8(a)))
+    chk('一番多く減る年収', min(d(a) for a in range(4760000, 6650001, 10000)) > max(d(a) for a in list(range(1500000, 4750000, 10000)) + list(range(6660000, 25000001, 10000))), True)
+    chk('保険料調整制度の表', rows('chosei'), [['9万3千円未満', '25%', '37.5%'], ['9万3千円以上10万1千円未満', '30%', '40%'], ['10万1千円以上10万7千円未満', '36%', '43%'],
+        ['10万7千円以上11万4千円未満', '41%', '45.5%'], ['11万4千円以上12万2千円未満', '45%', '47.5%'], ['12万2千円以上13万円未満', '48%', '49%']])
+    top, low = honnin(1299000), honnin(1300000); back = next(a for a in range(1300000, 2000000, 1000) if honnin(a) >= top)
+    chk('グラフの数字', ((top + 500) // 1000, (low + 500) // 1000, back, (top - low + 5000) // 10000), (1284, 1101, 1522000, 18))
+    chk('戻ったあとは下がらない', all(honnin(a) >= top for a in range(back, 2500001, 1000)), True)
+    kakari = next(a for a in range(1300000, 3000000, 1000) if tedori(a, shaho_n(a))[1] > 0)
+    x = tedori(1800000, shaho_n(1800000))
+    for lb, w in [('グラフの見出し', '手取りが年約18万円減ります'), ('グラフ 上', '128万4千円'), ('グラフ 下', '110万1千円'), ('グラフ 戻る', '152万2千円'), ('グラフ 幅', '年収が%d万円増えても' % ((back - 1300000) // M)),
+        ('手取りの前文', '手取りは、年%s円です。' % f(honnin(1290000))), ('手取りの前文2', '手取りは年%s円に下がります。' % f(low)), ('207万円を超えたとき', '増える税金は年%s円です。' % f(otto(2100000) - otto(1000000))),
+        ('所得税がかかり始める年収', '社会保険に入った人に所得税がかかり始めるのは年収%d万%d千円からです。' % (kakari // M, kakari % M // 1000)),
+        ('600万円の減税', '年収600万円なら年%s円です。' % f(d(6000000))), ('700万円の減税', '年収700万円の人の減税は年%s円で' % f(d(7000000))),
+        ('質問 180万円', '年%s円です（40歳未満・東京都の場合）。引かれるのは社会保険料%s円・所得税%s円・住民税%s円です。' % (f(x[0]), f(shaho_n(1800000)), f(x[1]), f(x[2]))),
+        ('住民税の控除', '年収%d万円まで満額の33万円です' % (saidai(shotoku8, 100 * M) // M)), ('住民税の控除2', '年収%d万円まで満額の45万円です' % (saidai(shotoku8, 95 * M) // M)),
+        ('ひとり親', '年収は213万円から216万円になります。')]:
+        chk('足した文 ' + lb, w in raw, True)
+    # 折れ線の点(年収1,000円ごと)
+    for vb, x0, x1, ya, yb in (('720 372', 74, 700, 284, 72), ('400 390', 10, 390, 290, 84)):
+        d_ = re.search(r'<path d="([^"]+)" fill="none" stroke="#0f6e6a" stroke-width="3"', raw.split('viewBox="0 0 %s"' % vb, 1)[1]).group(1)
+        n0, n1 = honnin(1000000), honnin(2000000)
+        P = lambda a, v: '%.1f,%.1f' % (x0 + (a - 1000000) / 1000000 * (x1 - x0), ya - (v - n0) / (n1 - n0) * (ya - yb))
+        pts = [P(a, honnin(a)) for a in range(1000000, 1300000, 1000)] + [P(1300000, top)] + [P(a, honnin(a)) for a in range(1300000, 2000001, 1000)]
+        chk('折れ線の点 ' + vb, d_, 'M' + ' L'.join(pts))
 
 async def body(pg):
     n = bad = 0
@@ -135,13 +210,14 @@ async def body(pg):
         [1600, 1780, 1100, 1190, 1230, 1360, 1600, 1690, 2016, 2070, 1500, 1590, 1880, 1970, 2044, 2090])
     chk('正確な額', [saidai(shotoku7, 133 * M), saidai(shotoku7, JUMIN_HITORIOYA), saidai(shotoku8, 500 * M)], [2015999, 2043999, 6777778])
 
+    tsuika(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'site', 'nenshu-kabe', 'index.html'), encoding='utf-8').read(), chk)
     # ---- 計算の箱 ----
     xs = {0, 1, 500000, 740999, 741000, 1000000, 1234567, 2190999, 2191000, 2199999, 2200000, 2500000, 3000000, 5000000, 6650000, 10000000}
     for b in [JUMIN_TANSHIN + 740000, FUYO8 + 740000, 1300000, 1500000, 1800000, 1780000, 1781000, 1782000] + \
              [r[0] * M + 740000 for r in HAITOKU] + [r[0] * M + 740000 for r in TOKUTEI]:
         xs |= {b - 1000, b - 1, b, b + 1, b + 999, b + 1000}
     ids = ['j1', 'j2', 'j3', 'j3e', 'j4', 'j4e', 'o-vd', 'o-vds']
-    for who in (0, 1, 2):
+    for who in (0, 1, 2, 3):
         await pg.click('#s-who button[data-v="%d"]' % who)
         for x in sorted(xs):
             await pg.fill('#inc', str(x))
@@ -153,7 +229,7 @@ async def body(pg):
     chk('税額が出る境目', (tool(1781999, 0)['j1'], tool(1782000, 0)['j1'], 1000 * 5 // 100 * rates.FUKKO_NUM // rates.FUKKO_DEN, 2000 * 5 // 100 * rates.FUKKO_NUM // rates.FUKKO_DEN), ('かからない', 'かかる', 51, 102))
     chk('箱の注 所得税', await pg.eval_on_selector_all('.jdg em', 'es=>es.slice(0,2).map(e=>e.textContent)'),
         [mstr(zei8) + 'まで0円', mstr(jm8) + 'まで0円（目安）'])
-    chk('働く人の選択肢', await pg.eval_on_selector_all('#s-who button', 'bs=>bs.map(b=>b.textContent)'), ['配偶者', '19〜22歳の子', '60歳以上'])
+    chk('働く人の選択肢', await pg.eval_on_selector_all('#s-who button', 'bs=>bs.map(b=>b.textContent)'), ['配偶者', '19〜22歳', '60歳以上', 'それ以外の家族'])
 
     # ---- 早見表(全行) ----
     def up(a, b):
@@ -182,7 +258,7 @@ async def body(pg):
     hitori = saidai(shotoku8, 500 * M)
     P = {'p1': ([jm8, 1300, fy8, hm8, zei8, hn8], None), 'p2': ([jm8, fy8, 1500, tm8, zei8, tn8], None),
          'p3': ([1300, fy8, tm8, tn8], [1300, fy8, 1500, tm8, tn8]), 'p4': ([zei8, 1800, man1(nenkin65)], None),
-         'p5': ([fy8, zei8, ho8, hitori // 1000], [fy8, zei8, ho8]), 'p6': ([jm7, jm8, zei8], None)}
+         'p5': ([fy8, ho8, zei8 + 350, hitori // 1000], [fy8, ho8, zei8 + 350]), 'p6': ([jm7, jm8, zei8], None)}
     def pos(t):
         v = (t - 1000) * 10000 // 1200               # 100万円〜220万円を 0〜100% に。0.01% 単位
         v = (v + 5) // 10
@@ -273,7 +349,7 @@ async def body(pg):
         ('質問 級地', 'この表の110万円・119万円は、東京23区などの1級地の目安です。'),
         ('関連 62万円', '給与・年金・事業の収入から、扶養の62万円に入るかが分かります。'),
         ('結論の注', '社会保険は19〜22歳が150万円・60歳以上が180万円です'),
-        ('更新日', '更新日：2026年11月23日（令和8年度税制改正に対応）'),
+        ('更新日', '更新日：2026年12月25日（令和8年度税制改正に対応）'),
     ]:
         chk('本文 ' + label, ''.join(w.split()) in dd, True)
     chk('本文の数字と原本', (mstr(hm8), mstr(hn8), mstr(tm8), TOKUTEI[0][1], HAITOKU[0][1], 88000 * 12 // M, 1040000 - 620000, 740000 - 690000, 620000 + 370000),
@@ -292,10 +368,10 @@ async def body(pg):
         ('https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/150790_06.html', '総務省「個人住民税」'),
     ]:
         chk('出典 ' + href[-24:], links.get(href), w)
-    chk('出典の数', len(links), 8)
+    chk('出典の数', len(links), 13)
     ids_all = await pg.eval_on_selector_all('[id]', 'es=>es.map(e=>e.id)')
     chk('id の重なり', sorted(set(i for i in ids_all if ids_all.count(i) > 1)), [])
-    chk('目次の行き先', await pg.eval_on_selector_all('nav.toc a', "as=>as.map(a=>{var e=document.getElementById(a.getAttribute('href').slice(1));return !!e&&e.tagName==='H2'})"), [True] * 8)
+    chk('目次の行き先', await pg.eval_on_selector_all('nav.toc a', "as=>as.map(a=>{var e=document.getElementById(a.getAttribute('href').slice(1));return !!e&&e.tagName==='H2'})"), [True] * 12)
     # JS が書き換える前の既定(年収130万円・配偶者)
     chk('元の既定', ('id="inc" inputmode="numeric" min="0" max="10000000" step="1000" value="1300000"' in raw, '<button type="button" class="on" data-v="0">配偶者</button>' in raw), (True, True))
     # 計算の箱に直に書いた既定の結果(JS が書き換える前の HTML)
