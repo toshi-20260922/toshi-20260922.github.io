@@ -1,4 +1,4 @@
-# /nenshu-kabe/ 従業員の年収と立場から「次の壁まであといくらか」を出す部分と、年収の壁の早見表(2026-12-25 に mk4 として作り直した)。
+# /nenshu-kabe/ 従業員の年収と立場から「次の壁まであといくらか」を出す部分と、年収の壁の早見表(2026-12-25 に mk5 として作り直した)。
 # 原本:
 #  日本年金機構「従業員が家族を被扶養者にするとき…」(130万円・19歳以上23歳未満150万円・60歳以上と障害者180万円) https://www.nenkin.go.jp/service/kounen/tekiyo/hihokensha1/20141202.html
 #  日本年金機構「労働契約内容による年間収入での被扶養者の認定の取り扱いについて」(賃金には諸手当と賞与も含む。通勤手当の額が不明なら使えない) https://www.nenkin.go.jp/oshirase/taisetu/jigyosho/2026/202605/0501.html
@@ -9,7 +9,7 @@
 #  日本年金機構「保険料調整制度の概要」 https://www.nenkin.go.jp/service/kounen/hokenryo/hokenryochosei/gaiyo.html
 # 計算の決まり:1年は52週。税金は通勤手当を入れず、社会保険の判定と標準報酬には入れる。国保と国民年金は軽減・免除なし。
 #  正社員の週40時間の4分の3=週30時間から会社の人数に関係なく勤め先の社会保険。雇用保険は週20時間以上(昼間の学生を除く)。
-# 照らすもの:立場7つ×年収×年齢の画面の答えと早見表の全行・壁の行の下の手取りの減りと会社の保険料・時給×通勤手当×人数の週の時間・開く表の全行・文に書いた数字。
+# 照らすもの:立場7つ×年収×年齢の画面の答えと早見表の選んだ立場の全行・壁に届いたときの表・時給×通勤手当×人数の週の時間・開く表の全行・文に書いた数字。
 import os, sys, re, html
 from fractions import Fraction as F
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -68,21 +68,30 @@ def loss(L, s, a):
         top = net(L - 1000, 'F', a)[0]; n = net(L, s, a); low = [x for x in range(L, 3000001, 1000) if net(x, s, a)[0] < top]
         _L[L, s, a] = (top - n[0], (max(low) + 1000 if low else L), n[1], top)
     return _L[L, s, a]
+# 答えの下に出す一言。社会保険の壁だけは金額から作る
+HT = {('a', 136): '配偶者控除が配偶者特別控除に変わります。控除の額は同じ38万円です。', ('b', 136): '親の控除が特定親族特別控除に変わります。控除の額は同じ63万円です。', ('c', 136): '扶養している家族が扶養控除を使えなくなり、家族の税金が増えます。', ('b', 159): '親の控除が63万円から少しずつ減り、親の税金が増えます。', ('a', 169): '夫や妻の控除が38万円から少しずつ減り、夫や妻の税金が増えます。', ('b', 197): '親の特定親族特別控除が0円になります。', ('a', 207): '夫や妻の配偶者特別控除が0円になります。'}
+HT['d', 136] = HT['c', 136]
+def hito(p, v):
+    if (p, v) in HT: return HT[p, v]
+    return {119: '従業員に住民税がかかり始めます。最初は年5,000円ほどです。', 209: '従業員に住民税がかかり始めます。'}.get(v, '従業員に所得税がかかり始めます。かかるのは超えた分だけです。')
 def kabe(p, y, old):
-    """y は1,000円単位の年収。答え3つと、早見表のその立場の行(金額・右の答え・下の2つ)"""
+    """y は1,000円単位の年収。答え3つと、早見表のその立場の行(金額・以上か超・右の答え・次の壁の印)と、社会保険の壁に届いたときの表"""
     age = {'b': 2, 'd': 3}.get(p, old); mine = [w for w in W if p in w[2]]; ov = [w for w in mine if (y >= w[0] * 10 if w[1] else y > w[0] * 10)]
-    nx = next((w for w in mine if w not in ov), None); ap = lambda d: 'あと' + mny(d) if d else 'ちょうど上限'
-    r = ['次の壁まで' if nx else 'いまの年収%sでは' % mny(y), ap(nx[0] * 10 - y) if nx else '次の壁はありません']; rows = []
-    for w in mine:
-        rows.append(['%d万円' % w[0] + ('以上' if w[1] else '超'), '超えています' if w in ov else ap(w[0] * 10 - y)])
-        if w[1]:
-            c = []
-            for s in 'EK':
-                d, b, co, top = loss(w[0] * M, s, age); x = [f'年{f(up(d, M))}万円減る', mny(b // 1000) + 'で元に戻る', '会社の保険料 ' + ('年%s万円' % f(up(co, M)) if co else '0円')]
-                if w in ov and y <= 4000: e = net(y * 1000, s, age)[0] - top; x.append('いまは' + ('ほぼ同じ' if abs(e) < 5000 else '年%s万円%s' % (f(up(abs(e), M)), '少ない' if e < 0 else '多い')))
-                c.append(x)
-            rows.append(c)
-    return r + [len(ov)], rows, nx, age
+    nx = next((w for w in mine if w not in ov), None); ap = lambda d: 'あと' + mny(d) if d else 'ちょうど上限'; man = lambda n: f(up(n, M)) + '万円'
+    if not nx: r = ['この立場の壁は', 'どれも超えています', 'いまの年収は%sです。' % mny(y)]
+    else:
+        d = nx[0] * 10 - y; r = ['次の%d万円の壁まで' % nx[0], ap(d)]
+        if nx[1]: e = loss(nx[0] * M, 'E', age); r.append('届くと社会保険の扶養から外れて、手取りが年%sほど減ります。会社の保険料は年%sほど増えます。' % (man(e[0]), man(e[2])))
+        else: r.append(('超えると' if d else 'これを超えると') + hito(p, nx[0]))
+    rows = [['%d万円' % w[0], '以上' if w[1] else '超', '超えています' if w in ov else ap(w[0] * 10 - y), w is nx] for w in mine]; sw = next((w for w in mine if w[1]), None); t = None
+    if sw:
+        c = [loss(sw[0] * M, s, age) for s in 'EK']; t = ['%d万円に届くと手取りはいくら減るか' % sw[0], ['年%s減る' % man(x[0]) for x in c], [mny(x[1] // 1000) for x in c], ['年%s' % man(c[0][2]), '0円']]
+        if sw in ov and y <= 4000:
+            z = []
+            for s, x in zip('EK', c): e = net(y * 1000, s, age)[0] - x[3]; z.append('年' + ('ほぼ同じ' if abs(e) < 5000 else man(abs(e)) + ('少ない' if e < 0 else '多い')))
+            t.append(z)
+        t.append('年収%sの従業員との差です。%s・賞与なし・東京都の保険料で計算しています。' % (mny(sw[0] * 10 - 1), ('40歳未満', '40〜59歳', '学生', '60〜64歳')[age]))
+    return r, rows, t, nx, age
 def jikan(y, w, big, com, nx, age):
     """週あと何時間か。時間は15分きざみ。"""
     q = max(0, int(F((y * 1000 - (12 * com if nx and nx[1] else 0)) * 4, w * 52) + F(1, 2)))
@@ -113,16 +122,18 @@ async def body(pg):
     def chk(name, got, want):
         C[0] += 1
         if got != want: C[1] += 1; print('合わない', name, '画面', got, '計算', want)
-    READ = "()=>[['kbl','kbn','kd1','kd2'].map(i=>document.getElementById(i).textContent),document.getElementById('kby').textContent,(()=>{const o=[];for(const r of document.querySelectorAll('#ktb tr')){if(r.classList.contains('g'))break;o.push(r.classList.contains('ls')?[...r.querySelectorAll('.l2>div')].map(d=>[...d.children].slice(1).map(e=>e.textContent)):[r.cells[0].querySelector('b').textContent,r.cells[1].textContent])}return o})()]"
+    READ = "()=>{const q=i=>document.getElementById(i);return [['kbl','kbn','kby','kd1'].map(i=>q(i).textContent),q('ks1').textContent,[...q('ktb').rows].map(r=>[r.cells[0].querySelector('b').textContent,r.cells[0].lastChild.textContent,r.cells[2].textContent,r.classList.contains('nx')]),q('kl').hidden?null:[q('kh2').textContent,...[...q('kls').rows].slice(1).map(r=>[...r.cells].slice(1).map(c=>c.textContent)),q('kln').textContent]]}"
     def one(n, g, p, y, old, w, big, com):
-        r, rows, nx, age = kabe(p, y, old); chk(n, g[0], r[:2] + jikan(y, w, big, com, nx, age)); chk(n + ' 早見表', g[2], rows)
-        chk(n + ' 説明', g[1], ('次は%d万円の' % nx[0] in g[1] and ('壁を%d つ超えて'.replace(' ', '') % r[2] in g[1] if r[2] else '超えていません' in g[1]) if nx else 'どれも超えています' in g[1]) and g[1])
+        r, rows, t_, nx, age = kabe(p, y, old); j = jikan(y, w, big, com, nx, age); chk(n, g[0], r + j[:1]); chk(n + ' 早見表', g[2], rows); chk(n + ' 届いたときの表', g[3], t_)
+        chk(n + ' いまの時間', j[1] in g[1] if nx else '時給と52週で割った' in g[1], True)
     # 開いたときと、ファイルに直に書いた最初の答え
     r0 = await pg.evaluate(READ); one('開いたとき', r0, 'a', 1250, 0, 1200, 0, 0)
-    for i, v in zip(('kbl', 'kbn', 'kd1', 'kd2'), r0[0]): chk('書いてある答え ' + i, plain(re.search(r'id="%s"[^>]*>(.*?)</' % i, raw).group(1)), v)
-    tb = re.search(r'<tbody id="ktb">(.*?)</tbody>', raw, re.S).group(1); own = tb; tb += re.search(r'<tbody id="ktc">(.*?)</tbody>', raw, re.S).group(1)
-    chk('書いてある早見表', [plain(x) for x in re.findall(r'<td><b>([^<]*(?:<(?!/b>)[^<]*)*)</b></td></tr>', own)], [x[1] for x in r0[2] if isinstance(x[1], str)])
-    for w in W: chk('ほかの立場の行 %d' % w[0], tb.count('<b>%d万円' % w[0]) >= 1, True)
+    for i, v in zip(('kbl', 'kbn', 'kby', 'kd1'), r0[0]): chk('書いてある答え ' + i, plain(re.search(r'id="%s"[^>]*>(.*?)</p>' % i, raw, re.S).group(1)), v)
+    tb = re.search(r'<tbody id="ktb">(.*?)</tbody>', raw, re.S).group(1)
+    chk('書いてある早見表', [plain(re.sub('<br>', '', x)) for x in re.findall(r'<td>((?:(?!<td>).)*?)</td></tr>', tb, re.S)], [x[2] for x in r0[2]])
+    # ほかの立場の壁も、開く一覧表に金額が書いてある
+    az = plain(raw[raw.index('ほかの立場の壁と令和7年の金額'):]); az = az[:az.index('計算の前提')]
+    for w in W: chk('一覧表の金額 %d' % w[0], '%d万円' % w[0] in az, True)
     SET = "([p,y,o,w,b,c])=>{const q=i=>document.getElementById(i),E=(e,t)=>e.dispatchEvent(new Event(t,{bubbles:true}));q('kp').value=p;E(q('kp'),'change');q('ky').value=y/10;E(q('ky'),'input');q('kbw').value=w;E(q('kbw'),'input');document.querySelector('#s-big [data-v=\"'+b+'\"]').click();document.querySelector('#s-old [data-v=\"'+o+'\"]').click();q('com').value=c;E(q('com'),'input');return (" + READ + ")()}"
     ys = sorted({*range(900, 2310, 25)} | {w[0] * 10 + d for w in W for d in (-1, 0, 1)} | {500, 700, 1522, 1521, 1534, 1630, 1663, 2500, 3000, 3990, 4000, 4010, 5000, 9990})
     for p in 'abcdefg':
@@ -149,7 +160,7 @@ async def body(pg):
     # 文の数字
     top = honnin(1299000); bk = max(a for a in range(1300000, 2500001, 1000) if honnin(a) < top) + 1000
     mx = lambda lim: max(a for a in range(1000000, 3000000, 1000) if rates.kyuyo_r8(a) <= lim) // M
-    for w in ('手取りが元に戻るのは年収%d万%d千円からです。' % (bk // M, bk % M // 1000), '年収600万円なら年%s円です。' % f(d(600 * M)), '%d万円までは夫や妻の控除は38万円のまま' % mx(95 * M), '時給1,200円なら週%sまで、1,300円なら週%sまでです' % tuple(hm(max(x for x in range(200) if int(F(w * x * 52, 4) + F(1, 2)) < 130 * M)) for w in (1200, 1300)), '時給1,200円の人が週20時間働くと、会社の社会保険料は年%s円増えます' % f(at(1200, 80, 0, 1, 0)[2]), '本人の年収が%d万%d千円まで' % divmod(max(a for a in range(6000000, 8000000, 1000) if rates.kyuyo_r8(a) <= 5000000) // 1000, 10), '%d万円を超えるとなくなります' % mx(133 * M), '65歳以上が%d万円・65歳未満が約%d万円からかかります。住民税は%d万円と%d万円からです' % (110 + 104, int((104 + F(55, 2)) / F(3, 4)), 110 + 45, 60 + 45), '所得税の壁：%d万円から%d万円（給与所得控除69万円と基礎控除99万円の合計）' % (74 + 104, 69 + 99), '%d万円から%d万円配偶者特別控除が満額の上限：%d万円から%d万円' % (62 + 74, 62 + 69, 95 + 74, 95 + 69), '満額の上限が%d万円から%d万円・なくなる年収が%d万円から%d万円' % (85 + 74, 85 + 69, 123 + 74, 123 + 69),
+    for w in ('元に戻る年収%d万%d千円' % (bk // M, bk % M // 1000), '年収600万円なら年%s円です。' % f(d(600 * M)), '%d万円までは控除の額は38万円のまま' % mx(95 * M), '%d万円までは控除の額が38万円です' % mx(95 * M), '時給1,200円なら週%sまで、1,300円なら週%sまでです' % tuple(hm(max(x for x in range(200) if int(F(w * x * 52, 4) + F(1, 2)) < 130 * M)) for w in (1200, 1300)), '時給1,200円の人が週20時間働くと、会社の社会保険料は年%s円増えます' % f(at(1200, 80, 0, 1, 0)[2]), '本人の年収が%d万%d千円まで' % divmod(max(a for a in range(6000000, 8000000, 1000) if rates.kyuyo_r8(a) <= 5000000) // 1000, 10), '年収%d万円以下（給与だけ）なら、夫や妻が受けられます' % mx(133 * M), '65歳以上が%d万円・65歳未満が約%d万円からかかります。住民税は%d万円と%d万円からです' % (110 + 104, int((104 + F(55, 2)) / F(3, 4)), 110 + 45, 60 + 45), '所得税の壁：%d万円から%d万円（給与所得控除69万円と基礎控除99万円の合計）' % (74 + 104, 69 + 99), '%d万円から%d万円配偶者特別控除が満額の上限：%d万円から%d万円' % (62 + 74, 62 + 69, 95 + 74, 95 + 69), '満額の上限が%d万円から%d万円・なくなる年収が%d万円から%d万円' % (85 + 74, 85 + 69, 123 + 74, 123 + 69),
               '住民税は年収%d万円まで満額の33万円です' % mx(100 * M), '住民税が%d万円まで45万円です' % mx(95 * M), '住民税が%d万円・所得税が%d万円からかかります' % (mx(135 * M), 74 + 104 + 35), '寡婦は住民税が%d万円・所得税が%d万円から' % (mx(135 * M), 74 + 104 + 27),
               '所得税は%d万円からになります' % (74 + 104 + 38), '残りの%d万円分は年末調整' % (104 - 62), '令和7年分は%d万円でした' % (65 + 95)):
         chk('文 ' + w, w in plain(raw), True)
