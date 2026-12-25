@@ -551,7 +551,7 @@ function draw(){var o=co(),e=KABE.ev(o),T=KABE.ft(o),s=st(S.Y),m=Math.ceil(S.Y/1
  if(s!=="F"&&S.Y>e.v&&S.Y<=23e5&&S.Y!==12*bk&&S.Y!==12*140833)Z.push({Y:S.Y,l:"いま月"+yen(m),s:"",c:"w"});
  Z.sort(function(x,y){return x.Y-y.Y});Z.forEach(function(x,i){x.t=tm(x.Y);x.v="月"+yen(x.t);var D=Math.round((x.t-t0)/100)*100;if(x.c!=="g"||x.Y===12*140833&&D)x.d=(D<0?"−":"＋")+yen(Math.abs(D))});bars(Z);
  q("klc").innerHTML=e.co?"会社の保険料は<b>月"+yen(e.co/12)+"</b>増えます。":"会社の保険料は<b>増えません</b>。";
- tx("kln","時給"+f(S.w)+"円・"+(S.old?"40〜59歳":"40歳未満")+"・賞与なし・東京都の保険料で計算しています。"+(S.com?"扶養は、通勤手当の月"+yen(S.com)+"を足した額で見ています。":""));
+ tx("kln","時給"+f(S.w)+"円・"+(S.old?"40〜59歳":"40歳未満")+"・賞与なし・東京都の保険料で計算しています。"+(S.com?"社会保険の扶養は、通勤手当の月"+yen(S.com)+"も足して見ています。":""));
  [["s-big",S.big],["s-bg2",S.big],["s-old",S.old]].forEach(function(z){q(z[0]).querySelectorAll("button").forEach(function(b){var on=+b.dataset.v===z[1];b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})})}
 function sm(v){S.Y=Math.max(40000,Math.min(800000,Math.round(v)))*12;draw()}
 q("kr").addEventListener("input",function(){sm(+this.value)});
