@@ -153,7 +153,7 @@ async def body(pg):
         return [[plain(re.sub('<br>', '', c)) for c in re.findall(r'<td[^>]*>(.*?)</td>', y, re.S)] for y in re.findall(r'<tr[^>]*>(.*?)</tr>', x, re.S)[1:]]
     chk('年収別の手取り', t('年収100万〜250万円の手取りの表'), [[f(y) + '万円', f(honnin(y * M)), f(otto(y * M) - otto(100 * M)), f(honnin(y * M) - otto(y * M) + otto(100 * M))] for y in (100, 110, 120, 125, 129, 130, 136, 140, 150, 153, 160, 169, 178, 190, 200, 207, 220, 250)])
     lo = [136, 169, 174, 179, 184, 189, 194, 199, 204, 207]
-    chk('配偶者特別控除', t('配偶者特別控除の額の表'), [['%d万円超 %d万円以下' % (lo[i], lo[i + 1])] + [str(v) for v in x] for i, x in enumerate([(38, 26, 13), (36, 24, 12), (31, 21, 11), (26, 18, 9), (21, 14, 7), (16, 11, 6), (11, 8, 4), (6, 4, 2), (3, 2, 1)])])
+    chk('配偶者特別控除', t('配偶者特別控除の早見表（令和8年分）'), [['%d万円超 %d万円以下' % (lo[i], lo[i + 1])] + [str(v) for v in x] for i, x in enumerate([(38, 26, 13), (36, 24, 12), (31, 21, 11), (26, 18, 9), (21, 14, 7), (16, 11, 6), (11, 8, 4), (6, 4, 2), (3, 2, 1)])])
     d = lambda a: zei(rates.kyuyo_r7(a) - sh12(a) - kiso7(rates.kyuyo_r7(a))) - zei(rates.kyuyo_r8(a) - sh12(a) - rates.kiso_shotoku(rates.kyuyo_r8(a)))
     chk('減る所得税', t('減る所得税（単身'), [[f(y) + '万円', '%d万円' % (kiso7(rates.kyuyo_r7(y * M)) // M), '%d万円' % (rates.kiso_shotoku(rates.kyuyo_r8(y * M)) // M), f(d(y * M))] for y in (200, 250, 300, 400, 500, 600, 665, 700, 800, 900, 1000, 1500, 2000)])
     K8 = [(132, None), (336, 132), (489, 336), (655, 489), (2350, 655), (2500, 2350)]
