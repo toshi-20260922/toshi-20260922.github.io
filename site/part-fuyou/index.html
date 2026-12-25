@@ -473,7 +473,7 @@ function face(m){return m[6]===1?KABE.ft(co())+"時間":man1(m[0]*1e4/12)}
 function far(m){return "月"+man1(m[0]*1e4/12)+"円"}
 function now(){return "月"+man1(Math.ceil(S.Y/12))+"円"}
 /* 言葉の途中で行が変わらないように、変わってよい所だけに印(wbr)を入れる */
-function kg(t){return t.replace(/<[^>]*>|[^<]+/g,function(x){return x.charAt(0)==="<"?x:x.replace(/([、。・]|[）」](?![ぁ-ん]))(?=[^、。）」・])|([ぁ-ん]|[^（「、。・](?=[（「]))(?=[一-龥々ァ-ヶ0-9（「])/g,function(a,b,c,i){return c&&/^(か[月所]|り[始替親]|き方|め先|き受)/.test(x.substr(i,2))?a:a+"<w"+"br>"}).replace(/([）」][ぁ-ん]|〜[0-9]+)/g,'<s'+'pan class="kr">$1</span>')})}
+function kg(t){return t.replace(/<[^>]*>|[^<]+/g,function(x){return x.charAt(0)==="<"?x:x.replace(/([、。・]|[）」](?![ぁ-ん分]))(?=[^、。）」・])|([ぁ-ん]|[^（「、。・](?=[（「]))(?=[一-龥々ァ-ヶ0-9（「])/g,function(a,b,c,i){return c&&/^(か[月所]|り[始替親]|き方|め先|き受)/.test(x.substr(i,2))?a:a+"<w"+"br>"}).replace(/([）」][ぁ-ん分]|〜[0-9]+)/g,'<s'+'pan class="kr">$1</span>')})}
 /* 絵。道は1万円が15cm。人は動かさず、道と壁が動く。壁の面に数字を書くための向きは絵を作ったときの値 */
 var IM={p:"/nenshu-kabe/",s:"/nenshu-kabe/s/"},DX=6.635,DY=-1.7375,TW=531;
 function scene(W0,nx){var sp=dv.clientWidth<700,W=sp?390:1000,H=sp?204:312.5,xp=sp?100:230,yb=sp?170:252,s="",i,L=[],U=function(k){return IM[sp?"s":"p"]+k+".webp"},o=W0.filter(over),c=W0.filter(function(m){return !over(m)}),x;
