@@ -523,34 +523,34 @@ function scene(W0,nx){var sp=dv.clientWidth<700,W=sp?390:1000,H=sp?204:312.5,xp=
 function bars(R){var mx=Math.max.apply(0,R.map(function(r){return r.t}));q("kls").innerHTML=R.map(function(r){return '<li class="'+r.c+'"><p><b>'+r.l+"</b><span>"+r.s+"</span>"+(r.d?"<em>"+r.d+"</em>":"")+'</p><div class="bt"><i style="width:'+(r.t/mx*100).toFixed(1)+'%">手取り'+r.v+"</i></div></li>"}).join("")}
 
 var PM=117.6,PW=172.6;
-function draw(){var o=co(),e=KABE.ev(o),T=KABE.ft(o),s=st(S.Y),m=Math.ceil(S.Y/12),E=e.s==="E",lm=E?Math.ceil(e.v/12)-1:TOP-S.com,W=[],sw=null;S.y=S.Y/1e4;
- if(s!=="E"){sw=E?[e.v/1e4,"s"]:[130,"s"];if(E)sw[6]=1;else sw[8]=130-12*S.com/1e4;W.push(sw)}
+function draw(){var o=co(),e=KABE.ev(o),T=KABE.ft(o),s=st(S.Y),m=Math.ceil(S.Y/12),E=e.s==="E",mE=Math.ceil((KABE.fy(o)-12*S.com)/12),lm=E?mE-1:TOP-S.com,Yo=12*lm+12,cp=KABE.net(Yo,st(Yo),S.old,S.com).co/12,W=[],sw=null;S.y=S.Y/1e4;
+ if(s!=="E"){sw=E?[Yo/1e4,"s"]:[130,"s"];if(E)sw[6]=1;else sw[8]=130-12*S.com/1e4;W.push(sw)}
  if(S.p==="a"){W.push([169,"k"],[207,"k"])}else W.push([136,"k"]);
  W.sort(function(a,b){return eff(a)-eff(b)});scene(W,W.filter(function(x){return !over(x)})[0]||null);
  if(document.activeElement!==q("ky"))q("ky").value=f(m);q("kr").value=m;if(document.activeElement!==q("com"))q("com").value=f(S.com);if(document.activeElement!==q("kbw"))q("kbw").value=f(S.w);
  /* 答え */
  var hx=S.Y/(S.w*52),h=Math.round(hx*4)/4,mx=0,k;for(k=1;k<=T*4-1;k++)if(Math.round(S.w*k/4*52)+12*S.com<LIM)mx=k/4;if(hx<T&&h>=T)h=T-.25;
- var d=(E?Math.ceil(e.v/12):lm)-m,PA=S.com?"給料と通勤手当を足すと月"+yen(m+S.com)+"です。":"";q("kba").className="kb-a"+(s==="F"?" s":" no");
- tx("kbl",s==="F"?E?"週"+T+"時間（月収"+yen(Math.ceil(e.v/12))+"）まで":"社会保険の扶養に入れる上限まで":s==="K"?"上限の月"+yen(TOP)+"を"+yen(m+S.com-TOP)+"超えて":"月収にかかわらず");
+ var d=(E?mE:lm)-m,PA=S.com?"給料と通勤手当を足すと月"+yen(m+S.com)+"です。":"";q("kba").className="kb-a"+(s==="F"?" s":" no");
+ tx("kbl",s==="F"?E?"週"+T+"時間（月収"+yen(mE)+"）まで":"社会保険の扶養に入れる上限まで":s==="K"?"上限の月"+yen(TOP)+"を"+yen(m+S.com-TOP)+"超えて":"月収にかかわらず");
  tx("kbn",s==="F"?d>0?"月あと"+yen(d):"ちょうど上限":s==="K"?"扶養から外れます":"勤め先の社会保険");
- var a=tm(S.Y),t0=tm(12*lm),bk=back(lm),dn=Math.round((t0-tm(Math.max(e.v,12*lm+12)))/100)*100,df=a-t0,g=Math.abs(df)<500?"ほぼ同じです。":"<b>月"+yen(Math.round(Math.abs(df)/100)*100)+"</b>"+(df<0?"少ない":"多い")+"です。";
- q("kby").innerHTML=nw(s==="F"?[PA||(E?"":"上限は月"+yen(TOP)+"です。"),E?"届くと勤め先の社会保険に入り、":"超えると国民健康保険と国民年金に入り、","手取りが<b>月"+yen(dn)+"</b>ほど減ります。",e.co?"会社の保険料は<b>月"+yen(Math.round(e.co/1200)*100)+"</b>ほど増えます。":"会社の保険料は増えません。"]:s==="K"?[PA,"国民健康保険と国民年金に入ります。","手取りは扶養の上限の人より",g]:["従業員"+(S.big?"51人以上":"50人以下")+"の会社では","週"+T+"時間以上働く人が入ります。"]);
+ var a=tm(S.Y),t0=tm(12*lm),bk=back(lm),dn=Math.round((t0-tm(Yo))/100)*100,df=a-t0,g=Math.abs(df)<500?"ほぼ同じです。":"<b>月"+yen(Math.round(Math.abs(df)/100)*100)+"</b>"+(df<0?"少ない":"多い")+"です。";
+ q("kby").innerHTML=nw(s==="F"?[PA||(E?"":"上限は月"+yen(TOP)+"です。"),E?"届くと勤め先の社会保険に入り、":"超えると国民健康保険と国民年金に入り、",dn>0?"手取りが<b>月"+yen(dn)+"</b>ほど減ります。":"手取りはほとんど変わりません。",cp?"会社の保険料は<b>月"+yen(Math.round(cp/100)*100)+"</b>ほど増えます。":"会社の保険料は増えません。"]:s==="K"?[PA,"国民健康保険と国民年金に入ります。","手取りは扶養の上限の人より",g]:["従業員"+(S.big?"51人以上":"50人以下")+"の会社では","週"+T+"時間以上働く人が入ります。"]);
  var c=Math.max(0,(s==="F"&&E?T-.25:mx)-h),r=h-mx;
  tx("kbw2","時給"+f(S.w)+"円");tx("kd1",s==="F"?c?"週あと"+hm(c):"いまが上限です":s==="K"&&mx?"週"+hm(Math.max(.25,r))+"減らすと扶養内":"週約"+hm(h));
  q("kbz").innerHTML=nw(["従業員"+(S.big?"51人以上":"50人以下")+"の会社・","時給"+f(S.w)+"円"]);
  /* 月収ごとの早見表。いまの月収の行を足す */
  var R=[8,9,10,11,12,13,14,15,16,17,18].map(function(v){return{Y:v*12e4,l:v+"万円"}});if(!E)R.push({Y:12*(TOP-S.com),l:yen(TOP-S.com),n:"扶養の上限"});if(S.p==="a")R.push({Y:12*140833,l:"140,833円",n:"控除の上限"});
- if(E)R.push({Y:e.v,l:yen(Math.ceil(e.v/12)),n:"週"+T+"時間"});
+ if(E)R.push({Y:Yo,l:yen(mE),n:"週"+T+"時間"});
  R=R.filter(function(x,i){return !R.some(function(z,j){return j>i&&z.Y===x.Y})});var hit=R.filter(function(x){return Math.ceil(x.Y/12)===m})[0];if(hit){hit.now=1;hit.Y=S.Y}else R.push({Y:S.Y,l:yen(m),n:"いま",now:1});
  R.sort(function(x,y){return x.Y-y.Y});
  q("ktb").innerHTML=R.map(function(x){var z=st(x.Y),H=S.p==="a"?hai(x.Y):x.Y<=1360000?38:0;return '<tr class="'+(x.now?"nx ":"")+z+'"><th scope="row"><b>'+x.l.replace("円","</b><i>円</i>")+(x.n?"<small>"+x.n+"</small>":x.now?"<small>いま</small>":"")+"</th><td>"+(z==="F"?"<b>扶養内</b>":z==="K"?"外れて<br>国保と年金":"勤め先の<br>社会保険")+"</td><td><b>"+f(tm(x.Y))+"</b>円</td><td>"+(H?H+"万円":"0円")+"</td></tr>"}).join("");
  tx("khh",S.p==="a"?"夫や妻の控除":"家族の控除");
  /* 扶養内に収めるか、超えて長く働いてもらうか */
- var Z=[{Y:12*lm,l:"月"+yen(lm),s:"扶養の上限",c:"g"},{Y:Math.max(e.v,12*lm+12),l:"月"+yen(lm+1),s:E?"週"+T+"時間":"扶養から外れる",c:"r"},{Y:12*bk,l:"月"+yen(bk),s:"手取りが元に戻る",c:"g"}];
+ var Z=[{Y:12*lm,l:"月"+yen(lm),s:"扶養の上限",c:"g"},{Y:Yo,l:"月"+yen(lm+1),s:E?"週"+T+"時間":"扶養から外れる",c:"r"},{Y:12*bk,l:"月"+yen(bk),s:"手取りが元に戻る",c:"g"}];
  if(S.p==="a")Z.push({Y:12*140833,l:"月140,833円",s:"控除が満額の上限",c:"g"});
- if(s!=="F"&&S.Y>e.v&&S.Y<=23e5&&S.Y!==12*bk&&S.Y!==12*140833)Z.push({Y:S.Y,l:"いま月"+yen(m),s:"",c:"w"});
- Z.sort(function(x,y){return x.Y-y.Y});Z.forEach(function(x,i){x.t=tm(x.Y);x.v="月"+yen(x.t);var D=Math.round((x.t-t0)/100)*100;if(x.c!=="g"||x.Y===12*140833&&D)x.d=(D<0?"−":"＋")+yen(Math.abs(D))});bars(Z);
- q("klc").innerHTML=e.co?"会社の保険料は<b>月"+yen(e.co/12)+"</b>増えます。":"会社の保険料は<b>増えません</b>。";
+ if(s!=="F"&&S.Y>Yo&&S.Y<=23e5&&S.Y!==12*bk&&S.Y!==12*140833)Z.push({Y:S.Y,l:"いま月"+yen(m),s:"",c:"w"});
+ Z.sort(function(x,y){return x.Y-y.Y});Z.forEach(function(x,i){x.t=tm(x.Y);x.v="月"+yen(x.t);var D=Math.round((x.t-t0)/100)*100;if(x.c!=="g"||x.Y===12*140833&&D)x.d=D?(D<0?"−":"＋")+yen(Math.abs(D)):"±0円"});bars(Z);
+ q("klc").innerHTML=cp?"会社の保険料は<b>月"+yen(cp)+"</b>増えます。":"会社の保険料は<b>増えません</b>。";
  tx("kln","時給"+f(S.w)+"円・"+(S.old?"40〜59歳":"40歳未満")+"・賞与なし・東京都の保険料で計算しています。"+(S.com?"社会保険の扶養は、通勤手当の月"+yen(S.com)+"も足して見ています。":""));
  [["s-big",S.big],["s-bg2",S.big],["s-old",S.old]].forEach(function(z){q(z[0]).querySelectorAll("button").forEach(function(b){var on=+b.dataset.v===z[1];b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})})}
 function sm(v){S.Y=Math.max(40000,Math.min(800000,Math.round(v)))*12;draw()}
