@@ -55,7 +55,7 @@ def hai(Y):
     g = rates.kyuyo_r8(Y); return 38 if g <= 62 * M else next((a for t, a, _, _ in TOKU if g <= t * M), 0)
 def hok(Y, w, big, com): J = Y + 12 * com; return 'E' if J >= w * 52 * (20 if big else 30) + 12 * com else 'K' if J >= 130 * M else 'F'
 def tuki(Y, w, old, big, com):
-    s = hok(Y, w, big, com); return -(-Y // 12) - (Y - net(Y, s, old, com)[0]) // 12
+    s = hok(Y, w, big, com); return -(-Y // 12) - (Y - net(Y, s, old, com, w)[0]) // 12
 def h100(x): return (abs(x) + 50) // 100 * 100
 def kabe_joutai(Y, w, big, com):
     """年収の壁のページの判定(1,000円単位の年収)と、年収で決まる夫や妻の控除"""
@@ -103,7 +103,7 @@ def kotae(Y, w, old, big, com, p='a'):
     for y, l, n, c in B:
         t = tuki(y, w, old, big, com); g = t - t0; bb.append([l, n, ('−' if g < 0 else '＋') * (h100(g) > 0) + ('' if h100(g) else '±') + en(h100(g)) if c != 'g' or (y == kj and h100(g)) else '', '手取り月' + en(t)])
     ky = '会社の社会保険料は' + ('月%s増えます。' % en(int(co)) if co else '増えません。')
-    zen = '＋と−は、扶養の上限の手取りとの差額です。時給%s・%s・賞与なし・東京都の保険料で計算しています。' % (en(w), '40〜59歳' if old else '40歳未満') + ('' if big else '週20時間以上30時間未満で働く人の手取りは、雇用保険料（一般の事業で給与の0.5％）を引く前の金額です。') + ('社会保険の扶養は月%sの通勤手当を含めて判定しています。' % en(com) if com else '')
+    zen = '＋と−は、扶養の上限の手取りとの差額です。時給%s・%s・賞与なし・東京都の保険料で計算しています。' % (en(w), '40〜59歳' if old else '40歳未満') + '週20時間以上働く人は、雇用保険料も引いています。' + ('社会保険の扶養は月%sの通勤手当を含めて判定しています。' % en(com) if com else '')
     return r + [k, '時給' + en(w), '従業員%sの会社・時給%s' % (nin, en(w))], tb, [bb, ky, zen]
 def plain(x): return html.unescape(re.sub(r'<[^>]+>', '', x))
 async def body(pg):
@@ -118,8 +118,8 @@ async def body(pg):
     r0 = await pg.evaluate(READ); one('開いたとき', r0, 104000 * 12, 1200, 0, 0, 0)
     for i, v in zip(('kbl', 'kbn', 'kby', 'kd1'), r0[0]): chk('書いてある答え ' + i, plain(re.search(r'id="%s"[^>]*>(.*?)</(?:p|b)>' % i if i != 'kby' else r'id="kby"[^>]*>(.*?)</p>', raw, re.S).group(1)), v)
     tb = re.search(r'<tbody id="ktb">(.*?)</tbody>', raw, re.S).group(1); chk('書いてある早見表', [[plain(c) for c in re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>', x, re.S)] for x in tb.split('</tr>')[:-1]], [x[:4] for x in r0[1]])
-    # 本番に前からある早見表13行の手取りと同じか(扶養内の欄。通勤手当なし)
-    for m, t in ((80000, 80000), (90000, 90000), (100000, 99459), (108333, 107058)): chk('前の早見表と同じ %d' % m, tuki(m * 12, 1200, 0, 0, 0), t)
+    # 本番に前からある早見表の手取りと同じか(扶養内の欄。通勤手当なし)。時給1,200円の月108,333円は週20時間を超え、mk11から雇用保険料を引くので下で手計算と照らす
+    for m, t in ((80000, 80000), (90000, 90000), (100000, 99459)): chk('前の早見表と同じ %d' % m, tuki(m * 12, 1200, 0, 0, 0), t)
     for m, t in ((110000, 93425), (120000, 101948), (130000, 108852), (140000, 116792), (150000, 124715), (180000, 147500)): chk('前の早見表と同じ 51人以上 %d' % m, tuki(m * 12, 1000, 0, 1, 0), t)
     SET = "([m,o,w,b,c])=>{const q=i=>document.getElementById(i),E=(e,t)=>e.dispatchEvent(new Event(t,{bubbles:true})),S=(i,v)=>{q(i).value=v;E(q(i),'input')};S('ky',m);S('kbw',w);S('com',c);document.querySelector('#s-bg2 [data-v=\"'+b+'\"]').click();document.querySelector('#s-old [data-v=\"'+o+'\"]').click();return (" + READ + ")()}"
     ms = sorted({*range(70000, 200001, 4700)} | {a + d for a in (UE, UE - 5000, 104000, 135924, 140833, 156000, 113333, 145000, 172500) for d in (-1, 0, 1)} | {40000, 50000, 250000, 300000} | {v * M for v in range(8, 19)})

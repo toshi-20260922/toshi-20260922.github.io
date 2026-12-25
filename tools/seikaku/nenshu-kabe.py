@@ -56,11 +56,14 @@ W = [(119, 0, 'abcde'), (130, 1, 'ac'), (136, 0, 'a'), (136, 0, 'b'), (136, 0, '
 def up(n, d): return (2 * n + d) // (2 * d)      # 四捨五入(0以上)
 def mny(t):      # t は1,000円単位
     a, b = divmod(t, 10); return ((f(a) + '万' if a else '') + ('%d千' % b if b else '') + '円') if t else '0円'
-def net(P, s, a, com=0):
-    """給料の年収から出す手取りと会社の保険料。s F保険料なし E勤め先 K国保と国民年金。通勤手当 com(月)は勤め先の社会保険と雇用保険の計算にだけ足す"""
+def net(P, s, a, com=0, w=0):
+    """給料の年収から出す手取りと会社の保険料。s F保険料なし E勤め先 K国保と国民年金。通勤手当 com(月)は勤め先の社会保険と雇用保険の計算にだけ足す。
+    雇用保険(本人5/1000)は、時給 w で割った週の時間が20時間以上なら、どの保険の人からも引く。昼間の学生(a=2)は対象外"""
     k = a in (1, 3); g = rates.kyuyo_r8(P); sh = co = 0
-    if s == 'E': m = (P + 12 * com) // 12; x, y = shaho(m, k); sh = 12 * (x + (0 if a == 2 else half(F(m * 5, 1000)))); co = 12 * y
+    m = (P + 12 * com) // 12
+    if s == 'E': x, y = shaho(m, k); sh = 12 * x; co = 12 * y
     if s == 'K': sh = kokuho(g, k) + (0 if a == 3 else 12 * rates.NENKIN_KOKUMIN)
+    if a != 2 and F(P, 52 * w) >= 20: sh += 12 * half(F(m * 5, 1000))
     return P - sh - zei(g - sh - rates.kiso_shotoku(g)) - jk.jumin(P, sh)['y'], co
 _L = {}
 def hazure(w, age, big, com):
@@ -68,7 +71,7 @@ def hazure(w, age, big, com):
     返す: (E か K, 年収(1,000円単位に切り上げ), 週の時間, 手取りの減り, 元に戻る年収, 会社の保険料, 手前の手取り, 時間に届く年収(円))"""
     if (w, age, big, com) not in _L:
         T = 20 if big and age != 2 else 30; Y = w * 52 * T + 12 * com; s = 'E' if Y <= LIM[age] else 'K'; c = 12 * com; v = -(-(min(Y, LIM[age]) - c) // 1000) * 1000
-        top = net(v - 1000, 'F', age)[0]; n = net(v, s, age, com); low = [x for x in range(v, 3000001, 1000) if net(x, 'E' if x + c >= Y else 'K', age, com)[0] < top]
+        top = net(v - 1000, 'F', age, com, w)[0]; n = net(v, s, age, com, w); low = [x for x in range(v, 3000001, 1000) if net(x, 'E' if x + c >= Y else 'K', age, com, w)[0] < top]
         _L[w, age, big, com] = (s, v, T, top - n[0], max(low) + 1000 if low else v, n[1], top, Y)
     return _L[w, age, big, com]
 # 答えの下に出す一言。社会保険の壁だけは金額から作る
@@ -76,7 +79,7 @@ HT = {('a', 136): '配偶者控除が配偶者特別控除に変わります。�
 HT['d', 136] = HT['c', 136]
 def hito(p, v):
     if (p, v) in HT: return HT[p, v]
-    return {119: '従業員に住民税がかかり始めます。最初は年5,000円ほどです。', 209: '従業員に住民税がかかり始めます。'}.get(v, '従業員に所得税がかかり始めます。社会保険料を払う人は、その分だけ壁が上がります。')
+    return {119: '従業員に住民税がかかり始めます。最初は年5,000円ほどです。', 209: '従業員に住民税がかかり始めます。'}.get(v, '従業員に所得税がかかり始めます。社会保険料や雇用保険料を払う人は、その分だけ壁が上がります。')
 def kabe(p, y, old, w, big, com):
     """y は1,000円単位の給料の年収(通勤手当は入れない)。社会保険の扶養は通勤手当も足して見る。答えの欄・もう入っている人の文・早見表の行・外れる所の表・週あと何時間"""
     age = {'b': 2, 'd': 3}.get(p, old); o = {}; man = lambda n: f(up(n, M)) + '万円'; sen = lambda x: mny(up(x, 1000)); mine = [list(x) + [0] for x in W if p in x[2]]
@@ -102,12 +105,12 @@ def kabe(p, y, old, w, big, com):
     rows = [[mny(x[0]), '以上' if x[1] else '超', '加入対象' if x[3] == 2 else '超えています' if ov(x) else ap(nokori(x)), x is nx] for x in mine]; t = None
     if soc:
         E = hz[0] == 'E'; v, bk = hz[1], hz[4]; hok = lambda x: 'E' if x + 12 * com >= hz[7] else 'K'
-        g = [(v - 1000, '年収' + mny(v // 1000 - 1), '扶養の上限', '', hz[6]), (v, '年収' + mny(v // 1000), '週%d時間' % T if E else '扶養から外れる', '−' + sen(hz[3]), hz[6] - hz[3]), (bk, '年収' + mny(bk // 1000), '扶養の上限と同じ手取り', '', net(bk, hok(bk), age, com)[0])]
+        g = [(v - 1000, '年収' + mny(v // 1000 - 1), '扶養の上限', '', hz[6]), (v, '年収' + mny(v // 1000), '週%d時間' % T if E else '扶養から外れる', '−' + sen(hz[3]), hz[6] - hz[3]), (bk, '年収' + mny(bk // 1000), '扶養の上限と同じ手取り', '', net(bk, hok(bk), age, com, w)[0])]
         if v < y * 1000 <= 2300000 and y * 1000 != bk:
-            n = net(y * 1000, hok(y * 1000), age, com)[0]; z = n - hz[6]; g.append((y * 1000, 'いま' + mny(y), '', '±0円' if abs(z) < 500 else ('−' if z < 0 else '＋') + sen(abs(z)), n))
+            n = net(y * 1000, hok(y * 1000), age, com, w)[0]; z = n - hz[6]; g.append((y * 1000, 'いま' + mny(y), '', '±0円' if abs(z) < 500 else ('−' if z < 0 else '＋') + sen(abs(z)), n))
         g.sort(key=lambda x: x[0])
         t = ['週%d時間に達すると手取りはいくら減るか' % T if E else '%d万円の壁を超えると手取りはいくら減るか' % lim, [[x[1], x[2], x[3], '手取り' + sen(x[4])] for x in g], '会社の社会保険料は' + ('年%s増えます。' % man(hz[5]) if hz[5] else '増えません。'),
-             ('社会保険の扶養は月%s円の通勤手当を含めて判定しています。' % f(com) if com else '') + '時給%s円・%s・賞与なし・東京都の保険料で計算しています。' % (f(w), ('40歳未満', '40〜59歳', '学生', '60〜64歳')[age]) + ('' if age == 2 or big else '週20時間以上30時間未満で働く人の手取りは、雇用保険料（一般の事業で給与の0.5％）を引く前の金額です。')]
+             ('社会保険の扶養は月%s円の通勤手当を含めて判定しています。' % f(com) if com else '') + '時給%s円・%s・賞与なし・東京都の保険料で計算しています。' % (f(w), ('40歳未満', '40〜59歳', '学生', '60〜64歳')[age])]
     # 週あと何時間か。その壁の手前で、しかも勤め先の社会保険に入る時間の手前まで
     if not nx: k = '週約' + hm(q)
     else:
