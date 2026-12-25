@@ -501,7 +501,7 @@ body{overflow-x:clip}
 .wrap .auth p,.wrap .close p{margin:0 0 8px!important;font-size:16px;line-height:1.75;color:#1f2a2a}.wrap .auth .auth-h{margin:0!important}.wrap .auth .auth-n,.wrap .close .close-h{font-size:18px;font-weight:700;color:#004d3c}.wrap .auth .auth-n{margin:0!important}
 .wrap .auth p:last-child{margin:0!important}.wrap .auth a{color:#00664c;font-weight:700;text-underline-offset:4px}
 .wrap .close .cbtn{display:block;box-sizing:border-box;max-width:460px;margin:14px 0 0;padding:14px 12px;border-radius:12px;background:#00664c;color:#fff;font-size:17px;line-height:1.5;text-align:center}
-.wrap .auth{position:relative}.wrap .auth-p{position:absolute;left:16px;top:16px;width:80px;height:80px;border-radius:50%;object-fit:cover}.wrap .auth-t{padding-left:94px;min-height:80px}.wrap .auth .auth-r{margin:0!important}.wrap .auth .auth-b{padding-top:10px}.wrap .share{margin-top:24px}.wrap .fd.qa>summary{padding-left:31px;text-indent:-17px}.wrap .eq{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)}@media(max-width:389px){.wrap .fd table.dd.k4 th{font-size:12px;padding:7px 1px!important}}</style>
+.wrap .auth{position:relative}.wrap .auth-p{position:absolute;left:16px;top:16px;width:80px;height:80px;border-radius:50%;object-fit:cover}.wrap .auth-t{padding-left:94px;min-height:80px}.wrap .auth .auth-r{margin:0!important}.wrap .auth .auth-b{padding-top:10px}.wrap .share{margin-top:24px}.wrap .fd.qa>summary{padding-left:31px;text-indent:-17px}.wrap .eq{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)}@media(max-width:479px){.wrap .eq{grid-template-columns:minmax(0,1fr);gap:2px}.wrap .eq div{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;text-align:left}}@media(max-width:389px){.wrap .fd .nk9t th{font-size:10.5px!important;padding:6px 1px!important}.wrap .fd table.dd.k4 th{font-size:12px;padding:7px 1px!important}}</style>
 </head>
 <body>
 
@@ -760,7 +760,7 @@ function tx(i,t){q(i).textContent=t}
 function nw(a){return a.map(function(t){return '<span class="nw">'+kg(t)+"</span>"}).join("")}
 function ag(){return S.p==="b"?2:S.p==="d"?3:S.old}
 /* 言葉の途中で行が変わらないように、変わってよい所だけに印(wbr)を入れる */
-function kg(t){return t.replace(/<[^>]*>|[^<]+/g,function(x){return x.charAt(0)==="<"?x:x.replace(/([、。・]|[）」](?![ぁ-ん]))(?=[^、。）」・])|([ぁ-ん]|[^（「、。・](?=[（「]))(?=[一-龥々ァ-ヶ0-9（「])/g,function(a,b,c,i){return c&&/^(か[月所]|り[始替親]|き方|め先|き受)/.test(x.substr(i,2))?a:a+"<w"+"br>"}).replace(/([）」][ぁ-ん]|〜[0-9]+)/g,'$1')})}
+function kg(t){return t.replace(/<[^>]*>|[^<]+/g,function(x){return x.charAt(0)==="<"?x:x.replace(/([、。・]|[）」](?![ぁ-ん]))(?=[^、。）」・])|([ぁ-ん]|[^（「、。・](?=[（「]))(?=[一-龥々ァ-ヶ0-9（「])/g,function(a,b,c,i){return c&&/^(か[月所]|り[始替親]|き方|め先|き受)/.test(x.substr(i,2))?a:a+"<w"+"br>"}).replace(/([）」][ぁ-ん]|〜[0-9]+)/g,'<s'+'pan class="kr">$1</span>')})}
 /* 絵。道は1万円が15cm。人は動かさず、道と壁が動く。壁の面に数字を書くための向きは絵を作ったときの値 */
 var IM={p:"/nenshu-kabe/",s:"/nenshu-kabe/s/"},DX=6.635,DY=-1.7375,TW=531;
 function scene(W0,nx){var sp=dv.clientWidth<700,W=sp?390:1000,H=sp?204:312.5,xp=sp?100:230,yb=sp?170:252,s="",i,L=[],U=function(k){return IM[sp?"s":"p"]+k+".webp"},o=W0.filter(over),c=W0.filter(function(m){return !over(m)}),x;
