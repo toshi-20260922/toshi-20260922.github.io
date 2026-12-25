@@ -85,6 +85,11 @@ for f in files:
         bad(f, 'og:url', ogu.group(1) if ogu else 'なし')
     if me and not re.search(r'<meta property="og:title" content="[^"]+">', s):
         bad(f, 'og:title', 'なし')
+    # iPhoneのSafariは word-break:keep-all の文で「、」や「（」の前後でも改行しない。改行を禁じた言葉を <wbr> なしで続けると、
+    # 1つの長い行になってページが横に広がる(2026-12-26 トップの見本mk3。パソコンのブラウザでは再現しないので、HTMLで数える)
+    if 'keep-all' in s:
+        for _m in re.finditer(r'white-space:\s*nowrap[^>]*>((?:(?!</span>).)*)</span><span[^>]*white-space:\s*nowrap', s):
+            bad(f, '改行を禁じた言葉が続いている(iPhoneで横にはみ出す)', re.sub(r'<[^>]+>', '', _m.group(1))[:20])
     # 計測タグは finish.py の tt-track の1か所だけ。目印付きと自動操作では読み込まない(2026/11/25)
     _tn = len(re.findall(r'<script id="tt-track">', s))
     if _tn != 1:
@@ -294,7 +299,7 @@ JS = r'''() => {
 YOMERU = {'index.html'}
 YOMERU_HABA = (360, 375, 390, 430, 1240, 1280)
 YOMERU_JS = re.sub(r'(?m)^//.*\n', '', open(os.path.join(ROOT, 'tools', 'yomeru.js'), encoding='utf-8').read()).strip()
-YOMERU_NA = {'chiisai': '14px未満の字', 'honbun': '16px未満の本文', 'usui': '背景との差が4.5対1未満の字'}
+YOMERU_NA = {'chiisai': '14px未満の字', 'honbun': '16px未満の本文', 'usui': '背景との差が4.5対1未満の字', 'sen': '背景との差が3対1未満のグラフの線'}
 async def yomeru_check(b, f):
     rel = os.path.relpath(f, SITE)
     for w in (YOMERU_HABA if rel in YOMERU else (390,)):

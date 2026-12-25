@@ -188,21 +188,21 @@ footer .wrap{padding:18px 16px}
 .tbox table td.l{white-space:normal;text-align:left;line-height:1.5}
 @media (max-width:380px){.tbox table td{font-size:11px;padding:4px 2px}}
 .tbox .nt{font-size:11px;color:#5b6666;margin:8px 0 0;line-height:1.7}
-.rc{background:#0f3d31;color:#ffffff;border-radius:10px;padding:16px}
-.rc .k{font-size:12px;color:#b9d3ca;margin:0}
-.rc .big{font-size:34px;line-height:1.3;font-weight:700;color:#ffffff;font-variant-numeric:tabular-nums;margin:4px 0 0}
+.rc{background:#ffffff;color:#1f2a2a;border-radius:10px;padding:16px}
+.rc .k{font-size:15px;color:#3a4745;margin:0}
+.rc .big{font-size:34px;line-height:1.3;font-weight:700;color:#1f2a2a;font-variant-numeric:tabular-nums;margin:4px 0 0}
 .rc .big i{font-style:normal;font-size:14px;margin-left:2px}
-.rc .sub{font-size:12px;color:#e3b465;margin:0 0 12px}
-.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#ffffff22;margin:0 0 10px}
+.rc .sub{font-size:15px;color:#3a4745;margin:0 0 12px}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e6ecea;margin:0 0 10px}
 .bar span{display:block;height:100%}
-.lg{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:0;padding:0;list-style:none;font-size:12px;color:#b9d3ca}
-.lg li b{display:block;font-size:14px;color:#ffffff;font-variant-numeric:tabular-nums}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:0;padding:0;list-style:none;font-size:14px;color:#3a4745}
+.lg li b{display:block;font-size:16px;color:#1f2a2a;font-variant-numeric:tabular-nums}
 .lg li::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:var(--c)}
-.rc .tot{display:flex;justify-content:space-between;border-top:1px solid #ffffff33;margin:12px 0 0;padding:10px 0 0;font-size:13px}
+.rc .tot{display:flex;justify-content:space-between;border-top:1px solid #b9c6c1;margin:12px 0 0;padding:10px 0 0;font-size:13px}
 .rc .tot b{font-variant-numeric:tabular-nums}
 .kb{list-style:none;margin:0;padding:0;font-size:13px}
-.kb li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff33}
-.kb li.x{color:#e3b465;font-weight:700}
+.kb li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #d5dedb}
+.kb li.x{color:#a5382c;font-weight:700}
 /* 計算ツールの段 */
 .sim{background:#eef2f0;padding:48px 0;margin:48px 0 0}
 .sim .wrap{display:grid;gap:24px;align-items:center}
@@ -256,7 +256,7 @@ footer .wrap{padding:18px 16px}
 .hcta{display:none}
 @media (min-width:720px){.fbar{display:none}body{padding-bottom:0}.hd nav{margin-left:auto}.hcta{display:flex;gap:8px;margin-left:20px}.hcta a{display:inline-block;font-size:13px;font-weight:700;line-height:1;text-decoration:none;border-radius:6px;padding:11px 14px;white-space:nowrap}.hcta .y{background:#0f3d31;color:#ffffff}.hcta .k{background:#ffffff;color:#b3661a;border:1.5px solid #c9761c;padding:9.5px 13px}}
 .fbar.one{grid-template-columns:1fr}
-.ch{margin:12px 0 4px}.ch svg{display:block;width:100%;height:auto}.rc .ch text{fill:#b9d3ca}.rc .ch line{stroke:#ffffff22}.rc .ch polyline{stroke:#e3b465}.rc .ch circle{stroke:#ffffff}
+.ch{margin:12px 0 4px}.ch svg{display:block;width:100%;height:auto}
 .nw{white-space:nowrap}
 .hgo{position:absolute;left:16px;bottom:28px;display:inline-block;background:#e3b465;color:#0f3d31;font-size:15px;font-weight:700;line-height:1;text-decoration:none;border-radius:999px;padding:15px 26px;min-height:44px}
 .hgo::after{content:" ↓"}
@@ -666,6 +666,11 @@ footer,footer a{font-size:14px;line-height:1.9}
 .nfv .bd{color:#14563a}
 .nfv h1 em{background-image:linear-gradient(180deg,#fbe96a 10%,#efd955 60%,#e9d04a 100%)}
 .pnl .qa .a{color:#1f2a2a}
+.hk,.nw{display:inline-block;max-width:100%;white-space:normal}
+.ways button b,.ways button small,.more summary,.rc .tot,.sc .gob{overflow-wrap:anywhere}
+.sim .wrap>*,.sc .r>*,.sl>*,.tp>*,.cards li,.cards a>*,.lg li,.tbl button,.seg button,.ways button{min-width:0}
+.sc .r{grid-template-columns:7em minmax(0,1fr)}.sim .wrap{grid-template-columns:minmax(0,1fr)}
+@media (min-width:720px){.sim .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -724,7 +729,7 @@ footer,footer a{font-size:14px;line-height:1.9}
    <li class="spo"><a href="/koyohoken/" data-cta="top_pop_koyo"><img src="/img/top/i_hand.png" alt="" loading="eager"><span>雇用保険料の<br>早見表</span><em class="pn">月給30万円<b>月1,500円</b></em></a></li>
   </ul>
  </div>
- <p class="nby">表は<wbr>令和8年分・<wbr>東京都・<wbr>40歳未満・<wbr>扶養なしの<wbr>目安です<wbr>（年収500万円の<wbr>手取りは<wbr>月あたり<wbr>約32.9万円）。<span style="white-space:nowrap">税理士 大山俊郎が<wbr>作成し、</span><span style="white-space:nowrap">税率や<wbr>保険料率が<wbr>変わるたびに<wbr>更新しています</span><span style="white-space:nowrap">（最終更新：2026年11月21日）</span></p>
+ <p class="nby">表は<wbr>令和8年分・<wbr>東京都・<wbr>40歳未満・<wbr>扶養なしの<wbr>目安です<wbr>（年収500万円の<wbr>手取りは<wbr>月あたり<wbr>約32.9万円）。<wbr><span class="hk">税理士 大山俊郎が<wbr>作成し、</span><wbr><span class="hk">税率や<wbr>保険料率が<wbr>変わるたびに<wbr>更新しています</span><wbr><span class="hk">（最終更新：2026年11月21日）</span></p>
 </section>
 
 
@@ -881,7 +886,7 @@ function lc(lines,cur,o){var W=320,H=176,L=o.l||50,R=10,T=14,B=30,xs=lines[0].d,
  if(cur!=null){lines.forEach(function(ln){var v=ln.f(cur);g+='<circle cx="'+X(cur)+'" cy="'+Y(Math.max(y0,Math.min(y1,v)))+'" r="7" fill="#ffffff" stroke="#b5473a" stroke-width="4"/>';});}
  return '<div class="ch">'+g+'</svg></div>';}
 function wl(a){var W=320,H=104,L=10,R=10,x0=900000,x1=2200000;function X(v){return L+(v-x0)/(x1-x0)*(W-L-R);}
- var g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="年収の壁の位置"><line x1="'+L+'" x2="'+(W-R)+'" y1="42" y2="42" stroke="#8b9a95" stroke-width="3"/><line x1="'+L+'" x2="'+X(Math.min(Math.max(a,x0),x1))+'" y1="42" y2="42" stroke="#b5473a" stroke-width="6"/>';
+ var g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="年収の壁の位置"><line x1="'+L+'" x2="'+(W-R)+'" y1="42" y2="42" stroke="#7d8c87" stroke-width="3"/><line x1="'+L+'" x2="'+X(Math.min(Math.max(a,x0),x1))+'" y1="42" y2="42" stroke="#b5473a" stroke-width="6"/>';
  WALL.forEach(function(w,i){var x=X(w[0]),on=ov(a,w);g+='<line x1="'+x+'" x2="'+x+'" y1="31" y2="53" stroke="'+(on?'#b5473a':'#4a5956')+'" stroke-width="3"/><text x="'+x+'" y="'+(i%2?71:22)+'" font-size="17" font-weight="700" fill="'+(on?'#a5382c':'#3a4745')+'" text-anchor="middle">'+(w[0]/10000)+'</text>';});
  g+='<circle cx="'+X(Math.min(Math.max(a,x0),x1))+'" cy="42" r="8" fill="#ffffff" stroke="#b5473a" stroke-width="4"/><text x="'+(W-R)+'" y="98" font-size="17" fill="#3a4745" text-anchor="end">万円</text>';
  return '<div class="ch">'+g+'</svg></div>';}

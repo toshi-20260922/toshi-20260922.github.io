@@ -1,7 +1,7 @@
-// 読めない字を探す：画面に出た大きさが14px未満の字・16px未満の本文・背景との差が4.5対1未満の字（gate.py が使う）
+// 読めない字を探す：画面に出た大きさが14px未満の字・16px未満の本文・背景との差が4.5対1未満の字・3対1未満のグラフの線（gate.py が使う）
 // 絵の中の飾りの字（.ic svg と aria-hidden の絵）だけは数えない。表やグラフの中の字は、縮んだあとの大きさで測る。
 () => {
- const out = {chiisai: [], honbun: [], usui: []}, seen = new Set();
+ const out = {chiisai: [], honbun: [], usui: [], sen: []}, seen = new Set();
  const add = (k, x) => { if (!seen.has(k + x)) { seen.add(k + x); out[k].push(x); } };
  const cv = document.createElement('canvas').getContext('2d', {willReadFrequently: true}); cv.canvas.width = cv.canvas.height = 1;
  const rgb = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
@@ -44,6 +44,13 @@
   const fill = e.closest('svg') ? s.fill : (s.webkitTextFillColor || s.color), ue = rgb(fill)[3] === 0 ? iro(s.backgroundImage) : [rgb(fill)], sita = haikei(rgb(fill)[3] === 0 ? e.parentElement : e);
   const r = Math.min(...ue.flatMap(a => sita.map(c => ratio(over(a, c), c))));
   if (r < 4.5) add('usui', t.slice(0, 16) + ' ' + r.toFixed(2) + '対1 ' + e.tagName.toLowerCase() + '.' + (e.getAttribute('class') || ''));
+ }
+ // グラフの線と丸：CSSを当てた後の色が、背景と3対1以上か（目盛りの細い線は数えない）
+ for (const e of document.querySelectorAll('.ch polyline, .ch circle, .ch line')) {
+  if (!e.getBoundingClientRect().width && !e.getBoundingClientRect().height) continue;
+  const s = getComputedStyle(e); if (e.tagName === 'line' && parseFloat(s.strokeWidth) < 3) continue;
+  const c = rgb(s.stroke), r = Math.min(...haikei(e.closest('div')).map(b => ratio(over(c, b), b)));
+  if (r < 3) add('sen', e.tagName + ' ' + s.stroke + ' ' + r.toFixed(2) + '対1');
  }
  return out;
 }
