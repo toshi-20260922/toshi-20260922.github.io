@@ -88,7 +88,7 @@ def kotae(Y, w, old, big, com, p='a'):
     # 早見表
     X = {v * 12 * M: ['%d万円' % v, ''] for v in range(8, 19)}
     if not E: X[12 * lm] = [en(lm), '扶養の上限']
-    if p == 'a': X[12 * (169 * M // 12)] = ['140,833円', '控除が満額']
+    if p == 'a': X[12 * (169 * M // 12)] = ['140,833円', '満額控除の上限']
     if E: X[v20] = [en(-(-v20 // 12)), '週%d時間' % T]
     hit = [y for y in X if -(-y // 12) == m]
     if hit: z = X.pop(hit[-1] if v20 not in hit or not E else v20); X[Y] = [z[0], z[1] or 'いま']
@@ -97,13 +97,13 @@ def kotae(Y, w, old, big, com, p='a'):
     tb = [[X[y][0] + X[y][1], NA[hok(y, w, big, com)], en(tuki(y, w, old, big, com)), ('%d万円' % h if h else '0円') if (h := hai(y) if p == 'a' else 38 if y <= 136 * M else 0) or 1 else '', y == Y] for y in sorted(X)]
     # 手取りの棒
     kj = 12 * (169 * M // 12); B = [(12 * lm, '月' + en(lm), '扶養の上限', 'g'), (Yo, '月' + en(lm + 1), '週%d時間' % T if E else '扶養から外れる', 'r'), (12 * bk, '月' + en(bk), '扶養の上限と同じ手取り', 'g')]
-    if p == 'a': B.append((kj, '月140,833円', '夫や妻の控除が満額', 'g'))
+    if p == 'a': B.append((kj, '月140,833円', '満額控除の上限', 'g'))
     if s != 'F' and Yo < Y <= 230 * M and Y not in (12 * bk, kj) and True: B.append((Y, 'いま月' + en(m), '', 'w'))
     B.sort(key=lambda x: x[0]); bb = []
     for y, l, n, c in B:
         t = tuki(y, w, old, big, com); g = t - t0; bb.append([l, n, ('−' if g < 0 else '＋') * (h100(g) > 0) + ('' if h100(g) else '±') + en(h100(g)) if c != 'g' or (y == kj and h100(g)) else '', '手取り月' + en(t)])
     ky = '会社の社会保険料は' + ('月%s増えます。' % en(int(co)) if co else '増えません。')
-    zen = '＋と−は、扶養の上限の手取りとの差額です。時給%s・%s・賞与なし・東京都の保険料で計算しています。' % (en(w), '40〜59歳' if old else '40歳未満') + ('' if big else '週20時間以上30時間未満の人は、この手取りから雇用保険料（給与の0.5％）も引かれます。') + ('社会保険の扶養は月%sの通勤手当を含めて判定しています。' % en(com) if com else '')
+    zen = '＋と−は、扶養の上限の手取りとの差額です。時給%s・%s・賞与なし・東京都の保険料で計算しています。' % (en(w), '40〜59歳' if old else '40歳未満') + ('' if big else '週20時間以上30時間未満で働く人の手取りは、雇用保険料（一般の事業で給与の0.5％）を引く前の金額です。') + ('社会保険の扶養は月%sの通勤手当を含めて判定しています。' % en(com) if com else '')
     return r + [k, '時給' + en(w), '従業員%sの会社・時給%s' % (nin, en(w))], tb, [bb, ky, zen]
 def plain(x): return html.unescape(re.sub(r'<[^>]+>', '', x))
 async def body(pg):
@@ -138,7 +138,7 @@ async def body(pg):
     chk('夫や妻の控除の表', t('id="hai"'), [['〜%d万円月%s' % (g + 74, en((g + 74) * M // 12)), str(a), str(b), str(c)] for g, a, b, c in [(62, 38, 26, 13)] + TOKU])
     for g, a, _, _ in TOKU: chk('控除の段 %d' % g, (hai((g + 74) * M), hai((g + 74) * M + 1) < a), (a, True))
     # 下の6つの欄の文
-    for w in ('51人以上の会社は週20時間からです', '税金の扶養の基準は%d万円です' % (62 + 74), '50人以下の会社と学生は、週30時間以上が目安です', '年収%d万円（月%s）です。夫や妻の合計所得が900万円以下なら、満額は38万円です' % (95 + 74, en((95 + 74) * M // 12)), '国民健康保険には扶養の制度がありません', '通勤手当などは含めますが、記載のない残業代は含めません'): chk('文 ' + w, w in tx, True)
+    for w in ('51人以上の会社は週20時間からです', '税金の扶養の基準は%d万円です' % (62 + 74), '50人以下の会社は週30時間以上が目安です', '年収%d万円（月%s）です。夫や妻の合計所得が900万円以下なら、満額は38万円です' % (95 + 74, en((95 + 74) * M // 12)), '国民健康保険には扶養の制度がありません', '通勤手当などは含めますが、記載のない残業代は含めません'): chk('文 ' + w, w in tx, True)
     li = re.findall(r'<li[^>]*><h3>(.*?)</h3><p class="a">(.*?)</p>', raw); chk('下の欄の数', len(li), 6)
     ld = json.loads(re.search(r'id="faqld">(.*?)</script>', raw).group(1))['mainEntity']; chk('検索に渡す質問と同じ', [x['name'] for x in ld], [plain(a) for a, _ in li]); chk('検索に渡す答えと同じ', [x['acceptedAnswer']['text'].startswith(plain(b)) for x, (_, b) in zip(ld, li)], [True] * 6)
     chk('題名の説明', '扶養の上限（月%s）までの差額' % en(UE) in raw, True)
