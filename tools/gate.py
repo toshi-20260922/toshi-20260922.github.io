@@ -192,6 +192,11 @@ import kotoba as _kotoba
 for _f, _c in _kotoba.find():
     bad(os.path.join(ROOT, _f), '言い方(kotoba.py)', _c)
 
+# 言葉の検査(tools/kuse.py。2026-12-25)。直し終えたページは0件必須、まだのページは tools/kuse.json の件数より増えたら止める。
+import kuse as _kuse
+for _f, _k, _c in _kuse.check():
+    bad(os.path.join(SITE, _f), _k, _c)
+
 # 全ページ共通の部品が全ページ同じか(2026/11/22 本人「やるべきことやってよ」。トップだけ違うロゴ・ファビコンの欠けを本人が見つけた)
 # ヘッダー・画面下のボタン・フッター・監修・制作税理士の欄を、全ページで比べる。いちばん多い形と違うページを問題として数える。
 # 運営方針(policy)のヘッダーと画面下のボタンには「開業相談」があり、ほかのページと違う(本人の判断待ち。2026/11/22 報告)。

@@ -1,0 +1,446 @@
+{
+ "max": {
+  "bonus-tedori/index.html": {
+   "きまり": 1,
+   "前の年": 2,
+   "助詞やテ形で切れた文": 3
+  },
+  "chukosha-taiyonensu/index.html": {
+   "きまり": 2,
+   "要る": 1
+  },
+  "fukugyo/index.html": {
+   "きまり": 5,
+   "前の年": 1,
+   "要る": 26
+  },
+  "furusato/index.html": {
+   "助詞やテ形で切れた文": 1,
+   "要る": 1
+  },
+  "gakusei-kabe/index.html": {
+   "体言止めの直後の句点": 3,
+   "前の年": 1,
+   "助詞やテ形で切れた文": 2,
+   "数えます": 4,
+   "要る": 1
+  },
+  "genbutsu-kyuyo/index.html": {
+   "きまり": 1,
+   "体言止めの直後の句点": 10,
+   "前の年": 1
+  },
+  "gensen-hoshu/index.html": {
+   "体言止めの直後の句点": 9,
+   "要る": 41
+  },
+  "hensai/index.html": {
+   "前の年": 1,
+   "助詞やテ形で切れた文": 1
+  },
+  "hoteifukurihi/index.html": {
+   "きまり": 7
+  },
+  "houjinnari/index.html": {
+   "体言止めの直後の句点": 3,
+   "前の年": 1,
+   "要る": 1
+  },
+  "houjinzei-keisan/index.html": {},
+  "houjinzei/index.html": {
+   "前の年": 3,
+   "要る": 1
+  },
+  "iryohi-kojo/index.html": {
+   "前の年": 2,
+   "要る": 9
+  },
+  "juminzei-keisan/index.html": {
+   "前の年": 1
+  },
+  "juminzei/index.html": {
+   "きまり": 3,
+   "体言止めの直後の句点": 3,
+   "前の年": 5,
+   "助詞やテ形で切れた文": 1,
+   "要る": 1
+  },
+  "kakutei-shinkoku-keisan/index.html": {
+   "きまり": 2,
+   "要る": 1
+  },
+  "kakutei-shinkoku/index.html": {
+   "きまり": 2,
+   "前の年": 1,
+   "要る": 20
+  },
+  "kani-kazei/index.html": {
+   "体言止めの直後の句点": 2,
+   "助詞やテ形で切れた文": 1,
+   "要る": 1
+  },
+  "kojin-zei/index.html": {
+   "体言止めの直後の句点": 3,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "kokuho-keisan/index.html": {
+   "前の年": 19
+  },
+  "kokuho/index.html": {
+   "前の年": 7,
+   "要る": 1
+  },
+  "koyohoken/index.html": {
+   "きまり": 5,
+   "前の年": 1,
+   "要る": 1
+  },
+  "kyuyo-meisai/index.html": {
+   "体言止めの直後の句点": 5,
+   "助詞やテ形で切れた文": 2
+  },
+  "nenmatsu-chosei/index.html": {
+   "前の年": 1,
+   "要る": 3
+  },
+  "nenshu-kabe/index.html": {
+   "体言止めの直後の句点": 5,
+   "前の年": 2,
+   "助詞やテ形で切れた文": 1,
+   "数えます": 1,
+   "要る": 1
+  },
+  "niwari-tokurei/index.html": {
+   "きまり": 4,
+   "助詞やテ形で切れた文": 1,
+   "要る": 12
+  },
+  "part-fuyou/index.html": {
+   "体言止めの直後の句点": 1,
+   "前の年": 1,
+   "助詞やテ形で切れた文": 2
+  },
+  "policy/index.html": {
+   "体言止めの直後の句点": 3,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-aichi/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-akita/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-aomori/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-chiba/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-ehime/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-fukui/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-fukuoka/index.html": {
+   "きまり": 4,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-fukushima/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-gifu/index.html": {
+   "きまり": 4,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-gunma/index.html": {
+   "きまり": 4,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-hiroshima/index.html": {
+   "きまり": 4,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-hokkaido/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-hyogo/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-ibaraki/index.html": {
+   "きまり": 4,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-ishikawa/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-iwate/index.html": {
+   "きまり": 4,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-kagawa/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-kagoshima/index.html": {
+   "きまり": 4,
+   "体言止めの直後の句点": 1,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-kanagawa/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-kochi/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-kumamoto/index.html": {
+   "きまり": 4,
+   "前の年": 8,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-kyoto/index.html": {
+   "きまり": 4,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-mie/index.html": {
+   "きまり": 4,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-miyagi/index.html": {
+   "きまり": 4,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-miyazaki/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-nagano/index.html": {
+   "きまり": 4,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-nagasaki/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-nara/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-niigata/index.html": {
+   "きまり": 4,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-oita/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-okayama/index.html": {
+   "きまり": 4,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-okinawa/index.html": {
+   "きまり": 4,
+   "前の年": 8,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-osaka/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-saga/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-saitama/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-shiga/index.html": {
+   "きまり": 4,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-shimane/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-shizuoka/index.html": {
+   "きまり": 4,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-tochigi/index.html": {
+   "きまり": 4,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-tokushima/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-tokyo/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-tottori/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-toyama/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-wakayama/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-yamagata/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-yamaguchi/index.html": {
+   "きまり": 4,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin-yamanashi/index.html": {
+   "きまり": 4,
+   "前の年": 4,
+   "助詞やテ形で切れた文": 1
+  },
+  "saitei-chingin/index.html": {
+   "きまり": 4,
+   "前の年": 3,
+   "助詞やテ形で切れた文": 1
+  },
+  "shakaihoken/index.html": {
+   "体言止めの直後の句点": 10,
+   "助詞やテ形で切れた文": 1
+  },
+  "shakuyo/index.html": {},
+  "shotoku-kingaku/index.html": {
+   "きまり": 1,
+   "前の年": 1,
+   "要る": 1
+  },
+  "shotokuzei/index.html": {
+   "体言止めの直後の句点": 2,
+   "前の年": 2,
+   "助詞やテ形で切れた文": 3,
+   "要る": 1
+  },
+  "shoyo-shotokuzei/index.html": {
+   "前の年": 1,
+   "数えます": 2,
+   "要る": 1
+  },
+  "soneki-bunkiten/index.html": {
+   "要る": 1
+  },
+  "taishoku-jumin/index.html": {
+   "前の年": 8
+  },
+  "taishokukin/index.html": {
+   "きまり": 1,
+   "体言止めの直後の句点": 1,
+   "前の年": 1,
+   "要る": 2
+  },
+  "taiyonensu/index.html": {
+   "きまり": 4,
+   "体言止めの直後の句点": 1
+  },
+  "tedori-gyakusan/index.html": {
+   "前の年": 7,
+   "要る": 3
+  },
+  "tedori/index.html": {
+   "体言止めの直後の句点": 5,
+   "前の年": 6,
+   "助詞やテ形で切れた文": 3,
+   "要る": 1
+  },
+  "tsukin-teate/index.html": {
+   "きまり": 1
+  },
+  "yakuin-shataku/index.html": {
+   "きまり": 3,
+   "要る": 1
+  },
+  "yakuin-taishokukin/index.html": {
+   "きまり": 5,
+   "体言止めの直後の句点": 1,
+   "前の年": 3,
+   "要る": 6
+  },
+  "yakuin-tedori/index.html": {
+   "前の年": 5
+  },
+  "yatou-hiyou/index.html": {
+   "きまり": 2,
+   "前の年": 1,
+   "要る": 3
+  },
+  "zoyozei/index.html": {
+   "前の年": 1,
+   "数えます": 2,
+   "要る": 3
+  }
+ },
+ "zero": [
+  "index.html"
+ ]
+}

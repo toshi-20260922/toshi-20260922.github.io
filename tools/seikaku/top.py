@@ -277,18 +277,18 @@ async def main():
             chk('タブ 年収の壁 札 %d' % a, '超えている壁 %dつ' % want.count('超えた') in r['card'], True)
         got = await dp.evaluate(SET_INC, [[['#s-who button[data-v="0"]', 'click']], 'inc', [1299999, 1300000], ['o-vd']])
         chk('行き先 130万円ちょうどで外れる', ['外れ' in got[0][0], '外れ' in got[1][0]], [False, True])
-        chk('タブ 年収の壁 の注', r3[0]['nt'].startswith('令和%d年分以降（住民税は令和%d年度以降）の数字。住民税は単身・1級地の目安。社会保険は家族の扶養（%s）の場合。' % (REIWA, REIWA + 1, W.get('家族の扶養（下の2つ以外）'))), True)
+        chk('タブ 年収の壁 の注', r3[0]['nt'].startswith('令和%d年分以降（住民税は令和%d年度以降）の基準です。住民税は単身で1級地（東京23区・大阪市など）に住む人の目安です。社会保険は家族の扶養に入る人の基準（%s）です。' % (REIWA, REIWA + 1, W.get('家族の扶養（下の2つ以外）'))), True)
         chk('行き先 住民税の壁は単身・1級地で令和9年度から', '単身・1級地の目安。令和7年の欄は令和8年度の住民税で、令和8・9年の欄はそれぞれ令和9・10年度の住民税です。' in await maintext('nenshu-kabe'), True)
         chk('質問 扶養 答え', qa['p3'][1], '年収%s未満' % W.get('家族の扶養（下の2つ以外）'))
-        chk('質問 扶養 注', qa['p3'][2], '19〜22歳は%s未満、60歳以上は%s未満' % (W.get('19〜22歳の扶養'), W.get('60歳以上・障害のある人の扶養')))
-        chk('カード 年収の壁', cards['/nenshu-kabe/'], '住民税・所得税・扶養・社会保険の壁を、令和%d年と並べて一覧に' % (REIWA - 1))
+        chk('質問 扶養 注', qa['p3'][2], '19〜22歳（配偶者を除く）は%s未満、60歳以上の人と一定の障害がある人は%s未満' % (W.get('19〜22歳の扶養'), W.get('60歳以上・障害のある人の扶養')))
+        chk('カード 年収の壁', cards['/nenshu-kabe/'], '住民税・所得税・扶養・社会保険の壁を、令和%d年と並べて比較' % (REIWA - 1))
         chk('行き先 表の頭', await dp.eval_on_selector_all('table.wl thead th', 'ts=>ts.map(t=>t.textContent)'), ['年収の壁', '令和7年', '令和8・9年', 'もとの制度'])
 
         # 3-2 社会保険料・雇用保険料・源泉徴収・住民税・年収の手取り
         await go('shakaihoken')
         got = await dp.evaluate(SET_INC, [[['pref', 12], ['.seg button[data-a="0"]', 'click']], 'pay', [300000], ['o-me']])
         chk('タイル 社会保険料', tile['/shakaihoken/'], ('月給30万円', '月' + got[0][0]))
-        chk('質問 社会保険料', qa['p2'][1:], ['本人%s／月' % got[0][0], '協会けんぽ東京都・40歳未満・令和%d年度' % REIWA])
+        chk('質問 社会保険料', qa['p2'][1:], ['本人負担は月%s' % got[0][0], '協会けんぽ東京都・40歳未満・令和%d年度' % REIWA])
         await go('koyohoken')
         await dp.click('.seg button[data-t="0"]'); await dp.fill('#pay', '300000')
         chk('タイル 雇用保険料', tile['/koyohoken/'], ('月給30万円', '月' + await dp.inner_text('#o-me')))
@@ -311,7 +311,7 @@ async def main():
 
         # 3-3 副業
         mt = await maintext('fukugyo')
-        chk('タイル 副業', (tile['/fukugyo/'], '副業が給料以外で、所得が20万円を超える要る' in mt), (('所得20万円超は', '申告が要る'), True))
+        chk('タイル 副業', (tile['/fukugyo/'], '副業が給料以外で、所得が20万円を超える要る' in mt), (('所得20万円超は', '申告が必要'), True))
 
         # 3-4 役員報酬の手取り(タイルとタブの全部の目盛り)
         ms = list(range(100000, 1500001, 10000))
@@ -328,7 +328,7 @@ async def main():
                 '社会保険料（本人） {:,}円 所得税 {:,}円 住民税 {:,}円 手取り {:,}円'.format(br[0], br[1], br[2], oy), '会社負担込みの総コスト（年） {:,}円'.format(oc))], [True] * 4)
         i50 = ms.index(500000)
         chk('タイル 役員報酬', tile['/yakuin-tedori/'], ('月50万円の手取り', '月%d万円' % r_half_up(F(int(num(dst[i50][0])), 10000))))
-        chk('タブ 役員報酬 の注', topv[0]['nt'].startswith('40歳未満・令和%d年分・協会けんぽ東京都。単身・賞与なし。役員は雇用保険に入らないので雇用保険料は含めていません。住民税は前の年も同じ報酬だった場合。' % REIWA), True)
+        chk('タブ 役員報酬 の注', topv[0]['nt'].startswith('40歳未満・単身・賞与なし・協会けんぽ東京都・令和%d年分の条件で計算しています。役員は雇用保険に加入しないため、雇用保険料は含めていません。住民税は前年も同じ報酬だった場合の額です。' % REIWA), True)
         chk('タブ 役員報酬 はじめの値', (await pg.evaluate("()=>{document.querySelector('.tabs button[data-t=\"0\"]').click();return 1}"), raw.count('v:500000,step:50000')), (1, 1))
 
         # 3-5 個人事業主の手取り(タブの全部の目盛り)と「よく聞かれること」
@@ -352,10 +352,10 @@ async def main():
             chk('タブ 個人事業 札 %d' % a, [x in t_['card'] for x in ('手取り（月あたり） {:,}円'.format(tm_), '手取り率 %s（1年の手取り %s円）' % (rate, '{:,}'.format(te)),
                 '所得税 {:,}円 住民税 {:,}円 個人事業税 {:,}円 国保・年金 {:,}円 手取り {:,}円'.format(it, ju, jg, ko + nen, te), '税金・保険料の合計（年） {:,}円'.format(a - te))], [True] * 4)
             chk('自分の計算 個人事業 %d' % a, kojin_futan(a), a - te)
-        chk('タブ 個人事業 の注', topv[0]['nt'].startswith('40歳未満・単身・所得税は令和%d年分、住民税は令和%d年度。青色申告65万円控除・東京23区の国保（令和%d年度）・国民年金。個人事業税は税率5%%の業種。' % (REIWA, REIWA + 1, REIWA)), True)
+        chk('タブ 個人事業 の注', topv[0]['nt'].startswith('40歳未満・単身の条件で、所得税は令和%d年分、住民税は令和%d年度で計算しています。青色申告65万円控除・東京23区の国保（令和%d年度）・国民年金を前提にしています。個人事業税は税率5%%の業種の額です。' % (REIWA, REIWA + 1, REIWA)), True)
         chk('質問 個人事業 問い', qa['p4'][0], '個人事業の利益が500万円なら、税金と社会保険料の合計は？')
         chk('質問 個人事業 答え', qa['p4'][1], '年%s万円' % man1(5000000 - KO[5000000]))
-        chk('質問 個人事業 注', qa['p4'][2], '40歳未満・単身・東京23区・令和%d年分。法人成りの分岐点 早見表の「個人事業のまま」の額' % REIWA)
+        chk('質問 個人事業 注', qa['p4'][2], '40歳未満・単身・東京23区・令和%d年分の条件です。法人成りの分岐点早見表の「個人事業のまま」と同じ額です。' % REIWA)
         chk('カード 個人事業', (cards['/kojin-zei/'].startswith('利益200万〜2,000万円の'), '利益200万〜2,000万円' in TITLE['/kojin-zei/'][0]), (True, True))
 
         # 3-6 法人成り(タブ:全額を役員報酬にした比較。ヒーローの表:役員報酬 月30万円)
@@ -363,7 +363,7 @@ async def main():
         await go('houjinnari')
         dst = await dp.evaluate(SET_INC, [[['reg', 0], ['pref', 12], ['#s-age button:nth-child(1)', 'click']], 'inc', ps, ['o-k', 'o-h', 'o-d', 'o-1']])
         topv = await pg.evaluate(TOP_TAB, [1, ps])
-        chk('タブ 法人成り リンク', topv[0]['link'], ['/houjinnari/', '法人成りの分岐点 早見表を開く →'])
+        chk('タブ 法人成り リンク', topv[0]['link'], ['/houjinnari/', '法人成りの分岐点早見表を開く →'])
         for a, d_, t_ in zip(ps, dst, topv):
             k, h = int(num(d_[0])), int(num(d_[1])); df = h - k; m = nums(d_[3])[0]
             chk('行き先 法人成りの差 %d' % a, int(num(d_[2])), df)
@@ -371,7 +371,7 @@ async def main():
                 chk('タブ 法人成り 行 %d' % a, t_['hit'], ['%s万円' % '{:,}'.format(a // 10000), '{:,}'.format(k), '{:,}'.format(h), ('+' if df >= 0 else '−') + '{:,}'.format(abs(df))])
             chk('タブ 法人成り 札 %d' % a, [x in t_['card'] for x in (('法人にしたほうが多い額（年）' if df >= 0 else '個人事業のほうが多い額（年）') + ' {:,}円'.format(abs(df)),
                 '手取りは個人事業で {:,}円、法人にすると {:,}円'.format(k, h), '法人の役員報酬（月） {:,}円'.format(m))], [True] * 3)
-        chk('タブ 法人成り の注', topv[0]['nt'].startswith('40歳未満・単身・令和%d年分。個人事業は青色申告65万円控除・東京23区の国保。法人は利益を全部役員報酬にし、協会けんぽ東京都・均等割7万円。' % REIWA), True)
+        chk('タブ 法人成り の注', topv[0]['nt'].startswith('40歳未満・単身・令和%d年分の条件で計算しています。個人事業は青色申告65万円控除と東京23区の国保を前提にしています。法人は利益をすべて役員報酬とする前提です。社会保険料は協会けんぽ東京都の料率で、法人住民税の均等割は7万円で計算しています。' % REIWA), True)
         # 行き先の早見表。年齢トグルの中にあり、見出しの <br> は文字にならない。個人の負担は1列目の小さい字。
         bk = await dp.evaluate("""() => {
           const norm = s => (s || '').replace(/\\s+/g, '');
@@ -408,14 +408,14 @@ async def main():
                 chk('自分の計算 報酬月30万 %s %d' % (label, pm), (1 if d30 >= 0 else -1) * r_half_up(F(abs(d30), 10000)), df_)
         lap = await pg.eval_on_selector_all('a.lap tbody tr', "rs=>rs.map(r=>[r.className].concat([...r.children].map(c=>c.textContent)))")
         chk('ヒーローの表 題', await pg.eval_on_selector('a.lap .pt', "e=>[e.querySelector('b').textContent,e.querySelector('span').textContent]"),
-            ['法人成りの分岐点 早見表', '役員報酬が月30万円のとき。税金・社会保険料の合計の目安'])
-        chk('ヒーローの表 頭', await pg.eval_on_selector_all('a.lap thead th', 'ts=>ts.map(t=>t.textContent)'), ['事業の利益', '個人事業のまま', '法人', '差（年額）'])
+            ['法人成りの分岐点早見表', '税金・社会保険料の年間合計の目安（役員報酬は月30万円）'])
+        chk('ヒーローの表 頭', await pg.eval_on_selector_all('a.lap thead th', 'ts=>ts.map(t=>t.textContent)'), ['事業の利益', '個人事業のまま', '法人', '法人にした場合の負担の差額（年額）'])
         want = []
         first = None
         for pm in (500, 600, 800, 1000):
             a = pm * 10000; ko_ = kojin_futan(a); ho_ = houjin_futan(a, 300000); d30 = ko_ - ho_
             if first is None and d30 > 0: first = pm
-            want.append(['hl' if pm == first else '', '{:,}万円'.format(pm), man1(ko_) + '万円', man1(ho_) + '万円', ('+' if d30 >= 0 else '−') + man1(d30) + '万円'])
+            want.append(['hl' if pm == first else '', '{:,}万円'.format(pm), man1(ko_) + '万円', man1(ho_) + '万円', man1(d30) + '万円 ' + ('減' if d30 >= 0 else '増')])
             chk('ヒーローの表 %d は行き先の表にある' % pm, pm in HY, True)
         chk('ヒーローの表', lap, want)
         # 月30万円の分岐点:行き先の「3. 役員報酬を月30万円にする場合」の文(10万円きざみ)
