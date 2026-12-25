@@ -296,7 +296,7 @@ JS = r'''(function(){
  render();
 })();''' % {'R': json.dumps({str(k): v for k, v in R.items()}), 'A': json.dumps([[g, nm, n, o] for g, nm, n, o in A], ensure_ascii=False)}
 
-PIC = '<div class="pic"><svg viewBox="0 0 64 64" width="56" height="56" role="img" aria-label="年ごとに減る棒グラフ"><circle cx="32" cy="32" r="31" fill="#eef6f2"/><rect x="13" y="18" width="8" height="30" rx="1.5" fill="#0f3d31"/><rect x="24" y="26" width="8" height="22" rx="1.5" fill="#00775a"/><rect x="35" y="33" width="8" height="15" rx="1.5" fill="#00775a"/><rect x="46" y="39" width="8" height="9" rx="1.5" fill="#e08a2c"/></svg></div>'
+PIC = '<div class="pic"><svg viewBox="0 0 64 64" width="56" height="56" role="img" aria-label="年ごとに減る棒グラフ"><circle cx="32" cy="32" r="31" fill="#eef6f5"/><rect x="13" y="18" width="8" height="30" rx="1.5" fill="#007A72"/><rect x="24" y="26" width="8" height="22" rx="1.5" fill="#4BACA5"/><rect x="35" y="33" width="8" height="15" rx="1.5" fill="#4BACA5"/><rect x="46" y="39" width="8" height="9" rx="1.5" fill="#e08a2c"/></svg></div>'
 
 body = B.hy_wrap(sec1) + calc + '\n' + B.share(slug) + '\n' + intro + '\n' + toc + '\n' + sec2 + '\n' + sec3 + '\n' + sec4 + '\n' + sec5 + '\n' + sec6 + '\n' + qa + '\n' + src
 h = B.page(slug, title, desc, upd, body, JS, cta, pic=PIC, auth=B.auth_box('国税庁'))

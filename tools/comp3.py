@@ -22,4 +22,4 @@ def make(out,cols):
 if __name__=='__main__':
     make('hk3_zoyozei.png',[('プロゴ','#b03030','progo-tax.com/zoyozei-hayami/',stack(['1794894120307-arm4ze','1794894130312-lpi5dg'])),
      ('経営サポートプラスアルファ','#1d3a8a','keiei-support-plus-a.com/zeirishi-hiyou/zouyozei-keisan-simulation/',stack(['1794896938819-e2kzd5','1794896953992-duc2jf'])),
-     ('うち（taxtable.jp）','#00775a','taxtable.jp/zoyozei/',norm(Image.open('o_zoyozei.png')))])
+     ('うち（taxtable.jp）','#007A72','taxtable.jp/zoyozei/',norm(Image.open('o_zoyozei.png')))])

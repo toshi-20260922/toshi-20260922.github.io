@@ -144,9 +144,9 @@ for f in files:
             if rm and hm and rel in rm.group(1).split() and hm.group(1) == href:
                 return True
         return False
-    if not link_ok('icon', '/favicon.svg'):
+    if not link_ok('icon', '/img/top/m_favicon.svg'):
         bad(f, 'favicon', 'rel="icon" なし')
-    if not link_ok('apple-touch-icon', '/apple-touch-icon.png'):
+    if not link_ok('apple-touch-icon', '/img/top/m_apple-touch-icon.png'):
         bad(f, 'apple-touch-icon', 'なし')
 
 # トップページの一覧の名前(2026/11/22 本人「早見表の項目に計算ツールを置いてる」「ツール名として早見表にしないと異常」)
@@ -218,6 +218,12 @@ for _f, _c in _kotoba.find():
 import kuse as _kuse
 for _f, _k, _c in _kuse.check():
     bad(os.path.join(SITE, _f), _k, _c)
+
+# 前の深緑が残っていないか(2026-12-26 マーズグリーンにそろえた)。ほかの枝を重ねて前の緑が戻ったら止める。直すときは tools/iro_mars.py を流す。
+import iro_mars as _iro
+for f in files:
+    for _x in sorted(set(_iro.nokori(open(f, encoding='utf-8').read()))):
+        bad(f, '前の緑', _x)
 
 # 全ページ共通の部品が全ページ同じか(2026/11/22 本人「やるべきことやってよ」。トップだけ違うロゴ・ファビコンの欠けを本人が見つけた)
 # ヘッダー・画面下のボタン・フッター・監修・制作税理士の欄を、全ページで比べる。いちばん多い形と違うページを問題として数える。

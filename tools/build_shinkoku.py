@@ -257,7 +257,7 @@ JS = r'''(function(){
  render();
 })();'''
 
-PIC = '<div class="pic"><svg viewBox="0 0 64 64" width="56" height="56" role="img" aria-label="申告書と戻る矢印"><circle cx="32" cy="32" r="31" fill="#eef6f2"/><rect x="14" y="12" width="26" height="36" rx="2" fill="#0f3d31"/><path d="M19 22h16M19 29h16M19 36h10" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="44" r="10" fill="#e3b465"/><path d="M49 44h-9m3-4-4 4 4 4" fill="none" stroke="#0f3d31" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+PIC = '<div class="pic"><svg viewBox="0 0 64 64" width="56" height="56" role="img" aria-label="申告書と戻る矢印"><circle cx="32" cy="32" r="31" fill="#eef6f5"/><rect x="14" y="12" width="26" height="36" rx="2" fill="#007A72"/><path d="M19 22h16M19 29h16M19 36h10" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="44" r="10" fill="#e3b465"/><path d="M49 44h-9m3-4-4 4 4 4" fill="none" stroke="#007A72" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
 
 body = B.hy_wrap(sec1) + calc_html + '\n' + B.share(slug) + '\n' + intro + '\n' + toc + '\n' + sec2 + '\n' + sec3 + '\n' + sec4 + '\n' + sec5 + '\n' + sec6 + '\n' + qa + '\n' + src
 h = B.page(slug, title, desc, upd, body, JS, cta, pic=PIC, auth=B.auth_box('国税庁'))
