@@ -44,7 +44,7 @@
 #    https://www.nenkin.go.jp/oshirase/taisetu/jigyosho/2026/202605/0501.html
 # 今日開いていない原本:財務省の大綱・協会けんぽ R8_13tokyo.pdf・厚生労働省 001633788.pdf・子ども・子育て支援金に関するQ&A
 # 最後に原本を確かめた日:2026-11-21
-import os, sys, re, html
+import os, sys, re, html, json
 from fractions import Fraction as F
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 # 年収の壁のページと同じ、原本の手順から書いた計算(手取り・保険料)を使う。ページの計算とは別に書いたもの
@@ -137,19 +137,10 @@ async def body(pg):
         return [[plain(re.sub('<br>', '', c)) for c in re.findall(r'<td[^>]*>(.*?)</td>', y, re.S)] for y in re.findall(r'<tr[^>]*>(.*?)</tr>', x, re.S)[1:]]
     chk('夫や妻の控除の表', t('id="hai"'), [['〜%d万円月%s' % (g + 74, en((g + 74) * M // 12)), str(a), str(b), str(c)] for g, a, b, c in [(62, 38, 26, 13)] + TOKU])
     for g, a, _, _ in TOKU: chk('控除の段 %d' % g, (hai((g + 74) * M), hai((g + 74) * M + 1) < a), (a, True))
-    r = rates.TOKYO + rates.SIEN; hikari = lambda m: [half(F(jk.std(m) * r, 20000)), half(F(max(jk.std(m), rates.NENKIN_MIN) * rates.NENKIN, 20000)), half(F(m * 5, 1000))]
-    chk('社会保険料の表', t('id="sha"'), [['%d万円' % (m // M)] + [f(x) for x in hikari(m)] + [f(sum(hikari(m)))] for m in (100000, 130000, 150000)])
-    def sh12(a): return 12 * (shaho(a // 12, False)[0] + half(F(a // 12 * 5, 1000)))
-    def honnin(a): sh = 0 if a < 130 * M else sh12(a); return a - sh - zei(rates.kyuyo_r8(a) - sh - rates.kiso_shotoku(rates.kyuyo_r8(a))) - jk.jumin(a, sh)['y']
-    JH = [(100, 33), (105, 31), (110, 26), (115, 21), (120, 16), (125, 11), (130, 6), (133, 3)]
-    def otto(a, H=500 * M):
-        s = rates.kyuyo_r8(a); sh = sh12(H); g = rates.kyuyo_r8(H); e = next((v * M for t_, v in JH if s <= t_ * M), 0); k = max(0, g - sh - 430000 - e) // 1000 * 1000
-        sa = 50000 + (50000 if s <= 62 * M else 0); ch = min(sa, k) if k <= 2000000 else max(sa - (k - 2000000), 50000)
-        return zei(g - sh - rates.kiso_shotoku(g) - hai(a) * M) + sum(int(F(k * r_, 100) - F(ch * c_, 100)) // 100 * 100 for r_, c_ in ((6, 3), (4, 2))) + 5000
-    chk('家計の手取り', t('家計の手取り</h3>'), [[f(y) + '万円', f(honnin(y * M)), f(otto(y * M) - otto(100 * M)), f(honnin(y * M) - otto(y * M) + otto(100 * M))] for y in (100, 110, 120, 125, 129, 130, 136, 140, 150, 153, 160, 169, 178, 190, 200, 207, 220, 250)])
-    # 文の数字
-    nk = int(F(110000 * 5481, 1000000) * 12 + F(1, 2))
-    for w in ('65歳からの年金が年約%s増えます' % en(nk), '年収178万円までかかりません。給与所得控除の74万円と基礎控除の%d万円' % (rates.kiso_shotoku(104 * M) // M), '年収%d万円を超えると均等割4,000円と森林環境税1,000円の年5,000円' % (45 + 74), 'パートの年収が%d万円以下：所得は62万円以下で' % (62 + 74), '136万円を超えて%d万円以下：配偶者特別控除' % (133 + 74), '月の給与が10万円でも通勤手当が1万円あれば、月11万円として見ます', '%sの上限はありません' % en(UE), '令和7年分は%d万円で、令和8年分は%d万円に上がっています' % (95 + 65, 95 + 74), '社会保険に入っても年%d万円までは38万円のまま' % (95 + 74), '2026年10月から、社会保険に入るかどうかの月収の条件（月8万8千円）がなくなりました'): chk('文 ' + w, w in tx, True)
+    # 下の6つの欄の文
+    for w in ('51人以上の会社は週20時間からです', '50人以下の会社は週30時間が目安です', '税金の扶養は%d万円までに上がりました' % (62 + 74), '年収%d万円（月%s）です。満額は38万円です' % (95 + 74, en((95 + 74) * M // 12)), '月%sの上限はありません' % en(UE), '通勤手当なども入れ、書かれていない残業代は入れません'): chk('文 ' + w, w in tx, True)
+    li = re.findall(r'<li[^>]*><h3>(.*?)</h3><p class="a">(.*?)</p>', raw); chk('下の欄の数', len(li), 6)
+    ld = json.loads(re.search(r'id="faqld">(.*?)</script>', raw).group(1))['mainEntity']; chk('検索に渡す質問と同じ', [x['name'] for x in ld], [plain(a) for a, _ in li]); chk('検索に渡す答えと同じ', [x['acceptedAnswer']['text'].startswith(plain(b)) for x, (_, b) in zip(ld, li)], [True] * 6)
     chk('題名の説明', '月%sの扶養の上限まであといくらか' % en(UE) in raw, True)
     ids = re.findall(r'\sid="([^"]+)"', raw); chk('id の重なり', sorted({i for i in ids if ids.count(i) > 1}), [])
     for u in ('shotoku/1191.htm', 'shotoku/1195.htm', '0026005-024.pdf', 'rate_prefectures/r08', '001692566.pdf', 'hokenryo.html', '100104.html', '20141202.html', 'shotoku/1199.htm', '001047636.pdf', 'kojin_ju'): chk('出典 ' + u, u in raw[raw.index('<div class="src">'):], True)
