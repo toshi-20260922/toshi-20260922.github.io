@@ -91,15 +91,16 @@ def kabe(p, y, old, w, big, com):
         d = nx[0] - y; r = ['週%d時間（年収%s）まで' % (T, mny(nx[0])) if nx[3] == 1 else '次の%d万円の壁まで' % (nx[0] // 10), ap(d)]
         if nx[1]: r.append(('届くと勤め先の社会保険に入り、手取りが年%sほど減ります。会社の保険料は年%sほど増えます。' % (man(hz[3]), man(hz[5]))) if hz[0] == 'E' else '届くと%sに入り、手取りが年%sほど減ります。会社の保険料は増えません。' % (hk, man(hz[3])))
         else: r.append(('超えると' if d else 'これを超えると') + hito(p, nx[0] // 10))
-    r.append('もう勤め先の社会保険に入る人です。時給%s円なら週約%sです。%s週%d時間以上なら年収にかかわらず入ります。' % (f(w), hm(q), '従業員51人以上の会社では' if T == 20 else '学生でも' if p == 'b' else '従業員50人以下の会社でも', T) if ins else None)
+    sa = lambda s: (lambda g: 'とほぼ同じです。' if abs(g) < 5000 else 'より年%s%sなります。' % (man(abs(g)), '少なく' if g < 0 else '多く'))(net(y * 1000, s, age)[0] - hz[6]); soto = bool(soc) and not ins and y >= lim * 10
+    r.append('もう勤め先の社会保険に入る人です。時給%s円なら週約%sです。%s週%d時間以上なら年収にかかわらず入ります。' % (f(w), hm(q), '従業員51人以上の会社では' if T == 20 else '学生でも' if p == 'b' else '従業員50人以下の会社でも', T) if ins
+             else 'もう家族の扶養から外れる人です。年収%d万円以上なので%sに入ります。' % (lim, hk) + ('手取りは扶養のまま働ける上限の人' + sa('K') if y <= 4000 else '') if soto else None)
     r.append('従業員%sの会社の場合' % ('51人以上' if big else '50人以下') if soc and p != 'b' else None)
     rows = [[mny(x[0]), '以上' if x[1] else '超', 'もう加入' if x[3] == 2 else '超えています' if ov(x) else ap(x[0] - y), x is nx] for x in mine]; t = None
     if soc:
         c = [hazure(w, age, b, com) for b in ([big] if age == 2 else [0, 1])]
         t = ['%d万円の壁を超えると手取りはいくら減るか' % lim, ['年収%s（週%d時間）' % (mny(x[1] // 1000), x[2]) if x[0] == 'E' else '年収%d万円' % lim for x in c], ['勤め先の社会保険' if x[0] == 'E' else hk for x in c], ['年%s減る' % man(x[3]) for x in c], [mny(x[4] // 1000) for x in c], ['年%s増える' % man(x[5]) if x[5] else '増えない' for x in c]]
         z = '時給%s円・%s・賞与なし・東京都の保険料で計算しています。' % (f(w), ('40歳未満', '40〜59歳', '学生', '60〜64歳')[age])
-        if (ins or ov(soc_ := next(x for x in mine if x[1]))) and y <= 4000:
-            g = net(y * 1000, 'E' if ins else 'K', age)[0] - hz[6]; z = 'いまの年収%sの手取りは、扶養のまま働ける上限の人%s' % (mny(y), 'とほぼ同じです。' if abs(g) < 5000 else 'より年%s%sなります。' % (man(abs(g)), '少なく' if g < 0 else '多く')) + z
+        if (ins or soto) and y <= 4000: z = 'いまの年収%sの手取りは、扶養のまま働ける上限の人' % mny(y) + sa('E' if ins else 'K') + z
         t.append(z)
     # 週あと何時間か。その壁の手前で、しかも勤め先の社会保険に入る時間の手前まで
     if not nx: k = '週約' + hm(q)
