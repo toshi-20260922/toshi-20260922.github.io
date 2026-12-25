@@ -537,7 +537,7 @@ function graph(c){var W=Math.max(300,dv.clientWidth||390),sp=W<700,H=sp?218:330,
   put([["手取りが減る範囲",14,or]],[[(vx+bx)/2,Yb-22*z,"middle"],[vx+4,Yb-22*z],[(vx+bx)/2,Yb-26*z,"middle"]],1)}
  var zb=dn?B[B.length-1]:[0,0,0,0],zx=px>zb[0]-2&&px<zb[2]+2;s+='<path d="M'+n1(px)+" "+n1(py+(sp?6:8))+"V"+n1(zx?Math.max(py+6,zb[1]):Yb)+(zx?"M"+n1(px)+" "+n1(zb[3])+"V"+Yb:"")+'" stroke="'+ink+'" stroke-width="1.5" stroke-dasharray="2 3"/>';B.push([px-2,py,px+2,Yb]);
  if(dn){  var wt=y0-kh-(c.wl.length>1?37:20)*z;
-  put(c.wl,[[vx+16*z,wt,"end"],[vx+32*z,wt,"end"],[vx+48*z,wt,"end"],[vx+36*z,wt,"middle"],[hx-4,y0-kh,"end"],[vx+34*z,y0-kh]],1,[vx+4,y0-kh+4]);
+  put(c.wl,[[vx+16*z,wt,"end"],[vx+32*z,wt,"end"],[vx+48*z,wt,"end"],[hx-4,y0-kh,"end"],[vx+36*z,wt,"middle"],[vx+34*z,y0-kh]],1,[vx+4,y0-kh+4]);
   put([[c.ls,20,or]],[[vx+9,y1+3],[vx-9,y1-8*z,"end"],[vx-9,y1+4,"end"],[vx+9,y1+9*z],[vx-9,y1+14*z,"end"]],1,[vx,y1]);
   put(c.bl,[[bx+9*z,y0+4*z],[bx+9*z,y0+12*z],[bx+9*z,y0+22*z],[bx+8*z,y0-50*z,"end"],[bx+2*z,y0-54*z,"end"],[bx-4*z,y0-46*z,"end"]],1,[bx,y0])}
  c.mk.forEach(function(m){if(m[0]<c.x0||m[0]>c.x1)return;var x=P(m[0]),y=Q(c.F(m[0])),h=m[1].length*18*z;
