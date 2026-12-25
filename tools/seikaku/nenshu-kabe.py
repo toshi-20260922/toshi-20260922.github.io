@@ -169,6 +169,11 @@ async def body(pg):
         return [[plain(re.sub('<br>', '', c)) for c in re.findall(r'<td[^>]*>(.*?)</td>', y, re.S)] for y in re.findall(r'<tr[^>]*>(.*?)</tr>', x, re.S)[1:]]
     has = lambda x: x in raw
     if has('年収100万〜250万円の手取りの表'): chk('年収別の手取り', t('年収100万〜250万円の手取りの表'), [[f(y) + '万円', f(honnin(y * M)), f(otto(y * M) - otto(100 * M)), f(honnin(y * M) - otto(y * M) + otto(100 * M))] for y in (100, 110, 120, 125, 129, 130, 136, 140, 150, 153, 160, 169, 178, 190, 200, 207, 220, 250)])
+    if has('年収別の手取りの早見表（パートで働く配偶者）'):
+        zo = lambda y: otto(y * M) - otto(100 * M)
+        def gyo(y, t): return [f(y) + '万円', f(t), f(zo(y)), f(t - zo(y))]
+        chk('年収別の手取り 50人以下', t('従業員50人以下の会社で働く場合</h3>'), [gyo(y, net(y * M, 'F' if y < 130 else 'E' if F(y * M, 52 * 1200) >= 30 else 'K', 0, 0, 1200)[0]) for y in (100, 110, 120, 125, 129, 130, 136, 140, 150, 153, 160, 169, 178, 190, 200, 207, 220, 250)])
+        chk('年収別の手取り 51人以上', t('従業員51人以上の会社で働く場合</h3>'), [gyo(y, honnin(y * M)) for y in (129, 130, 136, 140, 150, 153, 160, 169, 178)])
     lo = [136, 169, 174, 179, 184, 189, 194, 199, 204, 207]
     if has('配偶者特別控除の早見表（令和8年分）'): chk('配偶者特別控除', t('配偶者特別控除の早見表（令和8年分）'), [['%d万円超 %d万円以下' % (lo[i], lo[i + 1])] + [str(v) for v in x] for i, x in enumerate([(38, 26, 13), (36, 24, 12), (31, 21, 11), (26, 18, 9), (21, 14, 7), (16, 11, 6), (11, 8, 4), (6, 4, 2), (3, 2, 1)])])
     d = lambda a: zei(rates.kyuyo_r7(a) - sh12(a) - kiso7(rates.kyuyo_r7(a))) - zei(rates.kyuyo_r8(a) - sh12(a) - rates.kiso_shotoku(rates.kyuyo_r8(a)))
