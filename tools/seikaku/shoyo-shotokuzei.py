@@ -149,6 +149,59 @@ async def body(pg):
     for top, s in GRADE[:-1]:
         for d in (-1, 0):
             await cmp(top * 1000 + d, 500000, 0, 0)
+    # 2b 乙欄(令和8年分・9年分。国税庁の算出率の表の乙欄 2026-12-25 に原本の画面で確かめた)
+    OT = {0: [224, 295, 527, 1118], 1: [224, 296, 528, 1118]}; OTI = [5, 10, 15, 18, 20]
+    def ref_otsu(m, b, y9):
+        k = si_month(m); a = m - k; i = 20
+        for j, top in enumerate(OT[y9]):
+            if a < top * 1000:
+                i = OTI[j]; break
+        s = si_bonus(b); return i, (b - s) * RATE[i] // 100000
+    for y9 in (0, 1):
+        for top in OT[y9]:
+            for d in (-1, 0, 1):
+                m = find_m(top * 1000 + d)
+                if m is None or m > 5000000:
+                    continue
+                got = await pg.evaluate('([m,b,y])=>window.__shoyo(m,b,0,y,{otsu:1})', [m, 600000, y9])
+                i, z = ref_otsu(m, 600000, y9)
+                chk('乙欄 m=%d y9=%d' % (m, y9), (round(got['rate'] * 1000), got['zei']), (RATE[i], z))
+    # 2c 月額表で計算する場合(令和8年分の月額表 tools/getsugaku_r8.json)
+    import json as _j
+    _G = _j.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'getsugaku_r8.json')))
+    _SEG = [(740000, 20420), (790000, 23483), (960000, 33693), (1710000, 40840), (2130000, 40840), (2170000, 40840), (2210000, 40840), (2250000, 40840), (3500000, 45945)]
+    _PTS = {int(k): v for k, v in _G['pts'].items()}
+    def getsu(x, hg):
+        if x < 105000: return 0
+        if x < 740000:
+            for r in _G['rows']:
+                if r[0] <= x < r[1]: return r[2 + hg]
+        k = 740000; rt = 0
+        for lo, r_ in _SEG:
+            if x >= lo: k, rt = lo, r_
+        return _PTS[k][hg] + (x - k) * rt // 100000
+    for m in (0, 100000, 150000, 200000, 300000):
+        for b in (500000, 1000000, 2000000, 3000000, 8000000, 20000000):
+            for fu in (0, 2, 7):
+                for kk in (6, 12):
+                    e = ref(m, b, fu, 0); B = b - e['sb']; a = e['a']
+                    if m == 0 or m <= e['sk']:
+                        exp = max(0, getsu(max(B, 0) // kk, fu) * kk)
+                    elif B > a * 10:
+                        exp = max(0, (getsu(a + B // kk, fu) - getsu(a, fu)) * kk)
+                    else:
+                        exp = None
+                    got = await pg.evaluate('([m,b,f,k])=>window.__shoyo(m,b,f,0,{kik:k})', [m, b, fu, kk])
+                    chk('月額表 m=%d b=%d 扶養%d 期間%d' % (m, b, fu, kk), got['gz'], exp)
+    for label, s_ in [('前月の給与が無い例', '2,010円×6＝12,060円'), ('10倍の例', '（49,250円−3,270円）×6＝275,880円'),
+                      ('10倍の例の算出率', '算出率の表の4.084%を掛けると110,127円なので、月額表のほうが165,753円多く引かれます'),
+                      ('乙欄の例', '乙欄では10.210%で17,420円です。甲欄の扶養0人なら2.042%で3,484円です')]:
+        chk(label, s_ in (await pg.inner_text('main')), True)
+    chk('前月なし100万円', getsu((1000000 - si_bonus(1000000)) // 6, 0) * 6, 12060)
+    e = ref(200000, 3000000, 0, 0); B = 3000000 - e['sb']
+    chk('10倍の例', ((getsu(e['a'] + B // 6, 0) - getsu(e['a'], 0)) * 6, e['zei']), (275880, 110127))
+    chk('乙欄の例', ref_otsu(100000, 200000, 0), (5, 17420))
+    chk('甲欄の例', ref(100000, 200000, 0, 0)['zei'], 3484)
     # 3 HTML に書いてある算出率の表(4つ)の全部のマスを原本の値と比べる
     tbl = await pg.evaluate('''()=>[...document.querySelectorAll("table.r4")].map(t=>[...t.querySelectorAll("tbody tr")]
         .map(r=>[...r.cells].map(c=>c.textContent.trim())))''')
@@ -219,19 +272,37 @@ async def body(pg):
         chk('画面 社会保険料 %d %d' % (m, b), num(z), x['sb'])
         chk('画面 率の文 %d %d' % (m, b), e_, '率は%s（前月の給与−社会保険料＝%s円）' % (pct(x['i']), f(x['a'])))
         chk('画面 手取りの箱の文 %d %d' % (m, b), await pg.inner_text('#o-te'), '税と保険料を引いた額')
-    # 前月の給与が無い・10倍超は、算出率の表を使わない(No.2523)ので税額を出さない
+    # 前月の給与が無い・10倍超は、算出率の表を使わず月額表で計算する(No.2523・算出率の表の備考4)。令和8年分・甲欄は画面に月額表の税額を出す(2026-12-25)
     k, t, z, e_ = await ui(0, 500000, 0, 0)
-    chk('前月の給与0 税額を出さない', k.strip(), '―'); chk('前月の給与0 社会保険料', num(z), si_bonus(500000))
-    chk('前月の給与0 手取りの箱(税を引く前)', num(t), 500000 - si_bonus(500000))
-    chk('前月の給与0 手取りの箱の文', await pg.inner_text('#o-te'), '社会保険料だけを引いた額')
+    g0 = await pg.evaluate('()=>window.__shoyo(0,500000,0,0,{kik:6}).gz')
+    chk('前月の給与0 月額表の税額', num(k), g0); chk('前月の給与0 社会保険料', num(z), si_bonus(500000))
+    chk('前月の給与0 手取りの箱', num(t), 500000 - si_bonus(500000) - g0)
+    chk('前月の給与0 手取りの箱の文', await pg.inner_text('#o-te'), '税と保険料を引いた額')
     for m, b in [(100000, 1000000), (100000, 2000000), (300000, 3000000), (300000, 3100000)]:
         k, t, z, e_ = await ui(m, b, 0, 0); x = ref(m, b, 0, 0)
         if x['ten']:
-            chk('10倍超 税額を出さない %d %d' % (m, b), k.strip(), '―')
-            chk('10倍超 手取りの箱(税を引く前) %d %d' % (m, b), num(t), b - si_bonus(b))
-            chk('10倍超 手取りの箱の文 %d %d' % (m, b), await pg.inner_text('#o-te'), '社会保険料だけを引いた額')
+            g = await pg.evaluate('([m,b])=>window.__shoyo(m,b,0,0,{kik:6}).gz', [m, b])
+            chk('10倍超 月額表の税額 %d %d' % (m, b), num(k), g)
+            chk('10倍超 手取りの箱 %d %d' % (m, b), num(t), b - si_bonus(b) - g)
+            chk('10倍超 文 %d %d' % (m, b), e_, '賞与が前月の給与の10倍を超えるので月額表で計算しました')
         else:
             chk('10倍以下 税額 %d %d' % (m, b), num(k), x['zei'])
+    # 令和9年分の10倍超は月額表(令和9年分)を持たないので税額を出さない
+    k, t, z, e_ = await ui(100000, 2000000, 0, 1)
+    chk('令和9年分 10倍超 税額を出さない', k.strip(), '―')
+    # 乙欄のボタン
+    await pg.evaluate('()=>document.querySelectorAll("#s-k button")[1].click()')
+    k, t, z, e_ = await ui(100000, 200000, 3, 0)
+    chk('乙欄のボタン 税額', num(k), 17420); chk('乙欄のボタン 文', await pg.inner_text('#o-ko'), '扶養控除等申告書を出していない方（乙欄）の計算です。扶養親族等の数は使いません')
+    k, t, z, e_ = await ui(0, 500000, 0, 0)
+    chk('乙欄 前月なし 税額を出さない', k.strip(), '―')
+    await pg.evaluate('()=>document.querySelectorAll("#s-k button")[0].click()')
+    # 計算期間12か月のボタン
+    await pg.evaluate('()=>document.querySelectorAll("#s-p button")[1].click()')
+    k, t, z, e_ = await ui(0, 1000000, 0, 0)
+    g12 = await pg.evaluate('()=>window.__shoyo(0,1000000,0,0,{kik:12}).gz')
+    chk('期間12か月 税額', num(k), g12)
+    await pg.evaluate('()=>document.querySelectorAll("#s-p button")[0].click()')
     # 10倍のちょうど・1円上(賞与−社会保険料 と (前月の給与−社会保険料)×10 を比べる)
     for m in (200000, 300000, 500000):
         a = m - si_month(m)
@@ -244,9 +315,9 @@ async def body(pg):
         await ui(m, 500000, 0, 0)
         hit = await pg.evaluate('()=>[...document.querySelectorAll("#tb tr.hit")].map(r=>+r.getAttribute("data-s"))')
         chk('黄色の行 %d' % m, hit, [min(S, key=lambda v: (abs(v * 10000 - m), v))])
-    # id の重なりが無い・全画面のボタンが6行以上の表(早見表1つ+算出率の表4つ)に付く
+    # id の重なりが無い・全画面のボタンが6行以上の表(早見表1つ+算出率の表4つ+乙欄2つ)に付く
     chk('id の重なり', await pg.evaluate('()=>{var c={};document.querySelectorAll("[id]").forEach(e=>c[e.id]=(c[e.id]||0)+1);return Object.keys(c).filter(k=>c[k]>1)}'), [])
-    chk('全画面のボタンの数', await pg.evaluate('()=>document.querySelectorAll("main button.fsb").length'), 5)
+    chk('全画面のボタンの数', await pg.evaluate('()=>document.querySelectorAll("main button.fsb").length'), 7)
     chk('早見表を表の選び方で取れる', await pg.evaluate('()=>document.querySelectorAll(":is(#list ~ .tw):not(#list ~ .tw ~ .tw) tbody tr").length'), 11)
     return n, bad
 run('shoyo-shotokuzei', body)
