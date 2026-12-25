@@ -76,19 +76,19 @@ def kotae(Y, w, old, big, com, p='a'):
     E, lm, t0, Yo, dn, co, bk, v20 = gensho(w, old, big, com); T = 20 if big else 30; m = -(-Y // 12); s = hok(Y, w, big, com); nin = '51人以上' if big else '50人以下'
     e4 = F(Y * 4, w * 52); q = int(e4 + F(1, 2)); q = T * 4 - 1 if e4 < T * 4 <= q else q
     mx = max([0] + [i for i in range(1, T * 4) if int(F(w * i * 52, 4) + F(1, 2)) + 12 * com < 130 * M])
-    tasu = '給料と通勤手当の合計は月%sです。' % en(m + com) if com else ''
+    tasu = '給与と通勤手当の合計は月%sです。' % en(m + com) if com else ''
     if s == 'F':
-        d = (-(-v20 // 12) if E else lm) - m; r = ['週%d時間（月収%s）まで' % (T, en(-(-v20 // 12))) if E else '社会保険の扶養に入れる上限まで', 'あと月' + en(d) if d > 0 else 'ちょうど上限',
-            (tasu or ('' if E else '上限は月%sです。' % en(UE))) + ('週%d時間に達すると勤め先の社会保険に加入し、' % T if E else '超えると国民健康保険と国民年金に加入し、') + ('手取りが月%sほど減ります。' % en(h100(dn)) if dn > 0 and h100(dn) else '手取りはほとんど変わりません。') + ('会社の保険料は月%sほど増えます。' % en(h100(co)) if E else '会社の保険料は増えません。')]
-        c = max(0, (T * 4 - 1 if E else mx) - q); k = 'あと週' + hj(c) if c else 'いまが上限です'
+        d = (-(-v20 // 12) if E else lm) - m; r = ['週%d時間（月収%s）まで' % (T, en(-(-v20 // 12))) if E else '社会保険の扶養に入れる月収の上限まで', 'あと' + en(d) if d > 0 else 'ちょうど上限',
+            (tasu or ('' if E else '上限は月%sです。' % en(UE))) + ('週%d時間に達すると勤め先の社会保険に加入し、' % T if E else ('上限の月%sを' % en(UE) if com else '') + '超えると国民健康保険と国民年金に加入し、') + ('手取りが月%sほど減ります。' % en(h100(dn)) if dn > 0 and h100(dn) else '手取りはほとんど変わりません。') + ('会社の保険料は月%sほど増えます。' % en(h100(co)) if E else '会社の保険料は増えません。')]
+        c = max(0, (T * 4 - 1 if E else mx) - q); k = '週にあと' + hj(c) if c else 'いまが上限です'
     elif s == 'K':
-        g = tuki(Y, w, old, big, com) - t0; r = ['上限の月%sを%s超えるため' % (en(UE), en(m + com - UE)), '扶養から外れます', tasu + '国民健康保険と国民年金に加入します。手取りは扶養の上限で働く人' + ('とほぼ同じです。' if abs(g) < 500 else 'より月%s%sなります。' % (en(h100(g)), '少なく' if g < 0 else '多く'))]
-        k = '週%s減らせば扶養内' % hj(max(1, q - mx)) if mx else '週約' + hj(q)
+        g = tuki(Y, w, old, big, com) - t0; r = ['上限の月%sを%s超えています' % (en(UE), en(m + com - UE)), '扶養から外れます', tasu + '国民健康保険と国民年金に加入します。手取りは扶養の上限で働く人' + ('とほぼ同じです。' if abs(g) < 500 else 'より月%s%sなります。' % (en(h100(g)), '少なく' if g < 0 else '多く'))]
+        k = '週%s減らせば扶養内です' % hj(max(1, q - mx)) if mx else '週約' + hj(q)
     else: r = ['月収にかかわらず', '社会保険に加入', '従業員%sの会社では週%d時間以上働く人が勤め先の社会保険に加入します。' % (nin, T)]; k = '週約' + hj(q)
     # 早見表
     X = {v * 12 * M: ['%d万円' % v, ''] for v in range(8, 19)}
     if not E: X[12 * lm] = [en(lm), '扶養の上限']
-    if p == 'a': X[12 * (169 * M // 12)] = ['140,833円', '控除の上限']
+    if p == 'a': X[12 * (169 * M // 12)] = ['140,833円', '満額の上限']
     if E: X[v20] = [en(-(-v20 // 12)), '週%d時間' % T]
     hit = [y for y in X if -(-y // 12) == m]
     if hit: z = X.pop(hit[-1] if v20 not in hit or not E else v20); X[Y] = [z[0], z[1] or 'いま']
@@ -96,14 +96,14 @@ def kotae(Y, w, old, big, com, p='a'):
     NA = {'F': '扶養内', 'K': '扶養外国保と年金', 'E': '勤め先の社会保険'}
     tb = [[X[y][0] + X[y][1], NA[hok(y, w, big, com)], en(tuki(y, w, old, big, com)), ('%d万円' % h if h else '0円') if (h := hai(y) if p == 'a' else 38 if y <= 136 * M else 0) or 1 else '', y == Y] for y in sorted(X)]
     # 手取りの棒
-    kj = 12 * (169 * M // 12); B = [(12 * lm, '月' + en(lm), '扶養の上限', 'g'), (Yo, '月' + en(lm + 1), '週%d時間' % T if E else '扶養から外れる', 'r'), (12 * bk, '月' + en(bk), '手取りが元に戻る', 'g')]
+    kj = 12 * (169 * M // 12); B = [(12 * lm, '月' + en(lm), '扶養の上限', 'g'), (Yo, '月' + en(lm + 1), '週%d時間' % T if E else '扶養から外れる', 'r'), (12 * bk, '月' + en(bk), '扶養の上限と同じ手取り', 'g')]
     if p == 'a': B.append((kj, '月140,833円', '控除が満額になる上限', 'g'))
     if s != 'F' and Yo < Y <= 230 * M and Y not in (12 * bk, kj) and True: B.append((Y, 'いま月' + en(m), '', 'w'))
     B.sort(key=lambda x: x[0]); bb = []
     for y, l, n, c in B:
         t = tuki(y, w, old, big, com); g = t - t0; bb.append([l, n, ('−' if g < 0 else '＋') * (h100(g) > 0) + ('' if h100(g) else '±') + en(h100(g)) if c != 'g' or (y == kj and h100(g)) else '', '手取り月' + en(t)])
     ky = '会社の保険料は' + ('月%s増えます。' % en(int(co)) if co else '増えません。')
-    zen = '時給%s・%s・賞与なし・東京都の保険料で計算しています。' % (en(w), '40〜59歳' if old else '40歳未満') + ('社会保険の扶養は月%sの通勤手当を含めて判定しています。' % en(com) if com else '')
+    zen = '＋と−は、扶養の上限の手取りとの差額です。時給%s・%s・賞与なし・東京都の保険料で計算しています。' % (en(w), '40〜59歳' if old else '40歳未満') + ('社会保険の扶養は月%sの通勤手当を含めて判定しています。' % en(com) if com else '')
     return r + [k, '時給' + en(w), '従業員%sの会社・時給%s' % (nin, en(w))], tb, [bb, ky, zen]
 def plain(x): return html.unescape(re.sub(r'<[^>]+>', '', x))
 async def body(pg):
@@ -138,10 +138,10 @@ async def body(pg):
     chk('夫や妻の控除の表', t('id="hai"'), [['〜%d万円月%s' % (g + 74, en((g + 74) * M // 12)), str(a), str(b), str(c)] for g, a, b, c in [(62, 38, 26, 13)] + TOKU])
     for g, a, _, _ in TOKU: chk('控除の段 %d' % g, (hai((g + 74) * M), hai((g + 74) * M + 1) < a), (a, True))
     # 下の6つの欄の文
-    for w in ('従業員51人以上は週20時間からです', '50人以下の会社は週30時間が目安です', '税金の扶養は%d万円以下に上がりました' % (62 + 74), '年収%d万円（月%s）です。満額は38万円です' % (95 + 74, en((95 + 74) * M // 12)), '月%sの上限はありません' % en(UE), '通勤手当などは含めますが、記載のない残業代は含めません'): chk('文 ' + w, w in tx, True)
+    for w in ('従業員51人以上の会社は週20時間からです', '50人以下の会社は週30時間が目安です', '税金の扶養は%d万円に上がりました' % (62 + 74), '年収%d万円（月%s）です。夫や妻の合計所得が900万円以下なら、満額は38万円です' % (95 + 74, en((95 + 74) * M // 12)), '社会保険の扶養の上限はありません', '通勤手当などは含めますが、記載のない残業代は含めません'): chk('文 ' + w, w in tx, True)
     li = re.findall(r'<li[^>]*><h3>(.*?)</h3><p class="a">(.*?)</p>', raw); chk('下の欄の数', len(li), 6)
     ld = json.loads(re.search(r'id="faqld">(.*?)</script>', raw).group(1))['mainEntity']; chk('検索に渡す質問と同じ', [x['name'] for x in ld], [plain(a) for a, _ in li]); chk('検索に渡す答えと同じ', [x['acceptedAnswer']['text'].startswith(plain(b)) for x, (_, b) in zip(ld, li)], [True] * 6)
-    chk('題名の説明', '月%sの扶養の上限までの残りの金額' % en(UE) in raw, True)
+    chk('題名の説明', '扶養の上限（月%s）までの差額' % en(UE) in raw, True)
     ids = re.findall(r'\sid="([^"]+)"', raw); chk('id の重なり', sorted({i for i in ids if ids.count(i) > 1}), [])
     for u in ('shotoku/1191.htm', 'shotoku/1195.htm', '0026005-024.pdf', 'rate_prefectures/r08', '001692566.pdf', 'hokenryo.html', '100104.html', '20141202.html', 'shotoku/1199.htm', '001047636.pdf', 'kojin_ju'): chk('出典 ' + u, u in raw[raw.index('<div class="src">'):], True)
     return C
