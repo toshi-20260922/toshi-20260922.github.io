@@ -104,19 +104,25 @@ def kotae(Y, w, old, big, com, p='a'):
         t = tuki(y, w, old, big, com); g = t - t0; bb.append([l, n, ('−' if g < 0 else '＋') * (h100(g) > 0) + ('' if h100(g) else '±') + en(h100(g)) if c != 'g' or (y == kj and h100(g)) else '', '手取り月' + en(t)])
     ky = '会社の社会保険料は' + ('月%s増えます。' % en(int(co)) if co else '増えません。')
     zen = '＋と−は、扶養の上限の手取りとの差額です。時給%s・%s・賞与なし・東京都の保険料で計算しています。' % (en(w), '40〜59歳' if old else '40歳未満') + '週20時間以上働く人の手取りは、雇用保険料も引いた金額です。' + ('社会保険の扶養は月%sの通勤手当を含めて判定しています。' % en(com) if com else '')
-    return r + [k, '時給' + en(w), '従業員%sの会社・時給%s' % (nin, en(w))], tb, [bb, ky, zen]
+    # 結論の見出し。戻る月収を1,000円単位に切り上げる。家族の控除額が扶養の上限のときより減るなら、戻る月収だけを言う
+    X = -(-bk // 1000); a, b = divmod(X, 10); Xs = '%d万%s円' % (a, '%d千' % b if b else ''); kz = lambda y: hai(y) if p == 'a' else 38 if y <= 136 * M else 0; al = kz(X * 12000) < kz(12 * lm); kado = '週%d時間以上' % T if E else '130万円の壁を超え'
+    hd1 = kado + ('で働いて' if E else 'て') + '手取りが戻るのは月収%sから' % Xs if al else kado + ('にするなら' if E else 'るなら') + '月収%s以上で働いてもらう' % Xs
+    hd2 = ('週%d時間に達すると' % T if E else '月%sを超えると' % en(lm)) + '手取りは月%sほど減ります。扶養の上限と同じ手取りに戻るのは月%s%sです。' % (en(h100(dn)), en(bk), '（通勤手当を除く）' if com else '') + (('夫や妻が受ける控除額は、年収169万円（月140,833円）を超えると減ります。' if p == 'a' else '家族が受ける扶養控除は、年収136万円（月113,333円）を超えるとなくなります。') if al else '')
+    if dn <= 50 or bk <= lm + 1: print('手取りが減らない条件', w, old, big, com)
+    return r + [k, '時給' + en(w), '従業員%sの会社・時給%s' % (nin, en(w))], tb, [bb, ky, zen, hd1, hd2]
 def plain(x): return html.unescape(re.sub(r'<[^>]+>', '', x))
 async def body(pg):
     raw = open(os.path.join(D, '..', '..', 'site', 'part-fuyou', 'index.html'), encoding='utf-8').read(); C = [0, 0]; tx = plain(re.sub(r'<(script|style).*?</\1>', '', raw, flags=re.S))
     def chk(name, got, want):
         C[0] += 1
         if got != want: C[1] += 1; print('合わない', name, '画面', got, '計算', want)
-    READ = "()=>{const q=i=>document.getElementById(i),t=i=>q(i).textContent;return [['kbl','kbn','kby','kd1','kbw2','kbz'].map(t),[...q('ktb').rows].map(r=>[...r.cells].map(c=>c.textContent).concat([r.classList.contains('nx')])),[[...q('kls').children].map(r=>[r.querySelector('b').textContent,r.querySelector('span').textContent,r.querySelector('em')?r.querySelector('em').textContent:'',r.querySelector('i').textContent]),t('klc'),t('kln')]]}"
+    READ = "()=>{const q=i=>document.getElementById(i),t=i=>q(i).textContent;return [['kbl','kbn','kby','kd1','kbw2','kbz'].map(t),[...q('ktb').rows].map(r=>[...r.cells].map(c=>c.textContent).concat([r.classList.contains('nx')])),[[...q('kls').children].map(r=>[r.querySelector('b').textContent,r.querySelector('span').textContent,r.querySelector('em')?r.querySelector('em').textContent:'',r.querySelector('i').textContent]),t('klc'),t('kln'),t('kh2'),t('kh3')]]}"
     def one(n, g, *a):
         k = kotae(*a)
         for x, y, z in zip(('答え', '早見表', '手取りの棒'), g, k): chk(n + ' ' + x, y, z)
     r0 = await pg.evaluate(READ); one('開いたとき', r0, 104000 * 12, 1200, 0, 0, 0)
     for i, v in zip(('kbl', 'kbn', 'kby', 'kd1'), r0[0]): chk('書いてある答え ' + i, plain(re.search(r'id="%s"[^>]*>(.*?)</(?:p|b)>' % i if i != 'kby' else r'id="kby"[^>]*>(.*?)</p>', raw, re.S).group(1)), v)
+    for i, v in (('kh2', r0[2][3]), ('kh3', r0[2][4])): chk('書いてある見出し ' + i, plain(re.search(r'id="%s"[^>]*>(.*?)</(?:h2|p)>' % i, raw, re.S).group(1)), v)
     tb = re.search(r'<tbody id="ktb">(.*?)</tbody>', raw, re.S).group(1); chk('書いてある早見表', [[plain(c) for c in re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>', x, re.S)] for x in tb.split('</tr>')[:-1]], [x[:4] for x in r0[1]])
     # 本番に前からある早見表の手取りと同じか(扶養内の欄。通勤手当なし)。時給1,200円の月108,333円は週20時間を超え、mk11から雇用保険料を引くので下で手計算と照らす
     for m, t in ((80000, 80000), (90000, 90000), (100000, 99459)): chk('前の早見表と同じ %d' % m, tuki(m * 12, 1200, 0, 0, 0), t)

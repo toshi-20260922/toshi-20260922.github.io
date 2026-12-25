@@ -109,7 +109,12 @@ def kabe(p, y, old, w, big, com):
         if v < y * 1000 <= 2300000 and y * 1000 != bk:
             n = net(y * 1000, hok(y * 1000), age, com, w)[0]; z = n - hz[6]; g.append((y * 1000, 'いま' + mny(y), '', '±0円' if abs(z) < 500 else ('−' if z < 0 else '＋') + sen(abs(z)), n))
         g.sort(key=lambda x: x[0])
-        t = ['週%d時間に達すると手取りはいくら減るか' % T if E else '%d万円の壁を超えると手取りはいくら減るか' % lim, [[x[1], x[2], x[3], '手取り' + sen(x[4])] for x in g], '会社の社会保険料は' + ('年%s増えます。' % man(hz[5]) if hz[5] else '増えません。'),
+        # 結論の見出し。戻る年収を1万円単位に切り上げた年収で、家族の控除額が扶養の上限のときと同じなら「働いてもらう」、減るなら戻る年収だけを言う
+        X = -(-bk // M); KZ = {'a': [(169, 38)] + [(a + 74, b) for a, b, *_ in SP[1:]], 'b': [(159, 63)] + [(159 + 1, 61)]}.get(p, [(136, 38)]); kz = lambda n: next((b for a, b in KZ if n <= a * M), 0); al = kz(X * M) < kz(v - 1000)
+        kado = '週%d時間以上' % T if E else '%d万円の壁を超え' % lim
+        hd1 = kado + ('で働いて' if E else 'て') + '手取りが戻るのは年収%d万円から' % X if al else kado + ('にするなら' if E else 'るなら') + '年収%d万円以上で働いてもらう' % X
+        hd2 = ('週%d時間に達すると' % T if E else '%d万円の壁を超えると' % lim) + '手取りは年%sほど減ります。扶養の上限と同じ手取りに戻るのは年収%s%sです。' % (sen(hz[3]), mny(bk // 1000), '（通勤手当を除く）' if com else '') + ({'a': '夫や妻が受ける控除額は、年収169万円を超えると減ります。', 'b': '親が受ける控除額は、年収159万円を超えると減ります。'}.get(p, '家族が受ける扶養控除は、年収136万円を超えるとなくなります。') if al else '')
+        t = [hd1 + '｜' + hd2, [[x[1], x[2], x[3], '手取り' + sen(x[4])] for x in g], '会社の社会保険料は' + ('年%s増えます。' % man(hz[5]) if hz[5] else '増えません。'),
              ('社会保険の扶養は月%s円の通勤手当を含めて判定しています。' % f(com) if com else '') + '時給%s円・%s・賞与なし・東京都の保険料で計算しています。' % (f(w), ('40歳未満', '40〜59歳', '学生', '60〜64歳')[age])]
     # 週あと何時間か。その壁の手前で、しかも勤め先の社会保険に入る時間の手前まで
     if not nx: k = '週約' + hm(q)
@@ -138,13 +143,14 @@ async def body(pg):
     def chk(name, got, want):
         C[0] += 1
         if got != want: C[1] += 1; print('合わない', name, '画面', got, '計算', want)
-    READ = "()=>{const q=i=>document.getElementById(i);return [['kbl','kbn','kby'].map(i=>q(i).textContent).concat([q('kbi').hidden?null:q('kbi').textContent,q('kbz').textContent,q('kbw2').textContent,q('knx').getAttribute('href').split('/').slice(-2)[0]]),q('kd1').textContent,[...q('ktb').rows].map(r=>[r.cells[0].querySelector('b').textContent,r.cells[0].lastChild.textContent,r.cells[2].textContent,r.classList.contains('nx')]),q('kl').hidden?null:[q('kh2').textContent,[...q('kls').children].map(r=>[r.querySelector('b').textContent,r.querySelector('span').textContent,r.querySelector('em')?r.querySelector('em').textContent:'',r.querySelector('i').textContent]),q('klc').textContent,q('kln').textContent],q('ks1').textContent]}"
+    READ = "()=>{const q=i=>document.getElementById(i);return [['kbl','kbn','kby'].map(i=>q(i).textContent).concat([q('kbi').hidden?null:q('kbi').textContent,q('kbz').textContent,q('kbw2').textContent,q('knx').getAttribute('href').split('/').slice(-2)[0]]),q('kd1').textContent,[...q('ktb').rows].map(r=>[r.cells[0].querySelector('b').textContent,r.cells[0].lastChild.textContent,r.cells[2].textContent,r.classList.contains('nx')]),q('kl').hidden?null:[q('kh2').textContent+'｜'+q('kh3').textContent,[...q('kls').children].map(r=>[r.querySelector('b').textContent,r.querySelector('span').textContent,r.querySelector('em')?r.querySelector('em').textContent:'',r.querySelector('i').textContent]),q('klc').textContent,q('kln').textContent],q('ks1').textContent]}"
     def one(n, g, p, y, old, w, big, com):
         r, rows, t_, k, h, nx = kabe(p, y, old, w, big, com); chk(n, g[0], r); chk(n + ' 早見表', g[2], rows); chk(n + ' 手取りの棒', g[3], t_); chk(n + ' 週あと', g[1], k)
         chk(n + ' いまの時間', '週約' + h in g[4] if nx else '時給と52週で割った' in g[4], True)
     # 開いたときと、ファイルに直に書いた最初の答え
     r0 = await pg.evaluate(READ); one('開いたとき', r0, 'a', 1250, 0, 1200, 0, 0)
     for i, v in zip(('kbl', 'kbn', 'kby'), r0[0]): chk('書いてある答え ' + i, plain(re.search(r'id="%s"[^>]*>(.*?)</p>' % i, raw, re.S).group(1)), v)
+    chk('書いてある見出し', plain(re.search(r'id="kh2"[^>]*>(.*?)</h2>', raw, re.S).group(1)) + '｜' + plain(re.search(r'id="kh3"[^>]*>(.*?)</p>', raw, re.S).group(1)), r0[3][0])
     tb = re.search(r'<tbody id="ktb">(.*?)</tbody>', raw, re.S).group(1)
     chk('書いてある早見表', [plain(re.sub('<br>', '', x)) for x in re.findall(r'<td>((?:(?!<td>).)*?)</td></tr>', tb, re.S)], [x[2] for x in r0[2]])
     # ほかの立場の壁も、開く一覧表に金額が書いてある
