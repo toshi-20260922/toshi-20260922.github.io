@@ -154,7 +154,7 @@ def _names(start, end, tag):
     b = _top[i:_top.find(end, i)]
     if tag == 'a':
         return re.findall(r'<a href="/[^"#]+"[^>]*>([^<]*)</a>', b)
-    return [re.sub(r'<br>', '', x) for x in re.findall(r'<a href="/[^"#]+"[^>]*>(?:(?!</a>).)*?<%s>(.*?)</%s>' % (tag, tag), b, re.S)]
+    return [re.sub(r'<br>', '', x) for x in re.findall(r'<a href="/[^"#]+"[^>]*>(?:(?!</a>).)*?<%s(?: style="[^"]*")?>(.*?)</%s>' % (tag, tag), b, re.S)]
 _mi = re.search(r'id="list"', _top); _ti = re.search(r'id="tools"', _top)
 for _where, _st, _en, _tag, _want in [
     ('メニューの早見表一覧', '<button type="button">早見表一覧</button>', '</div></div>', 'a', True),
@@ -168,6 +168,23 @@ for _where, _st, _en, _tag, _want in [
         if not _want and '早見表' in _n:
             bad(os.path.join(SITE, 'index.html'), '計算ツールの一覧に早見表の名前', _where + ' ' + _n)
 
+# トップの早見表・計算ツールの名前を、開いた先のページの題名と同じ言葉にする(2026-12-25。「年収別の手取り早見表」を開くと「年収と手取りの早見表」だった)。
+# 「の」「と」とかぎかっこ、終わりの「早見表」「計算」の違いは数えない(一覧の見出しに種類を合わせる決まりが先)。
+_NZ = lambda x: re.sub(r'[のと「」『』【】・\s]', '', html_mod.unescape(re.sub(r'<br ?/?>|<wbr>|<[^>]+>', '', x)))
+_NAMAE_OK = {'簡易課税の消費税計算'}  # 題名の「簡易課税」と「納める消費税の計算」が離れているだけ
+for _m in re.finditer(r'<a\b[^>]*href="/([a-z0-9-]+)/[^"]*"[^>]*>(.*?)</a>', _top, re.S):
+    _q = re.search(r'</i><b>(.*?)</b>', _m.group(2), re.S) or re.search(r'loading="eager"><span[^>]*>(.*?)</span>', _m.group(2), re.S)
+    _n = _q.group(1) if _q else _m.group(2)
+    _t = re.sub(r'<br ?/?>|<wbr>|<[^>]+>', '', _n).strip()
+    if _t in _NAMAE_OK or not re.search(r'(早見表|計算|一覧|比較|逆算|区分|シミュレーション)$', _t) or '詳しく' in _t:
+        continue
+    _p = os.path.join(SITE, _m.group(1), 'index.html')
+    if not os.path.exists(_p):
+        continue
+    _w = _NZ(re.search(r'<title>(.*?)</title>', open(_p, encoding='utf-8').read(), re.S).group(1))
+    if re.sub(r'(早見表|計算)$', '', _NZ(_n)) not in _w:
+        bad(os.path.join(SITE, 'index.html'), 'トップの名前が開いた先の題名と違う', '%s → /%s/' % (_t, _m.group(1)))
+
 # 同じページはトップページの中で同じ名前にする(2026/11/22)。早見表の名前と計算の名前はそれぞれ1つまで。
 _all = {}
 for _st, _en, _tag in [('<button type="button">早見表一覧</button>', '</div></div>', 'a'), ('<button type="button">計算ツール</button>', '</div></div>', 'a'),
@@ -177,9 +194,9 @@ for _st, _en, _tag in [('<button type="button">早見表一覧</button>', '</div
     if _i < 0:
         continue
     _b = _top[_i:_top.find(_en, _i)]
-    _pat = r'<a href="(/[^"#]+)"[^>]*>([^<]*)</a>' if _tag == 'a' else r'<a href="(/[^"#]+)"[^>]*>(?:(?!</a>).)*?<%s>(.*?)</%s>' % (_tag, _tag)
+    _pat = r'<a href="(/[^"#]+)"[^>]*>([^<]*)</a>' if _tag == 'a' else r'<a href="(/[^"#]+)"[^>]*>(?:(?!</a>).)*?<%s(?: style="[^"]*")?>(.*?)</%s>' % (_tag, _tag)
     for _h, _n in re.findall(_pat, _b, re.S):
-        _all.setdefault(_h, set()).add(re.sub(r'<br>|\s', '', _n))
+        _all.setdefault(_h, set()).add(re.sub(r'<br>|<wbr>|\s', '', _n))  # <wbr> は改行してよい所の印で、名前の違いではない
 for _h, _ns in _all.items():
     for _grp in ([x for x in _ns if '早見表' in x], [x for x in _ns if '早見表' not in x]):
         if len(_grp) > 1:
