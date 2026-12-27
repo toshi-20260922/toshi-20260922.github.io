@@ -8,8 +8,8 @@ if(q.get('k')){O.textContent='検査中';(0,eval)(await(await fetch(B+'tools/gam
 let h=await(await fetch(B+'site/'+p+'/index.html')).text();
 h=h.replace(new RegExp('<scr'+'ipt id="tt-track">.*?</scr'+'ipt>','s'),'').replace(/(src|href)="\/(img|favicon|apple)/g,(m,a,b)=>a+'="'+B+'site/'+b).replace('</head>','<style>html{scrollbar-width:none}.fbar{display:none!important}</style></head>');
 const X=document.createElement('div');X.setAttribute('aria-hidden','true');X.style.cssText='display:flex;gap:10px';const N=+(q.get('n')||1),F0=+(q.get('f')||0),V=+(q.get('v')||970);let H=0;
-const all=[];for(let a=0;a<N;a++){const b=document.createElement('div');b.style.cssText='position:relative;overflow:hidden;flex:none;height:'+V+'px;width:'+w+'px';const i=document.createElement('iframe');i.style.cssText='position:absolute;left:0;width:'+w+'px;height:900px';b.append(i);X.append(b);all.push(i)}
-document.body.append(X);for(const i of all){const d=i.contentDocument;d.open();d.write(h);d.close()}
+const all=[];for(let a=0;a<N;a++){const b=document.createElement('div');b.style.cssText='position:relative;overflow:hidden;flex:none;height:'+V+'px;width:'+w+'px';const i=document.createElement('iframe');i.style.cssText='border:0;display:block;position:absolute;left:0;width:'+w+'px;height:900px';b.append(i);X.append(b);all.push(i)}
+const Z=document.createElement('div');document.body.append(Z);Z.attachShadow({mode:'closed'}).append(X);for(const i of all){const d=i.contentDocument;d.open();d.write(h);d.close()}
 await new Promise(k=>setTimeout(k,2200));
 let a=0;for(const i of all){const d=i.contentDocument;await d.fonts.ready;
 if(q.get('open'))d.querySelectorAll('details').forEach(x=>x.open=true);
