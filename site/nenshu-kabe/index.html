@@ -811,12 +811,12 @@ function kg(t){return t.replace(/<[^>]*>|[^<]+/g,function(x){return x.charAt(0)=
 /* 手取りの折れ線グラフ。横が年収(月収)、縦が手取り。金額は計算の部分の式だけから出す。
    c {x0,x1:横の範囲 F:その額の手取り K:折れる所 y:いまの額 nl:いまの字 v:扶養の上限(ここまで扶養内) w:扶養から外れる額 b:上限の手取りに戻る額 wl:壁の字 bl:戻る所の字 ls:減る額の字
    mk:ほかの印[[額,[字],必ず出すか]] st:目盛りのきざみ gt:手取りの目盛りのきざみ u:目盛りの字 cap:左上の字} */
-var IM="/nenshu-kabe/g-",GR=null;
+var IM="/nenshu-kabe/g-",GR=null,GRX=0;
 function tw(t,z){var w=0,i,c;for(i=0;i<t.length;i++){c=t.charCodeAt(i);w+=c>=48&&c<58?.59:c===44||c===46?.3:c===32?.25:c<256?.6:1}return w*z}
 function graph(c){var W=Math.max(300,dv.clientWidth||390),sp=W<700,H=sp?218:330,z=sp?1:1.22,L=sp?14:74,Rr=sp?12:74,Yb=H-(sp?27:36),k=(W-L-Rr)/(c.x1-c.x0),X=[],i,s="",P=function(x){return L+(x-c.x0)*k};
  for(i=c.x0;i<=c.x1+1e-9;i+=c.sx)X.push(i);c.K.forEach(function(x){if(x>c.x0&&x<c.x1)X.push(x)});X.push(Math.max(c.x0,Math.min(c.x1,c.y)));X.sort(function(a,b){return a-b});
  var T=X.map(c.F),lo=Math.min.apply(0,T),hi=Math.max.apply(0,T),t0=c.v===undefined?null:c.F(c.v),tl=t0===null?null:c.F(c.w),bp=sp?50:66,tp=sp?14:22,hd=sp?66:100,sc=(Yb-bp-tp)/(hi-lo);
- if(t0!==null)sc=Math.min(sc,(Yb-bp-hd)/(t0-lo));if(c.F(Math.max(c.x0,Math.min(c.x1,c.y)))-lo>.1)sc=Math.min(sc,(Yb-bp-(sp?46:68))/(c.F(Math.max(c.x0,Math.min(c.x1,c.y)))-lo));var Q=function(t){return Yb-bp-(t-lo)*sc},pt=X.map(function(x,j){return[P(x),Q(T[j])]}),B=[],LB=[],bad=0;
+ if(t0!==null)sc=Math.min(sc,(Yb-bp-hd)/(t0-lo));if(c.F(Math.max(c.x0,Math.min(c.x1,c.y)))-lo>.1)sc=Math.min(sc,(Yb-bp-(sp?46:68))/(c.F(Math.max(c.x0,Math.min(c.x1,c.y)))-lo));var Q=function(t){return Yb-bp-(t-lo)*sc},pt=X.map(function(x,j){return[P(x),Q(T[j])]}),B=[],LB=[],IB=[],bad=0;GRX=0;
  GR={k:k,W:W};
  function path(p){return p.map(function(a,j){return(j?"L":"M")+n1(a[0])+" "+n1(a[1])}).join("")}
  function part(a,b){return pt.filter(function(p,j){return X[j]>=a-1e-9&&X[j]<=b+1e-9})}
@@ -826,12 +826,14 @@ function graph(c){var W=Math.max(300,dv.clientWidth||390),sp=W<700,H=sp?218:330,
  /* 字。R は [字, 大きさ, 色] の行。C は置きたい所 [横, 縦(1行目の上), 寄せ] を良い順に。どこも空いていなければ A に近い空きを探し、離れたら細い線でつなぐ。must でない字は空きが無ければ出さない */
  function lead(r,A){var x=Math.max(r[0]+8,Math.min(r[2]-8,A[0])),y=A[1]>r[3]?r[3]:A[1]<r[1]?r[1]:(r[1]+r[3])/2;if(A[1]<=r[3]&&A[1]>=r[1])x=A[0]>r[2]?r[2]:r[0];return[x,y]}
  function cross(r,A){var g=lead(r,A),i,x,y;for(i=1;i<12;i++){x=g[0]+(A[0]-g[0])*i/12;y=g[1]+(A[1]-g[1])*i/12;if(LB.some(function(q){return x>q[0]-2&&x<q[2]+2&&y>q[1]-2&&y<q[3]+2}))return true}return false}
- function put(R,C,must,A){var h=0,w=0,best=null,bn=1e9,al=C[0][2];R.forEach(function(r){r[3]=r[1]*z;h+=r[3]*1.2;w=Math.max(w,tw(r[0],r[3]))});
+ /* 絵の上に細い線を通さない */
+ function nk(r,A){var g=lead(r,A),i,x,y;if(Math.hypot(g[0]-A[0],g[1]-A[1])<=18*z)return false;for(i=3;i<12;i++){x=g[0]+(A[0]-g[0])*i/12;y=g[1]+(A[1]-g[1])*i/12;if(IB.some(function(q){return x>q[0]&&x<q[2]&&y>q[1]&&y<q[3]}))return true}return false}
+ function put(R,C,must,A,N){var h=0,w=0,best=null,bn=1e9,al=C[0][2];R.forEach(function(r){r[3]=r[1]*z;h+=r[3]*1.2;w=Math.max(w,tw(r[0],r[3]))});
   function at(x,y){return[x-2,y+1,x+w+2,y+h-1]}
-  [6,0].some(function(gp){return (gp||must)&&C.some(function(q){var x=q[2]==="end"?q[0]-w:q[2]==="middle"?q[0]-w/2:q[0];x=Math.max(5,Math.min(W-5-w,x));var r=at(x,q[1]),n=hit(r,gp);if(n<bn){bn=n;best=[r,x,q[1]];al=q[2]}return !n})});
-  if(bn>0&&A){var X1,Y1,d,bd=1e9,u;for(u=0;u<(must?4:1)&&bn;u++)for(Y1=3;Y1<Yb-h;Y1+=u?2:4)for(X1=5;X1<=W-5-w;X1+=u?3:6){d=Math.hypot(Math.max(X1-A[0],0,A[0]-X1-w),Math.max(Y1-A[1],0,A[1]-Y1-h)*1.3);if(d<bd&&d<(u>1?1e3:60*z)&&!hit(at(X1,Y1),u?0:6)&&(u>2||!cross(at(X1,Y1),A))){bd=d;bn=0;best=[at(X1,Y1),X1,Y1]}}
+  [6,0].some(function(gp){return (gp||must)&&C.some(function(q){var x=q[2]==="end"?q[0]-w:q[2]==="middle"?q[0]-w/2:q[0];x=Math.max(5,Math.min(W-5-w,x));var r=at(x,q[1]),n=hit(r,gp)+(N&&nk(r,A)?300:0);if(n<bn){bn=n;best=[r,x,q[1]];al=q[2]}return !n})});
+  if(bn>0&&A){var X1,Y1,d,bd=1e9,u;for(u=0;u<(must?4:1)&&bn;u++)for(Y1=3;Y1<Yb-h;Y1+=u?2:4)for(X1=5;X1<=W-5-w;X1+=u?3:6){d=Math.hypot(Math.max(X1-A[0],0,A[0]-X1-w),Math.max(Y1-A[1],0,A[1]-Y1-h)*1.3);if(d<bd&&d<(u>1?1e3:60*z)&&!hit(at(X1,Y1),u?0:6)&&(u>2||!cross(at(X1,Y1),A))&&!(N&&u<3&&nk(at(X1,Y1),A))){bd=d;bn=0;best=[at(X1,Y1),X1,Y1]}}
    if(!bn)al="start"}
-  if(!best||bn>0&&!must)return false;if(A&&!bn){var g=lead(best[0],A);if(Math.hypot(g[0]-A[0],g[1]-A[1])>18*z&&!cross(best[0],A))s+='<path d="M'+n1(g[0]+(A[0]-g[0])*.25)+" "+n1(g[1]+(A[1]-g[1])*.25)+"L"+n1(A[0])+" "+n1(A[1])+'" stroke="'+R[0][2]+'" stroke-width="1"/>'}if(bn>0){bad++;(GR.why=GR.why||[]).push(R[0][0])}B.push(best[0]);LB.push(best[0]);var y=best[2];lab+=R.map(function(r){y+=r[3]*1.2;var ax=best[1]+(al==="end"?w-tw(r[0],r[3]):al==="middle"?(w-tw(r[0],r[3]))/2:0);return '<text x="'+n1(ax)+'" y="'+n1(y-r[3]*.24)+'" font-size="'+n1(r[3])+'" font-weight="700" fill="'+r[2]+'"'+(HL?' stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"':"")+">"+r[0]+"</text>"}).join("");return true}
+  if(!best||bn>0&&!must)return false;if(N&&nk(best[0],A))GRX=1;if(A&&!bn){var g=lead(best[0],A);if(Math.hypot(g[0]-A[0],g[1]-A[1])>18*z&&!cross(best[0],A)&&!(N&&nk(best[0],A)))s+='<path d="M'+n1(g[0]+(A[0]-g[0])*.25)+" "+n1(g[1]+(A[1]-g[1])*.25)+"L"+n1(A[0])+" "+n1(A[1])+'" stroke="'+R[0][2]+'" stroke-width="1"/>'}if(bn>0){bad++;(GR.why=GR.why||[]).push(R[0][0])}B.push(best[0]);LB.push(best[0]);var y=best[2];lab+=R.map(function(r){y+=r[3]*1.2;var ax=best[1]+(al==="end"?w-tw(r[0],r[3]):al==="middle"?(w-tw(r[0],r[3]))/2:0);return '<text x="'+n1(ax)+'" y="'+n1(y-r[3]*.24)+'" font-size="'+n1(r[3])+'" font-weight="700" fill="'+r[2]+'"'+(HL?' stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"':"")+">"+r[0]+"</text>"}).join("");return true}
  var HL=0,lab="",ink="#1f2a2a",gr="#007A72",or="#a63d08",dn=t0!==null&&tl<t0,g,x;
  /* 目盛り */
  for(g=Math.ceil(lo/c.gt)*c.gt;g<=hi;g+=c.gt)s+='<path d="M'+L+" "+n1(Q(g))+"H"+(W-Rr)+'" stroke="#cdd5dd" stroke-width="1"/>';
@@ -841,8 +843,8 @@ function graph(c){var W=Math.max(300,dv.clientWidth||390),sp=W<700,H=sp?218:330,
  var yx=Math.max(c.x0,Math.min(c.x1,c.y)),yt=c.F(yx),ph=sp?42:62,px=P(yx),py=Q(yt),ov=dn&&c.y>=c.w-1e-9,gh=sp?47:70;
  if(dn)s+='<path d="'+path(zp)+'" fill="none" stroke="#b8450c" stroke-width="'+(sp?3.5:4.5)+'" stroke-linejoin="round"/><path d="M'+n1(P(c.w))+" "+n1(Q(t0))+"V"+n1(Q(tl))+'" stroke="#b8450c" stroke-width="'+(sp?4:5)+'"/><path d="M'+n1(P(c.w)-(sp?6:8))+" "+n1(Q(tl)-(sp?8:11))+"h"+(sp?12:16)+"l-"+(sp?6:8)+" "+(sp?10:13)+'z" fill="#b8450c"/><path d="M'+n1(P(c.w))+" "+Yb+"H"+n1(P(c.b))+'" stroke="#b8450c" stroke-width="5"/><circle cx="'+n1(P(c.b))+'" cy="'+n1(Q(t0))+'" r="'+(sp?5:7)+'" fill="#fff" stroke="#007A72" stroke-width="3"/>';
  /* 壁と人の絵 */
- if(dn){var kh=ov?gh*.62:gh,kw=ov?kh*162/130:kh*.72,kx=P(c.w)+(ov?-kw*.45:-2);s+='<image href="'+IM+"kabe"+(ov?1:0)+'.webp" x="'+n1(kx)+'" y="'+n1(Q(t0)-kh+3)+'" width="'+n1(kw)+'" height="'+n1(kh)+'"/>';B.push([kx,Q(t0)-kh+3,kx+kw,Q(t0)+3])}
- var pw=ph*.38,hx=Math.max(1,px-pw/2-(dn&&!ov&&P(c.w)-px<pw/2?pw/2-(P(c.w)-px):0));s+='<image href="'+IM+"hito"+(Math.floor(c.y/c.sx/2)%2)+'.webp" x="'+n1(hx)+'" y="'+n1(py-ph+2)+'" width="'+n1(pw)+'" height="'+ph+'"/><circle cx="'+n1(px)+'" cy="'+n1(py)+'" r="'+(sp?4.5:6)+'" fill="'+ink+'" stroke="#fff" stroke-width="1.5"/>';B.push([hx,py-ph+2,hx+pw,py+5]);
+ if(dn){var kh=ov?gh*.62:gh,kw=ov?kh*162/130:kh*.72,kx=P(c.w)+(ov?-kw*.45:-2);s+='<image href="'+IM+"kabe"+(ov?1:0)+'.webp" x="'+n1(kx)+'" y="'+n1(Q(t0)-kh+3)+'" width="'+n1(kw)+'" height="'+n1(kh)+'"/>';IB.push([kx,Q(t0)-kh+3,kx+kw,Q(t0)+3]);B.push(IB[0])}
+ var pw=ph*.38,hx=Math.max(1,px-pw/2-(dn&&!ov&&P(c.w)-px<pw/2?pw/2-(P(c.w)-px):0));s+='<image href="'+IM+"hito"+(Math.floor(c.y/c.sx/2)%2)+'.webp" x="'+n1(hx)+'" y="'+n1(py-ph+2)+'" width="'+n1(pw)+'" height="'+ph+'"/><circle cx="'+n1(px)+'" cy="'+n1(py)+'" r="'+(sp?4.5:6)+'" fill="'+ink+'" stroke="#fff" stroke-width="1.5"/>';IB.push([hx,py-ph+2,hx+pw,py+5]);B.push([hx,py-ph+2,hx+pw,py+5]);
  /* いまの額 */
  var lw=tw(c.nl,16*z)+20*z,lx=Math.max(4,Math.min(W-4-lw,px-lw/2)),ly=Yb+3;s+='<g><path d="M'+n1(Math.max(lx+8,Math.min(lx+lw-8,px)))+" "+(Yb-3)+'l6 8h-12z" fill="'+ink+'"/><rect x="'+n1(lx)+'" y="'+ly+'" width="'+n1(lw)+'" height="'+n1(sp?22:28)+'" rx="'+(sp?11:14)+'" fill="'+ink+'"/><text x="'+n1(lx+10*z)+'" y="'+n1(ly+(sp?16.500:21))+'" font-size="'+n1(16*z)+'" font-weight="700" fill="#fff">'+c.nl+"</text></g>";B.push([lx-3,ly,lx+lw+3,H]);
  if(sp)put([[c.cap,14,ink]],[[6,2]],1);else put([[c.cap,14,ink]],[[L,7]],1);
@@ -852,14 +854,14 @@ function graph(c){var W=Math.max(300,dv.clientWidth||390),sp=W<700,H=sp?218:330,
  if(dn){  var wt=y0-kh-(c.wl.length>1?37:20)*z;
   HL=1;put(c.wl,[[vx+16*z,wt,"end"],[vx+32*z,wt,"end"],[vx+48*z,wt,"end"],[hx-4,y0-kh,"end"],[vx+36*z,wt,"middle"],[vx+34*z,y0-kh]],1,[vx+4,y0-kh+4]);HL=0;
   put([[c.ls,20,or]],[[vx+9,y1+3],[vx-9,y1-8*z,"end"],[vx-9,y1+4,"end"],[vx+9,y1+9*z],[vx-9,y1+14*z,"end"]],1,[vx,y1]);
-  put(c.bl,[[bx+9*z,y0+4*z],[bx+9*z,y0+12*z],[bx+9*z,y0+22*z],[bx+8*z,y0-50*z,"end"],[bx+2*z,y0-54*z,"end"],[bx-4*z,y0-46*z,"end"]],1,[bx,y0])}
+  put(c.bl,[[bx+9*z,y0+4*z],[bx+9*z,y0+12*z],[bx+9*z,y0+22*z],[bx+8*z,y0-50*z,"end"],[bx+2*z,y0-54*z,"end"],[bx-4*z,y0-46*z,"end"]],1,[bx,y0],1)}
  c.mk.forEach(function(m){if(m[0]<c.x0||m[0]>c.x1)return;var x=P(m[0]),y=Q(c.F(m[0])),h=m[1].length*18*z;
   var C=[];[6,14,24,36,50].forEach(function(d){C.push([x+4,y+d,"start"],[x,y+d,"middle"],[x+4,y+d,"end"])});[8,16,28,44].forEach(function(d){C.push([x-6,y-d-h,"end"],[x-20*z,y-d-h,"end"],[x,y-d-h,"middle"])});
   C.forEach(function(q){q[2]=m[3]||q[2]});if(put(m[1].map(function(t,j){return[t,j?14:15,ink]}),C,m[2],[x,y])||m[1].length>1&&["で加入",""].some(function(t){t=m[1][0].replace(/から$/,t);var w1=tw(t,15*z)+10;return put([[t,15,ink]],[[x-6,y-22*z,"end"],[x-6,y-30*z,"end"],[x-6,y-38*z,"end"]].filter(function(q){return !hit([q[0]-w1,q[1]-6,q[0],q[1]+22*z])}).concat([[0,-999,"start"]]),0)}))s+='<circle cx="'+n1(x)+'" cy="'+n1(y)+'" r="'+(sp?4:5.5)+'" fill="#fff" stroke="'+ink+'" stroke-width="2"/>'});
  /* 横の目盛りの字と、縦の目盛りの字。ほかの字に重なる所は出さない */
  for(x=Math.ceil(c.x0/c.st)*c.st;x<=c.x1;x+=c.st)if(put([[c.u(x),14,ink]],[[P(x),Yb+5,"middle"]]))s+='<path d="M'+n1(P(x))+" "+Yb+'v5" stroke="#4b5661" stroke-width="1.5"/>';
  for(g=Math.ceil(lo/c.gt)*c.gt;g<=hi;g+=c.gt)put([[c.u(g),14,"#445453"]],sp?[[W-8,Q(g),"end"],[W-8,Q(g)-17,"end"]]:[[L-8,Q(g)-9,"end"]]);
- GR.bad=bad;GR.B=B;q("kbg").setAttribute("viewBox","0 0 "+W+" "+H);q("kbg").innerHTML=s+lab}
+ GR.bad=bad;GR.x=GRX;GR.B=B;q("kbg").setAttribute("viewBox","0 0 "+W+" "+H);q("kbg").innerHTML=s+lab}
 /* 横の棒。壁の手前と超えた後の手取りを、0円からの長さで並べる */
 function bars(R){var mx=Math.max.apply(0,R.map(function(r){return r.t}));q("kls").innerHTML=R.map(function(r){return '<li class="'+r.c+'"><p><b>'+r.l+"</b><span>"+r.s+"</span>"+(r.d?"<em>"+r.d+"</em>":"")+'</p><div class="bt"><i style="width:'+(r.t/mx*100).toFixed(1)+'%">手取り'+r.v+"</i></div></li>"}).join("")}
 
