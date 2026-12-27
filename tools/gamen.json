@@ -2,7 +2,7 @@
  "_": "画面の検査の決まり。haba は全ページを開く幅。yomeru は読めない字を0件必須で数えるページ(直し終えたら足す。''はトップ)。haba_yomeru はそのページで足す幅。gyou は行の折れ方も数えるページと幅。base は公開中の版の枝で、これと違うページだけを検査する。",
  "base": "origin/taxtable",
  "haba": [360, 390, 414, 1280],
- "yomeru": [""],
+ "yomeru": ["", "koyohoken"],
  "haba_yomeru": [360, 375, 390, 430, 1240, 1280],
  "gyou": ["kyuyo-meisai"],
  "haba_gyou": [375, 390, 1280]

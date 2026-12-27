@@ -91,11 +91,6 @@
    "前の年": 7,
    "要る": 1
   },
-  "koyohoken/index.html": {
-   "きまり": 5,
-   "前の年": 1,
-   "要る": 1
-  },
   "kyuyo-meisai/index.html": {
    "体言止めの直後の句点": 5,
    "助詞やテ形で切れた文": 2
@@ -441,6 +436,7 @@
   }
  },
  "zero": [
-  "index.html"
+  "index.html",
+  "koyohoken/index.html"
  ]
 }
