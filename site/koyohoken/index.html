@@ -151,9 +151,9 @@ body{overflow-x:clip}
 .top.kv{padding-top:30px;padding-bottom:24px;margin-bottom:0;background:#1f2a2a}.kv-in{display:flex;align-items:center;gap:24px}.kv-tx{flex:1;min-width:0}.top.kv .pic{float:none;margin:0;flex:none}.top.kv .pic svg{width:96px;height:96px}.top.kv .upd{font-size:14px;margin:0 0 10px}.top.kv h1{font-weight:700;line-height:1.5;padding-bottom:18px;font-size:31px}.top.kv h1 .h1b{display:block;color:#e0b15a;font-size:24px}
 @media(max-width:640px){.kv-in{align-items:flex-start;gap:10px}.top.kv{padding-top:20px;padding-bottom:18px}.top.kv .pic svg{width:50px;height:50px}.top.kv h1{font-size:22px;padding-bottom:14px}.top.kv h1 .h1b{font-size:18px}}
 .hd nav a{font-size:14px}.lgt small,.fbar a.k small,.share a,.src,.auth-h,.auth-r,footer,.fsb,.top .upd{font-size:14px!important}.close p,.auth p{font-size:16px}.auth .auth-h,.auth .auth-r{font-size:14px}.sum .in label{font-size:16px}.sum ul{font-size:16px}.seg3 button,.seg button{font-size:15px;min-height:46px}
-.k1{margin:18px 0 22px;border:2px solid #007A72;border-radius:12px;overflow:hidden;background:#fff}.k1 p{margin:0}
+.k1{margin:18px 0 22px;border:2px solid #007A72;border-radius:12px;overflow:hidden;background:#007A72}.k1 p{margin:0}
 .k1-h{background:#007A72;color:#fff;text-align:center;padding:12px 10px 14px;font-weight:700;font-size:18px;line-height:1.5}.k1-h b{display:block;color:#fff;font-size:40px;line-height:1.25;font-variant-numeric:tabular-nums}.k1-h b i{font-style:normal;font-size:20px;margin:0 4px}.k1-h small{display:block;font-size:16px;font-weight:500}
-.k1-i{padding:14px 14px 16px}.k1-l{font-size:15px;font-weight:700;line-height:1.5;margin:0 0 6px!important}
+.k1-i{padding:14px 14px 16px;background:#fff}.k1-l{font-size:15px;font-weight:700;line-height:1.5;margin:0 0 6px!important}
 .lt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.lt button,.cp button{font-family:inherit;font-size:15px;font-weight:700;line-height:1.35;color:#1f2a2a;background:#fff;border:1.5px solid #7d9392;border-radius:8px;padding:6px 2px;min-height:44px;cursor:pointer}.lt button.on,.cp button.on{color:#fff;background:#007A72;border-color:#007A72}
 .cp{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 16px}
 .br{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px 8px;align-items:center;margin:0 0 10px}.br>b{font-size:16px}.br div{display:flex;height:58px}.br span{display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;font-size:14px;line-height:1.35;font-weight:700;white-space:nowrap;min-width:0;overflow:hidden}.br span b{font-size:18px;font-variant-numeric:tabular-nums}.br .a{background:#007A72;border-radius:6px 0 0 6px}.br .b{background:#a3560a;border-radius:0 6px 6px 0}.br .c{background:#4a5a59;border-radius:6px}
@@ -256,8 +256,8 @@ p,li,h2,h3{text-wrap:pretty}.note,.sum li{word-break:normal}.t4 th,.t4 td.l{whit
   <div class="amt ka"><div><small>会社全体の会社負担（1年分）</small><b id="o-ky">153,000<i>円</i></b><em id="o-kn">月給30万円の従業員が5人の場合</em></div></div>
  </div>
  <ul>
-  <li id="o-rate">一般の事業の料率は、<span class="nw">会社1,000分の8.5・</span><span class="nw">本人1,000分の5</span>です</li>
-  <li id="o-old">令和7年度の料率では、<span class="nw">会社負担は2,700円・</span><span class="nw">本人負担は1,650円</span>でした</li>
+  <li id="o-rate">一般の事業の料率は、<span class="nw">会社1,000分の8.5・</span><span class="nw">本人1,000分の5です</span></li>
+  <li id="o-old">令和7年度の料率では、<span class="nw">会社負担は2,700円・</span><span class="nw">本人負担は1,650円でした</span></li>
   <li>年間の額は、同じ給料が12か月続いた場合の金額です。賞与は含めていません。</li>
  </ul>
 </div>
@@ -484,9 +484,9 @@ p,li,h2,h3{text-wrap:pretty}.note,.sum li{word-break:normal}.t4 th,.t4 td.l{whit
   $("o-me").innerHTML=yen(a);$("o-co").innerHTML=yen(b);$("o-all").innerHTML=yen(a+b);
   $("o-year").textContent="年間 約"+(Math.round((a+b)*12/1000)/10)+"万円";
   $("o-ky").innerHTML=yen(Math.floor(w*12*n*x[2]/10000));$("o-kn").textContent="月給"+man(w)+"の従業員が"+n+"人の場合";
-  $("o-rate").innerHTML=x[0]+"の料率は、"+nw("会社1,000分の"+pm(x[2])+"・")+nw("本人1,000分の"+pm(x[1]))+"です";
+  $("o-rate").innerHTML=x[0]+"の料率は、"+nw("会社1,000分の"+pm(x[2])+"・")+nw("本人1,000分の"+pm(x[1])+"です");
   $("o-rme").textContent=pc(x[1]);$("o-rco").textContent=pc(x[2]);$("o-rk").textContent=x[0];
-  $("o-old").innerHTML="令和7年度の料率では、"+nw("会社負担は"+f(co(w,x[4]))+"円・")+nw("本人負担は"+f(me(w,x[3]))+"円")+"でした";
+  $("o-old").innerHTML="令和7年度の料率では、"+nw("会社負担は"+f(co(w,x[4]))+"円・")+nw("本人負担は"+f(me(w,x[3]))+"円でした");
   $("t-cap").textContent=x[0]+"の1か月分（単位は円）";$("nin-cap").textContent=x[0]+"の1年分（単位は円・賞与なし）";
   $("mini-h").innerHTML="よく見る月給の早見表<span class=\"nw\">（"+LAB[t]+"・令和8年度）</span>";
   $("ky3").setAttribute("data-t",t);
