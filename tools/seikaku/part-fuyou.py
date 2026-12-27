@@ -1,6 +1,7 @@
 # /part-fuyou/ パートの扶養の計算。従業員の月収と通勤手当から、扶養の上限まであといくらか・月収ごとの早見表・超えたときの手取りの差を出す(2026-12-25 mk7。年収の壁のページと同じ見た目と順番)。
 # ページの前提:手取り=月収−(年の保険料と税金)を12で割って1円未満を切り捨てた額。賞与なし・12か月同じ月収。扶養の判定と保険料には通勤手当も足し、税金には入れない。
-#  勤め先の社会保険は、従業員51人以上なら週20時間・50人以下なら週30時間から。それより短い時間で年130万円以上になると、国民健康保険(東京23区)と国民年金。
+#  勤め先の社会保険は、従業員51人以上なら週20時間・50人以下なら週30時間から。それより短い時間で年130万円以上になると、国民健康保険(東京23区)。国民年金に新しく加入するのは夫や妻の扶養に入っていた人だけ(前提の表と原本は nenshu-kabe.py)。
+# 2026-12-27 に直した誤り:年収の壁のページで「家族の扶養」を選んで進むと、扶養から外れたときに国民年金も新しく払う計算になっていた。
 #  東京都中央区「国民健康保険料の計算方法」 https://www.city.chuo.lg.jp/a0024/kurashi/hokennenkin/kokuho/kokuhonitsuite/noufu/hokenryo.html
 # 2026-12-25 に直した誤り:通勤手当を足さずに「扶養内です」と出していた。
 # 照らすもの:答えの欄・早見表の全部の列・手取りの棒・会社の保険料・年収の壁から引き継いだ数字・開く欄の表と文・出典の行き先
@@ -68,21 +69,22 @@ def gensho(w, old, big, com):
     if k not in _G:
         T = 20 if big else 30; Y20 = w * 52 * T; E = Y20 + 12 * com <= 130 * M; lm = -(-Y20 // 12) - 1 if E else UE - com; t = tuki(12 * lm, w, old, big, com); Yo = 12 * (lm + 1)
         lo = [m for m in range(lm + 1, 200000) if tuki(12 * m, w, old, big, com) < t]
-        _G[k] = (E, lm, t, Yo, t - tuki(Yo, w, old, big, com), shaho(lm + 1 + com, old == 1)[1] if E else 0, max(lo) + 1 if lo else lm + 1, Yo)
+        _G[k] = (E, lm, t, Yo, t - tuki(Yo, w, old, big, com), shaho(lm + 1 + com, kaigo(old))[1] if E else 0, max(lo) + 1 if lo else lm + 1, Yo)
     return _G[k]
 def en(v): return f(v) + '円'
 def hj(q): return ('%d時間' % (q // 4) if q >= 4 else '') + ('%d分' % (q % 4 * 15) if q % 4 or q < 4 else '')
-def kotae(Y, w, old, big, com, p='a'):
+def kotae(Y, w, o4, big, com, p='a', nk=0):
+    old = ('haigu', 50 if o4 else 30, False) if p == 'a' else ('kazoku', 50 if o4 else 30, not nk); C = p == 'c'; HK = '国民健康保険と国民年金' if nenkin(old, 'K') > nenkin(old, 'F') else '国民健康保険'
     E, lm, t0, Yo, dn, co, bk, v20 = gensho(w, old, big, com); T = 20 if big else 30; m = -(-Y // 12); s = hok(Y, w, big, com); nin = '51人以上' if big else '50人以下'
     e4 = F(Y * 4, w * 52); q = int(e4 + F(1, 2)); q = T * 4 - 1 if e4 < T * 4 <= q else q
     mx = max([0] + [i for i in range(1, T * 4) if int(F(w * i * 52, 4) + F(1, 2)) + 12 * com < 130 * M])
     tasu = '給与と通勤手当の合計は月%sです。' % en(m + com) if com else ''
     if s == 'F':
         d = (-(-v20 // 12) if E else lm) - m; r = ['週%d時間（月収%s）まで' % (T, en(-(-v20 // 12))) if E else '社会保険の扶養の月収上限まで', 'あと' + en(d) if d > 0 else 'ちょうど上限',
-            (tasu or ('' if E else '上限は月%sです。' % en(UE))) + ('週%d時間に達すると勤め先の社会保険に加入し、' % T if E else ('上限の月%sを' % en(UE) if com else '') + '超えると国民健康保険と国民年金に加入し、') + ('手取りが月%sほど減ります。' % en(h100(dn)) if dn > 0 and h100(dn) else '手取りはほとんど変わりません。') + ('会社の社会保険料は月%sほど増えます。' % en(h100(co)) if E else '会社の社会保険料は増えません。')]
+            (tasu or ('' if E else '上限は月%sです。' % en(UE))) + ('週%d時間に達すると勤め先の社会保険に加入し、' % T if E else ('上限の月%sを' % en(UE) if com else '') + '超えると%sに加入し、' % HK) + ('手取りが月%sほど減ります。' % en(h100(dn)) if dn > 0 and h100(dn) else '手取りが月%sほど増えます。' % en(h100(dn)) if h100(dn) else '手取りはほとんど変わりません。') + ('国民年金の保険料は払わなくなります。' if E and nenkin(old, 'F') else '') + ('会社の社会保険料は月%sほど増えます。' % en(h100(co)) if E else '会社の社会保険料は増えません。')]
         c = max(0, (T * 4 - 1 if E else mx) - q); k = '週にあと' + hj(c) if c else 'いまが上限です'
     elif s == 'K':
-        g = tuki(Y, w, old, big, com) - t0; r = ['上限の月%sを%s超えています' % (en(UE), en(m + com - UE)), '扶養から外れます', tasu + '国民健康保険と国民年金に加入します。手取りは扶養の上限で働く人' + ('とほぼ同じです。' if abs(g) < 500 else 'より月%s%sなります。' % (en(h100(g)), '少なく' if g < 0 else '多く'))]
+        g = tuki(Y, w, old, big, com) - t0; r = ['上限の月%sを%s超えています' % (en(UE), en(m + com - UE)), '扶養から外れます', tasu + HK + 'に加入します。手取りは扶養の上限で働く人' + ('とほぼ同じです。' if abs(g) < 500 else 'より月%s%sなります。' % (en(h100(g)), '少なく' if g < 0 else '多く'))]
         k = '週%s減らせば扶養内です' % hj(max(1, q - mx)) if mx else '週約' + hj(q)
     else: r = ['月収にかかわらず', '社会保険に加入', '従業員%sの会社では週%d時間以上働く人が勤め先の社会保険に加入します。' % (nin, T)]; k = '週約' + hj(q)
     # 早見表
@@ -93,33 +95,36 @@ def kotae(Y, w, old, big, com, p='a'):
     hit = [y for y in X if -(-y // 12) == m]
     if hit: z = X.pop(hit[-1] if v20 not in hit or not E else v20); X[Y] = [z[0], z[1] or 'いま']
     else: X[Y] = [en(m), 'いま']
-    NA = {'F': '扶養内', 'K': '扶養外 国保と年金', 'E': '勤め先の社会保険'}
+    NA = {'F': '扶養内', 'K': '扶養外 国保と年金' if HK.endswith('年金') else '扶養外 国保', 'E': '勤め先の社会保険'}
     tb = [[X[y][0] + X[y][1], NA[hok(y, w, big, com)], en(tuki(y, w, old, big, com)), ('%d万円' % h if h else '0円') if (h := hai(y) if p == 'a' else 38 if y <= 136 * M else 0) or 1 else '', y == Y] for y in sorted(X)]
     # 手取りの棒
-    kj = 12 * (169 * M // 12); B = [(12 * lm, '月' + en(lm), '扶養の上限', 'g'), (Yo, '月' + en(lm + 1), '週%d時間' % T if E else '扶養から外れる', 'r'), (12 * bk, '月' + en(bk), '扶養の上限と同じ手取り', 'g')]
+    kj = 12 * (169 * M // 12); B = [(12 * lm, '月' + en(lm), '扶養の上限', 'g'), (Yo, '月' + en(lm + 1), '週%d時間' % T if E else '扶養から外れる', 'r'), (12 * bk, '月' + en(bk), '扶養の上限と同じ手取り', 'g')]; HERU = h100(dn) > 0 and dn > 0; B = B[:3 if HERU else 2]
     if p == 'a': B.append((kj, '月140,833円', '満額控除の上限', 'g'))
-    if s != 'F' and Yo < Y <= 230 * M and Y not in (12 * bk, kj) and True: B.append((Y, 'いま月' + en(m), '', 'w'))
+    if s != 'F' and Yo < Y <= 230 * M and Y != kj and (Y != 12 * bk or not HERU): B.append((Y, 'いま月' + en(m), '', 'w'))
     B.sort(key=lambda x: x[0]); bb = []
     for y, l, n, c in B:
-        t = tuki(y, w, old, big, com); g = t - t0; bb.append([l, n, ('−' if g < 0 else '＋') * (h100(g) > 0) + ('' if h100(g) else '±') + en(h100(g)) if c != 'g' or (y == kj and h100(g)) else '', '手取り月' + en(t)])
+        t = tuki(y, w, old, big, com); g = t - t0; bb.append([l, n, ('−' if g < 0 else '＋') * (h100(g) > 0) + ('' if h100(g) else '±') + en(h100(g)) if c != 'g' or (p == 'a' and y == kj and h100(g)) else '', '手取り月' + en(t)])
     ky = '会社の社会保険料は' + ('月%s増えます。' % en(int(co)) if co else '増えません。')
-    zen = '＋と−は、扶養の上限の手取りとの差額です。時給%s・%s・賞与なし・東京都の保険料で計算しています。' % (en(w), '40〜59歳' if old else '40歳未満') + '週20時間以上働く人の手取りは、雇用保険料も引いた金額です。' + ('社会保険の扶養は月%sの通勤手当を含めて判定しています。' % en(com) if com else '')
+    zen = '＋と−は、扶養の上限の手取りとの差額です。時給%s・%s・賞与なし・東京都の保険料で計算しています。' % (en(w), '40〜59歳' if o4 else '40歳未満') + '週20時間以上働く人の手取りは、雇用保険料も引いた金額です。' + ('社会保険の扶養は月%sの通勤手当を含めて判定しています。' % en(com) if com else '') + ('国民年金は扶養に関係なく20歳から加入します。' + ('この計算では、勤め先の社会保険に加入するまで年%s円の保険料を引いています。' % f(12 * 17920) if nk else 'この計算では、国民年金の保険料を引いていません。') if C else '')
     # 結論の見出し。戻る月収を1,000円単位に切り上げる。家族の控除額が扶養の上限のときより減るなら、戻る月収だけを言う
     X = -(-bk // 1000); a, b = divmod(X, 10); Xs = '%d万%s円' % (a, '%d千' % b if b else ''); kz = lambda y: hai(y) if p == 'a' else 38 if y <= 136 * M else 0; al = kz(X * 12000) < kz(12 * lm); kado = '週%d時間以上' % T if E else '130万円の壁を超え'
     hd1 = ('週%d時間以上' % T if E else '130万円の壁') + 'で減った手取りが元に戻るのは月収%sから' % Xs if al else ('労働時間を' if E else '') + kado + ('にするなら' if E else 'るなら') + '月収%s以上で働いてもらう' % Xs
-    hd2 = ('週%d時間に達すると勤め先の社会保険に加入するため、' % T if E else '月%sを超えた従業員は国民健康保険と国民年金の保険料を自分で払うため、' % en(lm)) + '手取りは月%sほど減ります。扶養の上限と同じ手取りに戻るのは月収%s%sです。月収%s以上なら、扶養内で働くより手取りが増えます。' % (en(h100(dn)), en(bk), '（通勤手当を除く）' if com else '', Xs) + (('夫や妻が受ける控除額は、年収169万円（月140,833円）を超えると減ります。' if p == 'a' else '家族が受ける扶養控除は、年収136万円（月113,333円）を超えるとなくなります。') if al else '')
-    if dn <= 50 or bk <= lm + 1: print('手取りが減らない条件', w, old, big, com)
-    return r + [k, '時給' + en(w), '従業員%sの会社・時給%s' % (nin, en(w))], tb, [bb, ky, zen, hd1, hd2]
+    hd2 = ('週%d時間に達すると勤め先の社会保険に加入するため、' % T if E else '月%sを超えた従業員は%sの保険料を自分で払うため、' % (en(lm), HK)) + '手取りは月%sほど減ります。扶養の上限と同じ手取りに戻るのは月収%s%sです。月収%s以上なら、扶養内で働くより手取りが増えます。' % (en(h100(dn)), en(bk), '（通勤手当を除く）' if com else '', Xs) + (('夫や妻が受ける控除額は、年収169万円（月140,833円）を超えると減ります。' if p == 'a' else '家族が受ける扶養控除は、年収136万円（月113,333円）を超えるとなくなります。') if al else '')
+    if not HERU: assert E and nk; hd1 = '週%d時間以上にしても従業員の手取りは減りません' % T; hd2 = '週%d時間に達すると勤め先の社会保険に加入します。国民年金の保険料を払わなくなるため、手取りは%s' % (T, '月%sほど増えます。' % en(h100(dn)) if h100(dn) else 'ほとんど変わりません。')
+    # 引かれる金額の内訳(年)
+    mm = (Y + 12 * com) // 12; k_ = kaigo(old); ho = 12 * shaho(mm, k_)[0] if s == 'E' else kokuho(rates.kyuyo_r8(Y), k_) if s == 'K' else 0; ne = nenkin(old, s); ko = 12 * half(F(mm * 5, 1000)) if F(Y, 52 * w) >= 20 else 0; i_, j_ = zeikin(Y, ho + ne + ko, old)
+    ut = [['年収（月収の12か月分）', en(Y)], ['健康保険・厚生年金の保険料' if s == 'E' else HK + 'の保険料' if s == 'K' else '健康保険料（扶養内）' if C else '社会保険料（扶養内）', en(ho + (0 if C else ne))]] + ([['国民年金の保険料', en(ne)]] if C else []) + [['雇用保険料', en(ko)], ['所得税', en(i_)], ['住民税（翌年度に払う分）', en(j_)], ['手取り（年）', en(Y - ho - ne - ko - i_ - j_)], ['手取り（月）', en(tuki(Y, w, old, big, com))]]
+    return r + [k, '時給' + en(w), '従業員%sの会社・時給%s' % (nin, en(w)) + ('・国民年金' + ('あり' if nk else 'なし') if C else '')], tb, [bb, ky, zen, hd1, hd2], ut
 def plain(x): return html.unescape(re.sub(r'<[^>]+>', '', x))
 async def body(pg):
     raw = open(os.path.join(D, '..', '..', 'site', 'part-fuyou', 'index.html'), encoding='utf-8').read(); C = [0, 0]; tx = plain(re.sub(r'<(script|style).*?</\1>', '', raw, flags=re.S))
     def chk(name, got, want):
         C[0] += 1
         if got != want: C[1] += 1; print('合わない', name, '画面', got, '計算', want)
-    READ = "()=>{const q=i=>document.getElementById(i),t=i=>q(i).textContent;return [['kbl','kbn','kby','kd1','kbw2','kbz'].map(t),[...q('ktb').rows].map(r=>[...r.cells].map(c=>c.textContent).concat([r.classList.contains('nx')])),[[...q('kls').children].map(r=>[r.querySelector('b').textContent,r.querySelector('span').textContent,r.querySelector('em')?r.querySelector('em').textContent:'',r.querySelector('i').textContent]),t('klc'),t('kln'),t('kh2'),t('kh3')]]}"
+    READ = "()=>{const q=i=>document.getElementById(i),t=i=>q(i).textContent;return [['kbl','kbn','kby','kd1','kbw2','kbz'].map(t),[...q('ktb').rows].map(r=>[...r.cells].map(c=>c.textContent).concat([r.classList.contains('nx')])),[[...q('kls').children].map(r=>[r.querySelector('b').textContent,r.querySelector('span').textContent,r.querySelector('em')?r.querySelector('em').textContent:'',r.querySelector('i').textContent]),t('klc'),t('kln'),t('kh2'),t('kh3')],[...q('kut').rows].map(r=>[...r.cells].map(c=>c.textContent)),q('knen').hidden]}"
     def one(n, g, *a):
         k = kotae(*a)
-        for x, y, z in zip(('答え', '早見表', '手取りの棒'), g, k): chk(n + ' ' + x, y, z)
+        for x, y, z in zip(('答え', '早見表', '手取りの棒', '引かれる金額'), g, k): chk(n + ' ' + x, y, z)
     r0 = await pg.evaluate(READ); one('開いたとき', r0, 104000 * 12, 1200, 0, 0, 0)
     for i, v in zip(('kbl', 'kbn', 'kby', 'kd1'), r0[0]): chk('書いてある答え ' + i, plain(re.search(r'id="%s"[^>]*>(.*?)</(?:p|b)>' % i if i != 'kby' else r'id="kby"[^>]*>(.*?)</p>', raw, re.S).group(1)), v)
     for i, v in (('kh2', r0[2][3]), ('kh3', r0[2][4])): chk('書いてある見出し ' + i, plain(re.search(r'id="%s"[^>]*>(.*?)</(?:h2|p)>' % i, raw, re.S).group(1)), v)
@@ -133,6 +138,15 @@ async def body(pg):
         for j in range(4):
             old, big = j % 2, j // 2; w = (1000, 1090, 1177, 1200, 1231, 1500, 1800, 2400)[(i * 3 + j) % 8]; com = (0, 4100, 10000, 5000)[(i + j) % 4]
             one('月収%d 年齢%d 時給%d 人数%d 通勤%d' % (m, old, w, big, com), await pg.evaluate(SET, [m, old, w, big, com]), m * 12, w, old, big, com)
+    # 年収の壁のページで「家族の扶養」を選んで進んだとき。引き継いだ所で開き直したのと同じ形にして照らす
+    chk('国民年金の欄は出ない', r0[4], True)
+    await pg.evaluate("h=>{history.replaceState(null,'',h);[...document.scripts].filter(x=>x.textContent.includes('KABE')).forEach(x=>{const e=document.createElement('script');e.textContent=x.textContent;document.body.appendChild(e)})}", '#p=c&y=125&b=0&w=1200&c=0&o=0&n=0')
+    g = await pg.evaluate(READ); one('引き継いで開いたとき', g, 125 * M, 1200, 0, 0, 0, 'c', 0); chk('国民年金の欄が出る', g[4], False)
+    SETC = SET.replace('([m,o,w,b,c])=>', '([m,o,w,b,c,n])=>').replace(';return (', ";document.querySelector('#s-nen [data-v=\"'+n+'\"]').click();return (")
+    for i, m in enumerate(ms):
+        for j in range(i % 2, 8, 2):
+            old, big, nk = j % 2, j // 2 % 2, j // 4; w = (1000, 1090, 1177, 1200, 1231, 1500, 1800, 2400)[(i * 3 + j) % 8]; com = (0, 4100, 10000, 5000)[(i + j) % 4]
+            one('家族 月収%d 年齢%d 時給%d 人数%d 通勤%d 国民年金%d' % (m, old, w, big, com, nk), await pg.evaluate(SETC, [m, old, w, big, com, nk]), m * 12, w, old, big, com, 'c', nk)
     # 年収の壁のページから引き継いだときに、同じ立場になるか(年収と月収の境目)
     for y in (1249, 1299, 1300, 1301, 1359, 1360, 1690, 1691, 2070, 2071):
         for w, big, com in ((1200, 0, 0), (1300, 0, 5000), (1231, 1, 10000)):
