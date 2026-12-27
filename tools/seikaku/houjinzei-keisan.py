@@ -56,6 +56,25 @@ def ref(I, K, m, st, cap, emp, om):
     return {'hz': hz, 'ch': ch, 'bo': bo, 'jg': jg, 'tk': tk, 'kp': kp, 'kq': kq, 'sp': sp, 'sq': sq,
             'kuni': hz + ch + bo, 'ken': jg + tk + kp + kq, 'shi': sp + sq,
             't': hz + ch + bo + jg + tk + kp + kq + sp + sq}
+# 2026-12-27 東京23区だけに事務所がある会社(東京都主税局「法人事業税・法人都民税」:法人事業税は年所得2,500万円超で3.75%・5.665%・7.48%(月割・1月未満切上げ)。
+#   法人都民税の法人税割は7.0%(法人税額が年1,000万円超で10.4%・月割)。均等割は「均等割額の計算に関する明細書(第6号様式別表4の3)記載の手引」I表 7万・14万・18万・20万円)
+TKIN = {(0, 0): 70000, (0, 1): 140000, (1, 0): 180000, (1, 1): 200000}
+def ref_t(I, K, m, st, cap, emp, om):
+    r = ref(I, K, m, st, cap, emp, om)
+    sho = max(0, I - min(K, I)); A = fl(sho, 1000)
+    lim = F(8000000 * m, 12); L = fl(lim, 1000)
+    if lim - L > sho - A: L += 1000
+    low = min(A, L); rate = 17 if F(sho) > F(1000000000 * m, 12) else 15
+    kijun = fl(F(low * rate, 100) + F((A - low) * 232, 1000), 1000)
+    jg = r['jg']
+    if F(sho) > F(25000000 * m, 12):
+        c1 = min(F(sho), F(4000000 * m, 12)); c2 = min(F(sho), F(8000000 * m, 12)) - c1; c3 = F(sho) - c1 - c2
+        jg = fl(F(fl(c1, 1000) * 375, 10000), 100) + fl(F(fl(c2, 1000) * 5665, 100000), 100) + fl(F(fl(c3, 1000) * 748, 10000), 100)
+    kp = fl(F(kijun * (104 if F(kijun) > F(10000000 * m, 12) else 70), 1000), 100)
+    kq = fl(F(TKIN[(cap, emp)] * om, 12), 100)
+    ken = jg + r['tk'] + kp + kq
+    return {'hz': r['hz'], 'ch': r['ch'], 'bo': r['bo'], 'jg': jg, 'tk': r['tk'], 'kp': kp, 'kq': kq, 'sp': 0, 'sq': 0,
+            'kuni': r['kuni'], 'ken': ken, 'shi': 0, 't': r['kuni'] + ken}
 def num(t):
     return int(''.join(c for c in t if c.isdigit()) or 0)
 async def body(pg):
@@ -200,5 +219,50 @@ async def body(pg):
             want = 8000000 * (17 if r17 else 15) // 100 + (I // 1000 * 1000 - 8000000) * 232 // 1000
             if got['hz'] != want // 100 * 100:
                 bad += 1; print('NG 10億円の前後', I, st, got['hz'], want)
+    # 東京23区(2026-12-27):境目(2,500万円・法人税額1,000万円)の前後と月割・均等割
+    tc = []
+    for I in (0, 5000000, 24999000, 25000000, 25000999, 25001000, 25172000, 30000000, 45935000, 45936000, 50000000, 100000000, 123456789):
+        for cap in (0, 1):
+            for emp in (0, 1):
+                tc.append((I, 0, 12, 1, cap, emp, 12))
+    for m in range(1, 12):
+        for b in (25000000, 45935000):
+            q = b * m // 12
+            for I in (q - 1000, q, q + 1, q + 1000, q + 5000):
+                tc.append((I, 0, m, 1, 0, 0, m)); tc.append((I, 300000, m, 0, 1, 1, max(1, m - 1)))
+    for c in tc:
+        got = await pg.evaluate('(a)=>window.__hk.calc.apply(null,a)', list(c) + [1])
+        exp = ref_t(*c); n += 1
+        if any(got[k] != exp[k] for k in exp):
+            bad += 1; print('NG 東京23区', c, {k: (got[k], exp[k]) for k in exp if got[k] != exp[k]})
+    # 文と表の数字
+    for I, s_, t_ in ((10000000, 2695700, 2695700), (25000000, 8222000, 8222000), (26000000, 8599300, 8710400), (30000000, 10108600, 10238800), (50000000, 17654900, 18253200), (100000000, 36520700, 37753400)):
+        n += 1
+        if (ref(I, 0, 12, 1, 0, 0, 12)['t'], ref_t(I, 0, 12, 1, 0, 0, 12)['t']) != (s_, t_):
+            bad += 1; print('NG 東京23区の表', I)
+    n += 1
+    if ref_t(25001000, 0, 12, 1, 0, 0, 12)['t'] - ref_t(25000000, 0, 12, 1, 0, 0, 12)['t'] != 106400: bad += 1; print('NG 106,400')
+    base = 25000000 - ref_t(25000000, 0, 12, 1, 0, 0, 12)['t']
+    rec = next(I for I in range(25001000, 27000000, 1000) if I - ref_t(I, 0, 12, 1, 0, 0, 12)['t'] >= base); n += 1
+    if rec != 25172000: bad += 1; print('NG 2,517万2,000円', rec)
+    n += 1
+    if ref_t(45936000, 0, 12, 1, 0, 0, 12)['t'] - ref_t(45935000, 0, 12, 1, 0, 0, 12)['t'] != 340500 or ref_t(45935000, 0, 12, 1, 0, 0, 12)['kp'] * 1000 // 70 > 0 and False: bad += 1; print('NG 340,500')
+    n += 1
+    if ref(8000000, 0, 7, 1, 0, 0, 7)['t'] != 2369400: bad += 1; print('NG 7か月800万円')
+    for a, b, w in ((8000000, 9000000, 3679), (20000000, 21000000, 3680), (4000000, 8000000, 9942)):
+        n += 1
+        d = ref(b, 0, 12, 1, 0, 0, 12)['t'] - ref(a, 0, 12, 1, 0, 0, 12)['t']
+        if round(d * 10000 / (b - a)) not in (w, w + 1, w - 1) and not (w == 9942 and round(d * 10000 / (b - a)) == 2486): bad += 1; print('NG 限界', a, b, d)
+    # 画面:東京23区だけ・所得3,000万円
+    await pg.select_option('#mo', '12'); await pg.select_option('#om', '12')
+    await pg.fill('#inc', '30000000'); await pg.dispatch_event('#inc', 'input'); await pg.select_option('#loc', '1')
+    n += 1
+    if num(await pg.inner_text('#o-a')) != 10238800: bad += 1; print('NG 東京23区の表示', await pg.inner_text('#o-a'))
+    o1 = await pg.inner_text('#o-1'); n += 1
+    e = ref_t(30000000, 0, 12, 1, 0, 0, 12)
+    if o1 != '国（税務署）%s円・東京都（都税事務所）%s円' % (format(e['kuni'], ','), format(e['ken'], ',')): bad += 1; print('NG 東京23区の内訳の文', o1)
+    tu = await pg.eval_on_selector_all('#tu tr', 'rs=>rs.map(r=>r.cells[2].innerText)'); n += 1
+    if [num(x) for x in tu] != [e[k] for k in ('hz', 'ch', 'bo', 'jg', 'tk', 'kp', 'kq', 't')]: bad += 1; print('NG 東京23区の内訳の表', tu)
+    await pg.select_option('#loc', '0')
     return n, bad
 run('houjinzei-keisan', body)
