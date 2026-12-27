@@ -125,7 +125,7 @@ async def body(pg):
 
     # 書いてある表(料率・内訳・令和7年度との差・推移・仕訳)
     chk('料率の表', await rows('#rate ~ table.t4:not(#uti):not(#hen):not(#sui) tbody tr'),
-        [[g[0], pct(g[2]) + '1,000分の' + dec(g[2]), pct(g[1]) + '1,000分の' + dec(g[1]), pct(g[5]) + '1,000分の' + dec(g[5])] for g in GENPON])
+        [[g[0], pct(g[2]) + dec(g[2]) + '/1,000', pct(g[1]) + dec(g[1]) + '/1,000', pct(g[5]) + dec(g[5]) + '/1,000'] for g in GENPON])
     chk('内訳の表', await rows('#uti tbody tr'), [[g[0], pct(g[3]), pct(g[4]), pct(g[2])] for g in GENPON])
     chk('令和7年度との差の表', await rows('#hen tbody tr'),
         [[g[0], '%s→%s%s円→%s円' % (pct(g[7]), pct(g[2]), c(kaisha(300000, g[7])), c(kaisha(300000, g[2]))),
