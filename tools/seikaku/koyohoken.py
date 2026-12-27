@@ -41,6 +41,7 @@ import rates
 GENPON = [('一般の事業', F(5), F(17, 2), F(5), F(7, 2), F(27, 2), F(11, 2), F(9), F(29, 2)),
           ('農林水産・清酒製造の事業', F(6), F(19, 2), F(6), F(7, 2), F(31, 2), F(13, 2), F(10), F(33, 2)),
           ('建設の事業', F(6), F(21, 2), F(6), F(9, 2), F(33, 2), F(13, 2), F(11), F(35, 2))]
+HYOU = ['一般の事業', '農林水産清酒製造', '建設の事業']      # 表の1列目の名前(画面の改行は数えない)
 SHORT = ['一般の事業', '農林水産・清酒製造', '建設の事業']
 MINI = [200000, 250000, 300000, 350000, 400000, 500000]
 
@@ -125,11 +126,11 @@ async def body(pg):
 
     # 書いてある表(料率・内訳・令和7年度との差・推移・仕訳)
     chk('料率の表', await rows('#rate ~ table.t4:not(#uti):not(#hen):not(#sui) tbody tr'),
-        [[g[0], pct(g[2]) + dec(g[2]) + '/1,000', pct(g[1]) + dec(g[1]) + '/1,000', pct(g[5]) + dec(g[5]) + '/1,000'] for g in GENPON])
-    chk('内訳の表', await rows('#uti tbody tr'), [[g[0], pct(g[3]), pct(g[4]), pct(g[2])] for g in GENPON])
+        [[n, pct(g[2]) + dec(g[2]) + '/1,000', pct(g[1]) + dec(g[1]) + '/1,000', pct(g[5]) + dec(g[5]) + '/1,000'] for n, g in zip(HYOU, GENPON)])
+    chk('内訳の表', await rows('#uti tbody tr'), [[n, pct(g[3]), pct(g[4]), pct(g[2])] for n, g in zip(HYOU, GENPON)])
     chk('令和7年度との差の表', await rows('#hen tbody tr'),
-        [[g[0], '%s→%s%s円→%s円' % (pct(g[7]), pct(g[2]), c(kaisha(300000, g[7])), c(kaisha(300000, g[2]))),
-          '%s→%s%s円→%s円' % (pct(g[6]), pct(g[1]), c(honnin(300000, g[6])), c(honnin(300000, g[1])))] for g in GENPON])
+        [[n, '%s→%s%s円→%s円' % (pct(g[7]), pct(g[2]), c(kaisha(300000, g[7])), c(kaisha(300000, g[2]))),
+          '%s→%s%s円→%s円' % (pct(g[6]), pct(g[1]), c(honnin(300000, g[6])), c(honnin(300000, g[1])))] for n, g in zip(HYOU, GENPON)])
     R9 = (F(6) + F(4)) / 2                     # 案:失業等給付0.6%+育児休業給付0.4%を会社と本人で同じ額ずつ
     sui = [('令和6年度', F(6), F(19, 2)), ('令和7年度', F(11, 2), F(9)), ('令和8年度', F(5), F(17, 2)), ('令和9年度（案）', R9, R9 + F(7, 2))]
     chk('推移の表', await rows('#sui tbody tr'), [[y, pct(b) + c(kaisha(300000, b)) + '円', pct(a), pct(a + b)] for y, a, b in sui])
