@@ -4,10 +4,10 @@ addEventListener('hashchange',()=>location.reload());
 (async()=>{const O=document.getElementById('o');try{
 try{localStorage.setItem('tt_naibu','1')}catch(e){}
 const q=new URLSearchParams((location.hash||'').slice(1)),sha=q.get('sha'),p=q.get('p'),w=+(q.get('w')||390),B='https://raw.githubusercontent.com/toshi-20260922/toshi-20260922.github.io/'+sha+'/';
-if(q.get('k')){O.textContent='検査中';(0,eval)(await(await fetch(B+'tools/gamen_chrome.js')).text());let r;do{r=await KENSA(sha,[p],40)}while(r.nokori);O.textContent='KEKKA '+JSON.stringify(r);return}
+if(q.get('k')){O.textContent='検査中';{const z=document.createElement('div');document.body.append(z);const r=z.attachShadow({mode:'closed'});document.body.append=x=>r.append(x)}(0,eval)(await(await fetch(B+'tools/gamen_chrome.js')).text());let r;do{r=await KENSA(sha,[p],40)}while(r.nokori);O.textContent='KEKKA '+JSON.stringify(r);return}
 let h=await(await fetch(B+'site/'+p+'/index.html')).text();
 h=h.replace(new RegExp('<scr'+'ipt id="tt-track">.*?</scr'+'ipt>','s'),'').replace(/(src|href)="\/(img|favicon|apple)/g,(m,a,b)=>a+'="'+B+'site/'+b).replace('</head>','<style>html{scrollbar-width:none}.fbar{display:none!important}</style></head>');
-const X=document.createElement('div');X.setAttribute('aria-hidden','true');X.style.cssText='display:flex;gap:10px';const N=+(q.get('n')||1),F0=+(q.get('f')||0),V=+(q.get('v')||970);let H=0;
+const X=document.createElement('div');X.setAttribute('aria-hidden','true');X.style.cssText='display:flex;gap:10px;opacity:0';const N=+(q.get('n')||1),F0=+(q.get('f')||0),V=+(q.get('v')||970);let H=0;
 const all=[];for(let a=0;a<N;a++){const b=document.createElement('div');b.style.cssText='position:relative;overflow:hidden;flex:none;height:'+V+'px;width:'+w+'px';const i=document.createElement('iframe');i.style.cssText='border:0;display:block;position:absolute;left:0;width:'+w+'px;height:900px';b.append(i);X.append(b);all.push(i)}
 const Z=document.createElement('div');document.body.append(Z);Z.attachShadow({mode:'closed'}).append(X);for(const i of all){const d=i.contentDocument;d.open();d.write(h);d.close()}
 await new Promise(k=>setTimeout(k,2200));
@@ -17,6 +17,6 @@ for(const c of (q.get('c')||'').split('|').filter(Boolean)){const[p1,v]=c.split(
 H=d.documentElement.scrollHeight;const m=d.querySelector('footer');if(m)H=Math.round(m.getBoundingClientRect().bottom+d.defaultView.scrollY);
 let y0=0;if(q.get('at')){y0=Math.round(d.querySelector(q.get('at')).getBoundingClientRect().top)-10}
 i.style.height=(H+60)+'px';i.style.top=-(y0+(F0+a)*V)+'px';a++}
-await new Promise(k=>setTimeout(k,200));O.style.display='none';document.title='OK '+H+' '+Math.ceil(H/V);
+await new Promise(k=>setTimeout(k,200));O.style.display='none';X.style.opacity=1;document.title='OK '+H+' '+Math.ceil(H/V);
 }catch(e){O.textContent='NG '+e+(e.stack||'')}})();
 </script></body></html>
