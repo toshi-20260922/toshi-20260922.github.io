@@ -571,6 +571,7 @@ body{overflow-x:clip}
 .kbl p em{font-size:19px}
 @media(max-width:374px){.kbl p{gap:5px}.kbl p b{font-size:16px}.kbl p span{font-size:14px}.kbl p em{font-size:18px}}
 #kd1:has(.nw+.nw){white-space:normal;display:block}@media(max-width:719px){.kbt tbody th b.sn{font-size:14px;line-height:1.9;white-space:nowrap}}
+.kbl .g em{color:#007A72}
 .wrap .rl2{list-style:none;margin:0;padding:0}.wrap .rl2 li{margin:0;padding:10px 0;border-bottom:1px solid #c9d2da;font-size:16px;line-height:1.7}.wrap .rl2 li:last-child{border:0}.rl2 a{display:block;color:#007A72;font-weight:700;text-underline-offset:4px}
 .toc2 ul{margin:0;padding:0 0 0 18px}.toc2 li{padding:5px 0;font-size:16px}.toc2 a{color:#007A72;font-weight:700;text-underline-offset:4px}
 .fd table.sh td,.fd table.sh th{font-size:15px;text-align:right;padding:7px 4px!important}.fd table.sh td:first-child,.fd table.sh th:first-child{text-align:left;font-weight:700}.fd table.sh{width:100%;table-layout:auto}.wrap .fd table.sen,.wrap .fd table.tg{table-layout:fixed;width:100%}.wrap .fd table.sen th,.wrap .fd table.sen td,.wrap .fd table.tg th,.wrap .fd table.tg td{white-space:normal!important;text-align:left!important;vertical-align:top;font-size:14.5px;line-height:1.6;padding:7px 5px!important}.wrap .fd table.sen td:first-child,.wrap .fd table.tg td:first-child{font-weight:700}.fd table.sen small{display:block;font-weight:400;font-size:14px}.fd table.tg th:first-child{width:16%}.wrap .fd table+p{margin-top:12px}
@@ -925,7 +926,7 @@ function draw(){var W0=walls(),nx=W0.filter(function(m){return m[6]!==2&&!over(m
  tx("kd1",nx?c?"週にあと"+(c<1?c*60+"分":hm(c)):"いまが上限です":"週約"+hm(h));
  q("ks1").innerHTML=nx?nw(["この年収の労働時間は週約"+hm(h)+"です。"].concat(cut?["週"+T+"時間から勤め先の社会保険の対象になるため、","加入せずに働ける上限は週"+hm(a)+"です。"]:nx[1]==="s"?["時給"+f(S.w)+"円で社会保険の扶養に収まる上限は","週"+hm(a)+"です。"]:[mn(nx[0])+"の壁を超えない上限は","週"+hm(a)+"です。"]).concat(!sw&&hx>=T?["いまの労働時間は勤め先の社会保険の加入対象です。"]:[])):kg("いまの年収を時給と52週で割った時間です。");
  [["s-big",S.big],["s-bg2",S.big],["s-old",S.old]].forEach(function(z){q(z[0]).querySelectorAll("button").forEach(function(b){var on=+b.dataset.v===z[1];b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})});
- uchi(o,sw);q("s-nen").querySelectorAll("button").forEach(function(b){var on=+b.dataset.v===np();b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});q("knen").hidden=S.p!=="b"&&S.p!=="c";q("knt2").textContent=S.p==="b"?"20歳未満の学生と、学生納付特例を使う学生は「払っていない」です。":"20歳未満の人と、免除や猶予を受けている人は「払っていない」です。";
+ uchi(o,sw);q("s-nen").querySelectorAll("button").forEach(function(b){var on=+b.dataset.v===np();b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});q("knen").hidden=S.p!=="b"&&S.p!=="c";q("knt2").textContent=S.p==="b"?"20歳未満の学生と学生納付特例を使う学生は、「払っていない」を選んでください。":"20歳未満の人と免除や猶予を受けている人は、「払っていない」を選んでください。";
  q("kold").hidden=S.p==="b"||S.p==="d"}
 document.querySelectorAll(".mp button").forEach(function(b){b.addEventListener("click",function(){S.p=b.dataset.p;draw();dv.scrollIntoView({block:"start",behavior:"smooth"})})});
 function sy(v){S.y=Math.max(50,Math.min(999,Math.round(v*10)/10));draw()}

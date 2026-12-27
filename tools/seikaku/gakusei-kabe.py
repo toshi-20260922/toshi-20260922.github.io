@@ -96,7 +96,7 @@ def c(v):
     return '{:,}'.format(v)
 
 XS = [100, 110, 119, 120, 130, 136, 140, 150, 159, 160, 163, 170, 178, 180, 190, 197, 200, 210]
-LBL = {119: '住民税の壁', 136: '扶養控除の上限', 150: '社会保険の壁', 159: '満額の上限', 163: '勤労学生控除の上限', 178: '所得税の壁', 197: '親の控除の上限'}
+LBL = {119: '住民税の壁', 136: '扶養控除の上限', 150: '社会保険の壁', 159: 'ここまで満額', 163: '勤労学生控除の上限', 178: '所得税の壁', 197: 'ここまで控除あり'}
 BAND = [(5, 195), (10, 330), (20, 695), (23, 900)]
 def hoken(P, w, com):
     """勤め先の社会保険(週30時間から)・国民健康保険(年収と通勤手当で150万円以上)・親の扶養"""
@@ -117,7 +117,7 @@ def kotae(y, w, com, nk):
         hh, (a, b) = zeiri(v * 1000, w, com, nk); o = (oya_it(v * 1000)[0], oya_ju(v * 1000)); nm = ('%g' % (v / 10)) + '万円' + ('いま' if v == y else '') + (LBL.get(v // 10, '') if v % 10 == 0 else '')
         hy.append([nm, '%d万円%d万円' % o if o[0] else '0円', {'F': '扶養内', 'K': '扶養外国保', 'E': '勤め先の社会保険'}[hh], '%s円%s円' % (c(a), c(b)), v == y])
     oz = [['%d%%%d万円以下' % (a, b), c(zou(P, a)) + '円', c(zou(250 * MAN, a)) + '円'] for a, b in BAND]
-    a = oya_it(P)[0]; ot = '年収%sなら' % mny(y) + ('親の所得税も住民税も増えません。親の控除は、年収159万円まで満額です。' if a == 63 else '親の控除は、所得税が%d万円・住民税が%d万円に減ります。' % (a, oya_ju(P)) if a else '親の控除は0円です。')
+    a = oya_it(P)[0]; ot = '学生の年収が%sなら、' % mny(y) + ('親の控除は満額のままです。控除は、学生の年収159万円まで減りません。' if a == 63 else '親の控除は所得税が%d万円で住民税が%d万円です。' % (a, oya_ju(P)) if a else '親の控除は0円です。')
     return [r, k, rows, t, u, yo, hy, oz, ot]
 async def body(pg):
     raw = open(os.path.join(D, '..', '..', 'site', 'gakusei-kabe', 'index.html'), encoding='utf-8').read(); C = [0, 0]; tx = plain(re.sub(r'<(script|style).*?</\1>', '', raw, flags=re.S)); tx = re.sub(r'\s+', '', tx)
@@ -129,7 +129,7 @@ async def body(pg):
     READ = "()=>{const q=i=>document.getElementById(i),tb=i=>[...q(i).rows].map(r=>[...r.cells].map(x=>x.textContent));return [['kbl','kbn','kby'].map(i=>q(i).textContent).concat([q('kbi').hidden?null:q('kbi').textContent,q('kbz').textContent,q('kbw2').textContent]),q('kd1').textContent,[...q('ktb').rows].map(r=>[r.cells[0].querySelector('b').textContent,r.cells[0].lastChild.textContent,r.cells[2].textContent,r.classList.contains('nx')]),[q('kh2').textContent+'｜'+q('kh3').textContent,[...q('kls').children].map(r=>[r.querySelector('b').textContent,r.querySelector('span').textContent,r.querySelector('em')?r.querySelector('em').textContent:'',r.querySelector('i').textContent]),q('klc').textContent,q('kln').textContent],tb('kut').slice(0,-1),['k4a','k4b','k4c','k4d'].map(i=>q(i).textContent),[...q('kgt').rows].map(r=>[...r.cells].map(x=>x.textContent).concat([r.classList.contains('nx')])),tb('koy'),q('kot').textContent,tb('kut').slice(-1)[0],q('koh').textContent]}"
     def one(n, g, y, w, com, nk):
         for nm, a, b in zip(('答え', '週あと', '壁の表', '手取りの棒', '引かれる金額', '4つの欄', '早見表', '親の税金の表', '親の税金の文'), g, kotae(y, w, com, nk)): chk(n + ' ' + nm, a, b)
-        chk(n + ' 親が受ける控除額', g[9], ['親が受ける控除額', g[5][0]]); chk(n + ' 親の税金の見出し', g[10], '年収' + mny(y))
+        chk(n + ' 親が受ける控除額', g[9], ['親が受ける控除額', g[5][0]]); chk(n + ' 親の税金の見出し', g[10], '学生の年収' + mny(y))
     r0 = await pg.evaluate(READ); one('開いたとき', r0, 1400, 1200, 0, 0)
     for i, v in zip(('kbl', 'kbn', 'kby', 'k4a', 'k4b', 'k4c', 'k4d', 'kot', 'kh2', 'kh3'), r0[0][:3] + r0[5] + [r0[8]] + r0[3][0].split('｜')): chk('書いてある答え ' + i, plain(re.search(r'<(\w+)[^>]* id="%s"[^>]*>(.*?)</\1>' % i, raw, re.S).group(2)), v)
     tb = re.search(r'<tbody id="kgt">(.*?)</tbody>', raw, re.S).group(1); chk('書いてある早見表', [[plain(x) for x in re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>', y, re.S)] for y in tb.split('</tr>')[:-1]], [x[:4] for x in r0[6]])
@@ -143,7 +143,7 @@ async def body(pg):
     def t(name):
         i = raw.index('id="%s"' % name); x = raw[raw.index('<table', i):]; x = x[:x.index('</table>')]
         return [[plain(re.sub('<w?br>', '', a)) for a in re.findall(r'<td[^>]*>(.*?)</td>', y, re.S)] for y in re.findall(r'<tr[^>]*>(.*?)</tr>', x, re.S)[1:]]
-    WHAT = [(119, '本人に住民税がかかり始める'), (136, '親の控除が特定親族特別控除に変わる（額は同じ）'), (150, '親の社会保険の扶養から外れる（ちょうど150万円でも外れる）'), (159, '親の控除が減り始める'), (178, '本人に所得税がかかり始める'), (197, '親の控除がなくなる')]
+    WHAT = [(119, '学生に住民税がかかり始める'), (136, '親の控除が特定親族特別控除に変わる（額は同じ）'), (150, '親の社会保険の扶養から外れる（ちょうど150万円でも外れる）'), (159, '親の控除が減り始める'), (178, '学生に所得税がかかり始める'), (197, '親の控除がなくなる')]
     chk('月の表', t('tuki'), [['%d万円' % v, s, c(v * MAN // 12) + '円', '約%d時間' % (Fraction(v * MAN, 12 * 1200).__floor__())] for v, s in WHAT])
     A = ('gakusei', 21, True); t0 = net(1499 * 1000, 'F', A, 0, 1200)[0]; want = []
     for P in (1499000, 1500000, 1550000, 1600000, 1650000, 1700000, 1800000):
@@ -156,8 +156,8 @@ async def body(pg):
     ch = lambda d, k: min(d, k) * 5 // 100 if k <= 2000000 else max(50000, d - (k - 2000000)) * 5 // 100
     for sa, mx in ((180000, 9000), (50000, 2500)): chk('調整控除の減り %d' % sa, max(ch(b + sa, k) - ch(b, k) for b in (50000, 100000) for k in range(0, 4000001, 1000)), mx)
     chk('令和10年分', [69 + 62, 69 + 85, 69 + 123, 69 + 99], [131, 154, 192, 168])
-    for w in ('月125,000円未満', '親の住民税も年33,000円増えます', '年収130万円未満に下がります', '令和7年分が123万円・令和8年分が136万円', '同じ区分の年収は123万円・150万円・188万円', '親の扶養控除の上限は131万円・控除が満額の上限は154万円・控除がなくなるのは192万円を超えたとき', '本人の所得税は168万円から', '所得税27万円・住民税26万円', '年収163万円以下の学生', '年収143万円まで均等割と森林環境税の5,000円だけ', '前年の合計所得が135万円以下', '年収209万円以下', '本人の前年所得が128万円以下', '国民健康保険料を納めるのは世帯主', '105,000円未満から137,000円未満'): chk('文 ' + w, w in tx, True)
-    chk('令和9年度の未成年', 135 + 74, 209)
+    for w in ('月125,000円未満', '住民税は年33,000円増えます', '年収130万円未満に下がります', '令和7年分が123万円・令和8年分が136万円', '136万円・159万円・197万円にあたる年収は123万円・150万円・188万円', '学生の年収131万円までです。控除は154万円まで満額で、192万円を超えるとなくなります。学生の所得税は168万円を超えるとかかります', '年収187万2千円から勤め先の社会保険に加入します', '所得税27万円・住民税26万円', '年収163万円以下の学生', '年収143万円まで均等割と森林環境税の5,000円だけ', '前年の合計所得が135万円以下', '年収209万円以下', '学生の前年所得が128万円以下', '国民健康保険料を納めるのは世帯主', '105,000円未満から137,000円未満'): chk('文 ' + w, w in tx, True)
+    chk('週30時間の年収', 1200 * 30 * 52, 1872000); chk('令和9年度の未成年', 135 + 74, 209)
     for w in ('均等割6,000円', '合計所得85万円以下', '国民年金・国民健康保険', '国民健康保険と国民年金に加入', '197万円でゼロ'): chk('残っていない言葉 ' + w, w in tx, False)
     chk('題名', ['【学生バイトの年収の壁】親の扶養はいくらまで？136万・150万・178万円【2026年】' in x for x in (raw[:3000], tx)], [True, True])
     ids = re.findall(r'\sid="([^"]+)"', raw); chk('id の重なり', sorted({i for i in ids if ids.count(i) > 1}), [])
