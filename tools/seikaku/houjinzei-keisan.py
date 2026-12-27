@@ -1,268 +1,146 @@
-# /houjinzei-keisan/ 法人税の計算(法人税・地方法人税・防衛特別法人税・法人事業税・特別法人事業税・法人住民税の合計)。
-# 原本:
-#  国税庁 No.5759 法人税の税率(年800万円以下15%・所得が年10億円超の事業年度は17%・超える部分23.2%) https://www.nta.go.jp/taxes/shiraberu/taxanswer/hojin/5759.htm
-#  法人税基本通達16-4-1(800万円の月割は1,000円未満切り捨て。切り捨てる端数が所得の切り捨て額より多いときは切り上げ) https://www.nta.go.jp/law/tsutatsu/kihon/hojin/16/16_04.htm
-#  国税庁「地方法人税の税率の改正のお知らせ」(10.3%) https://www.nta.go.jp/publication/pamph/hojin/chihou_hojin/01.htm
-#  国税庁「令和7年度 法人税関係法令の改正の概要」防衛特別法人税(4%・基礎控除 年500万円×月数÷12・令和8年4月1日以後開始) https://www.nta.go.jp/publication/pamph/hojin/kaisei_gaiyo2025/pdf/E.pdf
-#  総務省「法人事業税」(所得割 3.5%・5.3%・7.0%) https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/150790_09.html
-#  総務省「法人住民税」(法人税割 1.0%・6.0%、均等割の表) https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/150790_08.html
-#  東京都主税局「特別法人事業税」(基準法人所得割額の37%) https://www.tax.metro.tokyo.lg.jp/kazei/work/tokubetsu_houjin
-#  埼玉県「第6号様式 記載の手引」(所得割の3つの欄の分け方・欄ごとに課税標準1,000円未満と税額100円未満を切り捨て・均等割の月割) https://www.pref.saitama.lg.jp/documents/195692/r8_kisai-no-tebiki.pdf
-#  財務省「令和7年度 税制改正の解説」租税特別措置法等(法人税関係)(17%の「年10億円」は12か月未満の年度で 10億円÷12×月数=措法42の3の2③・15%と17%の特例は令和9年3月31日までに開始する事業年度・17%は令和7年4月1日以後開始) https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2025/explanation/PDF/p0425-0554.pdf
-#  財務省「令和8年度 税制改正の解説」同(税率・年800万円・年10億円・適用期限に変更なし) https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/explanation/PDF/p0504-0716.pdf
-#  国税庁 No.5762 欠損金の繰越控除(10年。平成30年4月1日前に開始した事業年度の分は9年) https://www.nta.go.jp/taxes/shiraberu/taxanswer/hojin/5762.htm
-#  地方法人税・防衛特別法人税の課税標準1,000円未満と税額100円未満の切り捨ては国税通則法の一般の決まりによる(上の資料には書かれていない)。
-#  国税庁 No.6371 端数計算(国税の課税標準額は1,000円未満切り捨て・税額は100円未満切り捨て。根拠は通法118〜120) https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6371.htm
-#  国税庁「防衛特別法人税の概要」(基礎控除額の月数は1月未満切り上げ) https://www.nta.go.jp/publication/pamph/pdf/0025004-109_1.pdf
-#  総務省「法人住民税」(法人税割 1.0%・6.0%、均等割の表) https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/150790_08.html と https://www.soumu.go.jp/main_content/000824971.pdf
-# 2026-11-21 に開けた原本:No.5759(令和8年4月1日現在法令等。17%は令和7年4月1日以後開始の欄の注6)・地方法人税の税率の改正のお知らせ・改正の概要2025 E.pdf・
-#   防衛特別法人税の概要・総務省 法人住民税(150790_08 と 000824971.pdf)・東京都主税局 特別法人事業税・No.6371・別表一の記載要領(令和8年版。15%・17%・19%の欄)。
-#   開けなかった:総務省 法人事業税(150790_09 と 000824961.pdf。3.5%・5.3%・7.0%は11-20に確かめたまま)・現行の国税通則法118条と119条の条文・地方法人税法の条文。
-# 2026-11-21:JS が書き換える前の文(計算の箱に直に書いた既定の結果)・事業年度の始まりの選択肢・17%の注の日付を足した
-# 最後に原本を確かめた日:2026-11-21
-import os, sys
-from fractions import Fraction as F
+# /houjinzei-keisan/ 会社の税金の合計(法人税・地方法人税・防衛特別法人税・法人事業税・特別法人事業税・法人住民税)
+# 2026-12-27 mk2に合わせて照らす側を新しく書いた。原本(同じ日に読み直した物):
+#  国税庁 No.5759(15%・10億円超は17%・23.2%) https://www.nta.go.jp/taxes/shiraberu/taxanswer/hojin/5759.htm
+#  中小企業庁「法人税率の軽減」(15%は令和9年3月31日までに開始する事業年度・本則19%) https://www.chusho.meti.go.jp/zaimu/zeisei/tokurei/houjin_keigen.html
+#  国税庁「防衛特別法人税の概要」(4%・基礎控除500万円×月数÷12・税額0円でも申告) https://www.nta.go.jp/publication/pamph/pdf/0025004-109_1.pdf
+#  国税庁「法人税のあらましと申告の手引」(中間申告 10万円以下は不要・6か月経過後2か月以内) https://www.nta.go.jp/publication/pamph/hojin/aramashi2026/pdf/01.pdf
+#  総務省 法人事業税・法人住民税(標準税率と均等割)、東京都主税局(年所得2,500万円・法人税額1,000万円の境目と税率)
+#  前の版で読んだ物:地方法人税10.3%、特別法人事業税37%、法人税基本通達16-4-1、第6号様式の記載要領(欄ごとの切り捨て)
+#  自由民主党「令和9年度税制改正大綱」(15%の2年延長・1億円超は除外、法人事業税2.5・3.6・4.7%)
+# 計算は小数を使わず、円の12倍と0.001%の整数で行う(画面の計算とは別の書き方)
+import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _lib import run
-def fl(x, unit):
-    return int(x // unit) * unit
-KINTO = {(0, 0): (20000, 50000), (0, 1): (20000, 120000), (1, 0): (50000, 130000), (1, 1): (50000, 150000)}
-def ref(I, K, m, st, cap, emp, om):
-    sho = max(0, I - min(K, I))                 # 繰越欠損金を引いた所得
-    A = fl(sho, 1000)
-    # 法人税
-    lim = F(8000000 * m, 12)
-    L = fl(lim, 1000)
-    if lim - L > sho - A:
-        L += 1000
-    low = min(A, L)
-    rate = 17 if F(sho) > F(1000000000 * m, 12) else 15
-    hr = F(low * rate, 100) + F((A - low) * 232, 1000)
-    hz = fl(hr, 100)
-    kijun = fl(hr, 1000)                        # 法人税額(1,000円未満切り捨て)
-    ch = fl(F(kijun * 103, 1000), 100)
-    bo = fl(F(fl(max(F(0), hr - F(5000000 * m, 12)), 1000) * 4, 100), 100) if st else 0
-    # 法人事業税(第6号様式の3つの欄)
-    c1 = min(F(sho), F(4000000 * m, 12))
-    c2 = min(F(sho), F(8000000 * m, 12)) - c1
-    c3 = F(sho) - c1 - c2
-    jg = sum(fl(F(fl(c, 1000) * r, 1000), 100) for c, r in ((c1, 35), (c2, 53), (c3, 70)))
-    tk = fl(F(jg * 37, 100), 100)
-    kp = fl(F(kijun * 10, 1000), 100)
-    sp = fl(F(kijun * 60, 1000), 100)
-    kk = KINTO[(cap, emp)]
-    kq = fl(F(kk[0] * om, 12), 100)
-    sq = fl(F(kk[1] * om, 12), 100)
-    return {'hz': hz, 'ch': ch, 'bo': bo, 'jg': jg, 'tk': tk, 'kp': kp, 'kq': kq, 'sp': sp, 'sq': sq,
-            'kuni': hz + ch + bo, 'ken': jg + tk + kp + kq, 'shi': sp + sq,
-            't': hz + ch + bo + jg + tk + kp + kq + sp + sq}
-# 2026-12-27 東京23区だけに事務所がある会社(東京都主税局「法人事業税・法人都民税」:法人事業税は年所得2,500万円超で3.75%・5.665%・7.48%(月割・1月未満切上げ)。
-#   法人都民税の法人税割は7.0%(法人税額が年1,000万円超で10.4%・月割)。均等割は「均等割額の計算に関する明細書(第6号様式別表4の3)記載の手引」I表 7万・14万・18万・20万円)
-TKIN = {(0, 0): 70000, (0, 1): 140000, (1, 0): 180000, (1, 1): 200000}
-def ref_t(I, K, m, st, cap, emp, om):
-    r = ref(I, K, m, st, cap, emp, om)
-    sho = max(0, I - min(K, I)); A = fl(sho, 1000)
-    lim = F(8000000 * m, 12); L = fl(lim, 1000)
-    if lim - L > sho - A: L += 1000
-    low = min(A, L); rate = 17 if F(sho) > F(1000000000 * m, 12) else 15
-    kijun = fl(F(low * rate, 100) + F((A - low) * 232, 1000), 1000)
-    jg = r['jg']
-    if F(sho) > F(25000000 * m, 12):
-        c1 = min(F(sho), F(4000000 * m, 12)); c2 = min(F(sho), F(8000000 * m, 12)) - c1; c3 = F(sho) - c1 - c2
-        jg = fl(F(fl(c1, 1000) * 375, 10000), 100) + fl(F(fl(c2, 1000) * 5665, 100000), 100) + fl(F(fl(c3, 1000) * 748, 10000), 100)
-    kp = fl(F(kijun * (104 if F(kijun) > F(10000000 * m, 12) else 70), 1000), 100)
-    kq = fl(F(TKIN[(cap, emp)] * om, 12), 100)
-    ken = jg + r['tk'] + kp + kq
-    return {'hz': r['hz'], 'ch': r['ch'], 'bo': r['bo'], 'jg': jg, 'tk': r['tk'], 'kp': kp, 'kq': kq, 'sp': 0, 'sq': 0,
-            'kuni': r['kuni'], 'ken': ken, 'shi': 0, 't': r['kuni'] + ken}
-def num(t):
-    return int(''.join(c for c in t if c.isdigit()) or 0)
+def cut(n, u): return n - n % u
+def tax(I, K=0, m=12, st=1, cap=0, emp=0, om=12, loc=0, cu=None, low=None):
+    S = max(0, I - K); A = cut(S, 1000)
+    lim12 = 8000000 * m; L = lim12 // 12000 * 1000
+    if lim12 - L * 12 > (S - A) * 12: L += 1000
+    lr = low or (17000 if S * 12 > 1000000000 * m else 15000)
+    e = min(A, L) * lr + max(0, A - L) * 23200                # 法人税額×100,000
+    houjin = cut(e // 100000, 100); base = cut(e // 100000, 1000)
+    chihou = cut(base * 10300 // 100000, 100)
+    q = e * 12 - 5000000 * m * 100000                          # (法人税額-控除)×1,200,000
+    boei = cut(cut(q // 1200000, 1000) * 4 // 100, 100) if st and q > 0 else 0
+    def jigyo(r):
+        tot = 0; lo = 0
+        for hi, x in zip((4000000 * m, 8000000 * m, None), r):
+            seg = max(0, (S * 12 if hi is None else min(S * 12, hi)) - lo); lo = hi if hi else lo
+            tot += cut(cut(seg // 12, 1000) * x // 100000, 100)
+        return tot
+    std = [3500, 5300, 7000]; j = jigyo(std); toku = cut(j * 37 // 100, 100)
+    kin = {0: [20000, [50000, 120000][emp]], 1: [50000, [130000, 150000][emp]]}[cap]
+    if loc == 1:
+        if S * 12 > 25000000 * m: j = jigyo([3750, 5665, 7480])
+        w = 10400 if base * 12 > 10000000 * m else 7000
+        ken = [cut(base * w // 100000, 100), cut(sum(kin) * om // 12, 100)]; shi = [0, 0]
+    else:
+        p, c = 1000, 6000
+        if loc == 2 and cu:
+            j = jigyo([a if b is None else b for a, b in zip(std, cu[2:5])])
+            p = p if cu[0] is None else cu[0]; c = c if cu[1] is None else cu[1]
+            kin = [a if b is None else b for a, b in zip(kin, cu[5:7])]
+        ken = [cut(base * p // 100000, 100), cut(kin[0] * om // 12, 100)]
+        shi = [cut(base * c // 100000, 100), cut(kin[1] * om // 12, 100)]
+    r = dict(hz=houjin, ch=chihou, bo=boei, jg=j, tk=toku, kp=ken[0], kq=ken[1], sp=shi[0], sq=shi[1])
+    r['kuni'] = houjin + chihou + boei; r['ken'] = j + toku + sum(ken); r['shi'] = sum(shi); r['t'] = r['kuni'] + r['ken'] + r['shi']
+    return r
+def pct(t, I): n = (t * 2000 + I) // (2 * I); return '%d.%d%%' % (n // 10, n % 10)
+C = lambda n: format(n, ',')
+def num(t): return int(re.sub(r'[^0-9]', '', t) or 0)
 async def body(pg):
     n = bad = 0
-    base = [0, 1, 999, 1000, 1001, 500000, 1000000, 2000000, 3000000, 5000000, 6000000, 10000000, 15000000,
-            20000000, 25000000, 30000000, 50000000, 123456789, 300000000, 2000000000]
-    for b in (4000000, 8000000, 24379000, 1000000000):       # 帯の境目(400万・800万・防衛特別法人税の始まり・10億)
-        base += [b - 1000, b - 1, b, b + 1, b + 999, b + 1000, b + 1001]
-    base += [24378000, 24379310, 24380000, 24381000, 24382000, 24383000, 24400000, 24500000]
-    cases = []
-    for I in base:
-        for st in (1, 0):
-            cases.append((I, 0, 12, st, 0, 0, 12))
-    for m in range(1, 12):                                    # 12か月未満:月割した境目の前後
-        pts = [0, 1000000, 5000000, 10000000, 30000000, 2000000000]
-        for b in (4000000, 8000000, 1000000000):
-            q = b * m // 12
-            pts += [q - 1000, q - 1, q, q + 1, q + 334, q + 667, q + 999, q + 1000, q + 1500]
-        z = (1200000 * m // 12 + (5000000 * m // 12 - 1200000 * m // 12) * 1000 // 232) + 8000000 * m // 12
-        pts += [z - 3000, z, z + 3000, z + 20000, z + 100000]
-        for I in pts:
-            if I < 0: continue
-            cases.append((I, 0, m, 1, 0, 0, m))
-            cases.append((I, 0, m, 0, 1, 1, max(1, m - 1)))
-    for cap in (0, 1):                                        # 均等割の全部の組み合わせと月割
+    def ck(name, got, want):
+        nonlocal n, bad
+        n += 1
+        if got != want: bad += 1; print('NG', name, got, want)
+    J = '(a)=>window.__hk.calc.apply(null,a)'
+    P = [0, 1, 999, 1000, 1001, 654321, 1234567, 3000000, 5000000, 7654321, 12345678, 20000000, 30000000, 60000000, 123456789, 999999999, 2000000000]
+    for b in (4000000, 8000000, 24379310, 24393000, 25000000, 45935000, 1000000000): P += [b - 1000, b - 1, b, b + 1, b + 999, b + 1000, b + 1001]
+    CU = [[1800, 8400, 3750, 5665, 7480, 22000, 60000], [None, 8400, None, None, None, None, None], [2000, None, None, None, 7288, 21000, None], [0, 0, 0, 0, 0, 0, 0], [1234, 5678, 3333, 4444, 7777, 33333, 77777]]
+    cs = []
+    for I in P:
+        for loc in (0, 1):
+            for st in (0, 1):
+                for cap in (0, 1): cs.append([I, 0, 12, st, cap, loc ^ cap, 12, loc])
+        for cu in CU: cs.append([I, 0, 12, 1, 0, 0, 12, 2, cu])
+        for K in (300000, 5000000, 2500000000): cs.append([I, K, 12, 1, 0, 0, 12, 0]); cs.append([I, K, 7, 1, 1, 0, 6, 1])
+    for m in range(1, 12):
+        for b in (4000000, 8000000, 25000000, 24379310, 45935000, 1000000000):
+            for z in (-1000, -1, 0, 1, 334, 667, 999, 1000, 5000):
+                I = b * m // 12 + z
+                for loc in (0, 1): cs.append([I, 0, m, 1, 0, 0, m, loc])
+                cs.append([I, 0, m, 0, 1, 1, max(1, m - 1), 2, CU[m % 5]])
+    for cap in (0, 1):
         for emp in (0, 1):
             for om in range(1, 13):
-                cases.append((0, 0, 12, 1, cap, emp, om))
-                cases.append((7654321, 0, 12, 1, cap, emp, om))
-    for I, K in ((5000000, 2000000), (5000000, 5000000), (5000000, 9000000), (30000000, 5620690),
-                 (30000000, 5621000), (1000500000, 499), (1000500000, 500), (1000500000, 501), (9000999, 1000500)):
-        for m in (12, 7):
-            cases.append((I, K, m, 1, 0, 0, m))
-    for c in cases:
-        got = await pg.evaluate('(a)=>window.__hk.calc.apply(null,a)', list(c))
-        exp = ref(*c); n += 1
-        if any(got[k] != exp[k] for k in exp):
-            bad += 1; print('NG', c, {k: (got[k], exp[k]) for k in exp if got[k] != exp[k]})
-    # 画面の既定(所得500万円・12か月)の表示と、結論の文の数字
-    exp = ref(5000000, 0, 12, 1, 0, 0, 12)
-    for sel, v in (('#o-a', exp['t']), ('#o-c', 5000000 - exp['t'])):
-        n += 1
-        if num(await pg.inner_text(sel)) != v:
-            bad += 1; print('NG 既定の表示', sel, await pg.inner_text(sel), v)
-    pct = F(exp['t'] * 1000, 5000000)
-    pct = F(int(pct + F(1, 2)), 10)
-    n += 1
-    if (await pg.inner_text('#o-b')).replace('%', '').strip() != str(float(pct)):
-        bad += 1; print('NG 既定の負担率', await pg.inner_text('#o-b'), float(pct))
-    head = await pg.inner_text('#calc .h'); n += 1
-    if '合計%s円' % format(exp['t'], ',') not in head or '%s%%' % float(pct) not in head:
-        bad += 1; print('NG 結論の文', head)
-    o1 = await pg.inner_text('#o-1'); n += 1
-    if o1 != '国（税務署）%s円・都道府県%s円・市区町村%s円' % tuple(format(exp[k], ',') for k in ('kuni', 'ken', 'shi')):
-        bad += 1; print('NG 内訳の文', o1)
-    # 内訳の表(9行と合計)
-    tu = await pg.eval_on_selector_all('#tu tr', 'rs=>rs.map(r=>r.cells[2].innerText)')
-    want = [exp[k] for k in ('hz', 'ch', 'bo', 'jg', 'tk', 'kp', 'kq', 'sp', 'sq', 't')]
-    n += 1
-    if [num(x) for x in tu] != want:
-        bad += 1; print('NG 内訳の表', tu, want)
-    # 所得ごとの表の全行
-    rows = await pg.eval_on_selector_all('#tb tr', 'rs=>rs.map(r=>Array.from(r.cells).map(c=>c.innerText))')
-    ROWS = [100, 200, 300, 400, 500, 600, 800, 1000, 1500, 2000, 2500, 3000]
-    n += 1
-    if len(rows) != len(ROWS):
-        bad += 1; print('NG 表の行数', len(rows))
-    rates = {}
-    for r, v in zip(rows, ROWS):
-        X = v * 10000; e = ref(X, 0, 12, 1, 0, 0, 12)
-        p10 = int(F(e['t'] * 1000, X) + F(1, 2)); rates[v] = p10
-        want = [v, e['t'], '%d.%d%%' % (p10 // 10, p10 % 10), X - e['t']]
-        n += 1
-        if [num(r[0]), num(r[1]), r[2], num(r[3])] != want:
-            bad += 1; print('NG 表', r, want)
-    # 文の数字:「300万円から800万円なら24%から25%」「およそ2,438万円を超えると防衛特別法人税」「均等割7万・14万・18万・20万」「7か月の4,666,000円と4,667,000円」
-    n += 1
-    lo = min(F(ref(X, 0, 12, 1, 0, 0, 12)['t'], X) for X in range(3000000, 8000001, 10000))
-    hi = max(F(ref(X, 0, 12, 1, 0, 0, 12)['t'], X) for X in range(3000000, 8000001, 10000))
-    if not (F(24, 100) <= lo and hi < F(25, 100)):
-        bad += 1; print('NG 24%から25%', float(lo), float(hi))
-    n += 1
-    if not (ref(24379000, 0, 12, 1, 0, 0, 12)['bo'] == 0 and ref(24400000, 0, 12, 1, 0, 0, 12)['bo'] > 0):
-        bad += 1; print('NG 2,438万円')
-    n += 1
-    if [sum(KINTO[k]) for k in ((0, 0), (0, 1), (1, 0), (1, 1))] != [70000, 140000, 180000, 200000]:
-        bad += 1; print('NG 均等割の文')
-    for I, Lw in ((5000000, 4667000), (5000667, 4666000), (5000666, 4667000)):
-        got = await pg.evaluate('(a)=>window.__hk.calc.apply(null,a).L', [I, 0, 7, 1, 0, 0, 7]); n += 1
-        if got != Lw:
-            bad += 1; print('NG 7か月の15%の上限', I, got, Lw)
-    # 画面の操作:7か月・所得1,000万円を入れて合計を読む
-    await pg.fill('#inc', '10000000'); await pg.dispatch_event('#inc', 'input')
-    await pg.select_option('#mo', '7')
-    e = ref(10000000, 0, 7, 1, 0, 0, 7); n += 1
-    if num(await pg.inner_text('#o-a')) != e['t']:
-        bad += 1; print('NG 7か月の表示', await pg.inner_text('#o-a'), e['t'])
-    # 10億円を超えるときの説明の文
-    await pg.select_option('#mo', '12')
-    await pg.fill('#inc', '1000001000'); await pg.dispatch_event('#inc', 'input'); n += 1
-    if '17%' not in await pg.inner_text('#o-2'):
-        bad += 1; print('NG 17%の文', await pg.inner_text('#o-2'))
-    # 早見表が上・計算の箱が下の並び(2026-11-20):id の重なりなし・早見表が箱より上・黄色の行は入力した所得を超えない中でいちばん近い行
-    ids = await pg.evaluate("Array.from(document.querySelectorAll('[id]')).map(e=>e.id)"); n += 1
-    if len(ids) != len(set(ids)):
-        bad += 1; print('NG id の重なり', [i for i in set(ids) if ids.count(i) > 1])
-    n += 1
-    if not await pg.evaluate("!!(document.getElementById('list').compareDocumentPosition(document.getElementById('calc'))&4)"):
-        bad += 1; print('NG 早見表が箱より下')
-    for I in (0, 999999, 1000000, 5000000, 7999999, 8000000, 29999999, 30000000, 99999999):
-        await pg.fill('#inc', str(I)); await pg.dispatch_event('#inc', 'input')
-        hit = await pg.eval_on_selector_all('#tb tr.hit', 'rs=>rs.map(r=>r.cells[0].innerText)')
-        le = [v for v in ROWS if v * 10000 <= I]
-        want = [format(le[-1], ',') + '万円'] if le else []
-        n += 1
-        if hit != want:
-            bad += 1; print('NG 黄色の行', I, hit, want)
-    n += 1
-    if 'id="hitc"' not in await pg.content():
-        bad += 1; print('NG 黄色の行の文')
-    # JS が書き換える前の文(HTML に直に書いた既定の結果)。申し送り11の形
-    raw = open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'site', 'houjinzei-keisan', 'index.html'), encoding='utf-8').read()
-    e = ref(5000000, 0, 12, 1, 0, 0, 12)
-    p10 = int(F(e['t'] * 1000, 5000000) + F(1, 2))
-    for label, want in (
-            ('o-a', '<b id="o-a">%s<i>円</i></b>' % format(e['t'], ',')),
-            ('o-b', '<b id="o-b">%d.%d<i>%%</i></b>' % (p10 // 10, p10 % 10)),
-            ('o-c', '<b id="o-c">%s<i>円</i></b>' % format(5000000 - e['t'], ',')),
-            ('o-1', '<li id="o-1">国（税務署）%s円・都道府県%s円・市区町村%s円</li>' % tuple(format(e[k], ',') for k in ('kuni', 'ken', 'shi'))),
-            ('結論', '所得500万円の会社が納める税金は、合計%s円（所得の%d.%d%%）です' % (format(e['t'], ','), p10 // 10, p10 % 10)),
-            ('入力の既定', 'id="inc" inputmode="numeric" value="5,000,000"'),
-            # No.5759:17%は令和7年4月1日以後に開始する事業年度の欄だけ。計算は17%を当てるので、選択肢と注はその期間を書く
-            ('始まりの選択肢', '<option value="0">2025年4月1日〜2026年3月31日</option>'),
-            ('17%の注', '2025年4月1日以後に始まる事業年度で所得が年10億円を超えるときは、年800万円以下の部分が17%')):
-        n += 1
-        if want not in raw:
-            bad += 1; print('NG 元の文', label, want)
-    # 10億円の前後:両方の始まりで15%と17%が切り替わる(2025年4月1日以後開始はどちらも17%)
-    for st in (1, 0):
-        for I, r17 in ((1000000000, False), (1000000001, True)):
-            got = await pg.evaluate('(a)=>window.__hk.calc.apply(null,a)', [I, 0, 12, st, 0, 0, 12]); n += 1
-            want = 8000000 * (17 if r17 else 15) // 100 + (I // 1000 * 1000 - 8000000) * 232 // 1000
-            if got['hz'] != want // 100 * 100:
-                bad += 1; print('NG 10億円の前後', I, st, got['hz'], want)
-    # 東京23区(2026-12-27):境目(2,500万円・法人税額1,000万円)の前後と月割・均等割
-    tc = []
-    for I in (0, 5000000, 24999000, 25000000, 25000999, 25001000, 25172000, 30000000, 45935000, 45936000, 50000000, 100000000, 123456789):
-        for cap in (0, 1):
-            for emp in (0, 1):
-                tc.append((I, 0, 12, 1, cap, emp, 12))
-    for m in range(1, 12):
-        for b in (25000000, 45935000):
-            q = b * m // 12
-            for I in (q - 1000, q, q + 1, q + 1000, q + 5000):
-                tc.append((I, 0, m, 1, 0, 0, m)); tc.append((I, 300000, m, 0, 1, 1, max(1, m - 1)))
-    for c in tc:
-        got = await pg.evaluate('(a)=>window.__hk.calc.apply(null,a)', list(c) + [1])
-        exp = ref_t(*c); n += 1
-        if any(got[k] != exp[k] for k in exp):
-            bad += 1; print('NG 東京23区', c, {k: (got[k], exp[k]) for k in exp if got[k] != exp[k]})
-    # 文と表の数字
-    for I, s_, t_ in ((10000000, 2695700, 2695700), (25000000, 8222000, 8222000), (26000000, 8599300, 8710400), (30000000, 10108600, 10238800), (50000000, 17654900, 18253200), (100000000, 36520700, 37753400)):
-        n += 1
-        if (ref(I, 0, 12, 1, 0, 0, 12)['t'], ref_t(I, 0, 12, 1, 0, 0, 12)['t']) != (s_, t_):
-            bad += 1; print('NG 東京23区の表', I)
-    n += 1
-    if ref_t(25001000, 0, 12, 1, 0, 0, 12)['t'] - ref_t(25000000, 0, 12, 1, 0, 0, 12)['t'] != 106400: bad += 1; print('NG 106,400')
-    base = 25000000 - ref_t(25000000, 0, 12, 1, 0, 0, 12)['t']
-    rec = next(I for I in range(25001000, 27000000, 1000) if I - ref_t(I, 0, 12, 1, 0, 0, 12)['t'] >= base); n += 1
-    if rec != 25172000: bad += 1; print('NG 2,517万2,000円', rec)
-    n += 1
-    if ref_t(45936000, 0, 12, 1, 0, 0, 12)['t'] - ref_t(45935000, 0, 12, 1, 0, 0, 12)['t'] != 340500 or ref_t(45935000, 0, 12, 1, 0, 0, 12)['kp'] * 1000 // 70 > 0 and False: bad += 1; print('NG 340,500')
-    n += 1
-    if ref(8000000, 0, 7, 1, 0, 0, 7)['t'] != 2369400: bad += 1; print('NG 7か月800万円')
-    for a, b, w in ((8000000, 9000000, 3679), (20000000, 21000000, 3680), (4000000, 8000000, 9942)):
-        n += 1
-        d = ref(b, 0, 12, 1, 0, 0, 12)['t'] - ref(a, 0, 12, 1, 0, 0, 12)['t']
-        if round(d * 10000 / (b - a)) not in (w, w + 1, w - 1) and not (w == 9942 and round(d * 10000 / (b - a)) == 2486): bad += 1; print('NG 限界', a, b, d)
-    # 画面:東京23区だけ・所得3,000万円
-    await pg.select_option('#mo', '12'); await pg.select_option('#om', '12')
-    await pg.fill('#inc', '30000000'); await pg.dispatch_event('#inc', 'input'); await pg.select_option('#loc', '1')
-    n += 1
-    if num(await pg.inner_text('#o-a')) != 10238800: bad += 1; print('NG 東京23区の表示', await pg.inner_text('#o-a'))
-    o1 = await pg.inner_text('#o-1'); n += 1
-    e = ref_t(30000000, 0, 12, 1, 0, 0, 12)
-    if o1 != '国（税務署）%s円・東京都（都税事務所）%s円' % (format(e['kuni'], ','), format(e['ken'], ',')): bad += 1; print('NG 東京23区の内訳の文', o1)
-    tu = await pg.eval_on_selector_all('#tu tr', 'rs=>rs.map(r=>r.cells[2].innerText)'); n += 1
-    if [num(x) for x in tu] != [e[k] for k in ('hz', 'ch', 'bo', 'jg', 'tk', 'kp', 'kq', 't')]: bad += 1; print('NG 東京23区の内訳の表', tu)
-    await pg.select_option('#loc', '0')
+                for loc in (0, 1): cs.append([7654321, 0, 12, 1, cap, emp, om, loc])
+    for c in cs:
+        g = await pg.evaluate(J, c); w = tax(*c)
+        for k in w: ck('計算 %s %s' % (c, k), g[k], w[k])
+    # 早見表(標準・東京23区・標準に戻す)
+    ROWS = [0, 100, 200, 300, 400, 500, 600, 800, 1000, 1500, 2000, 2500, 3000, 5000, 10000]
+    async def hayami(loc):
+        rows = await pg.eval_on_selector_all('#tb tr', 'rs=>rs.map(r=>Array.from(r.cells).map(c=>c.textContent))')
+        ck('早見表の行数', len(rows), 15)
+        for r, v in zip(rows, ROWS):
+            X = v * 10000; t = tax(X, loc=loc)['t']
+            ck('早見表 %d %d' % (v, loc), r, ['赤字・0円' if not v else '1億円' if v == 10000 else C(v) + '万円', C(t), pct(t, X) if v else '―', C(X - t) if v else '―'])
+    await hayami(0); await pg.click('#hloc button[data-v="1"]'); await hayami(1); await pg.click('#hloc button[data-v="0"]'); await hayami(0)
+    # 一番上の答え
+    for cap in (0, 1, 0):
+        await pg.click('#k-c button[data-v="%d"]' % cap)
+        for v in (0, 300, 500, 800, 1000, 3000):
+            await pg.click('#k-i button[data-v="%d"]' % (v * 10000)); X = v * 10000; w = tax(X, cap=cap)
+            ck('答え', num(await pg.inner_text('#k-t')), w['t'])
+            ck('答えの文', (await pg.inner_text('#k-w')), ('所得%s万円の会社が' % C(v) if v else '赤字の会社が') + '納める税金は')
+            ck('答えの利益', await pg.inner_text('#k-n'), C(X - w['t']) + '円' if v else '―')
+            ck('答えの割合', await pg.inner_text('#k-r'), '税金は所得の' + pct(w['t'], X) if v else '赤字が%s円増えます' % C(w['t']))
+            ck('答えの法人税', num(await pg.inner_text('#k-h')), w['hz'])
+    # 計算ツールの画面
+    async def gamen(I, K, m, st, cap, emp, om, loc, cu=None):
+        await pg.fill('#inc', str(I)); await pg.fill('#ks', str(K))
+        for q, v in (('#mo', m), ('#om', om), ('#st', st), ('#cap', cap), ('#emp', emp), ('#loc', loc)): await pg.select_option(q, str(v))
+        if cu:
+            for i, x in enumerate(cu): await pg.fill('#c%d' % i, '' if x is None else ('%.3f' % (x / 1000) if i < 5 else str(x)))
+        w = tax(I, K, m, st, cap, emp, om, loc, cu); nm = '画面 %s' % [I, K, m, st, cap, emp, om, loc]
+        ck(nm, num(await pg.inner_text('#o-a')), w['t'])
+        ck(nm + '割合', await pg.inner_text('#o-b'), '所得の' + pct(w['t'], I) if I else '所得が0円や赤字の会社の額')
+        d = I - w['t']; ck(nm + '利益', await pg.inner_text('#o-c'), ('−' if d < 0 else '') + C(abs(d)) + '円')
+        ck(nm + '法人税', num(await pg.inner_text('#o-d')), w['hz'])
+        ck(nm + '納める先', await pg.inner_text('#o-1'), '国（税務署）%s円・' % C(w['kuni']) + ('東京都（都税事務所）%s円' % C(w['ken']) if loc == 1 else '都道府県%s円・市区町村%s円' % (C(w['ken']), C(w['shi']))))
+        tu = await pg.eval_on_selector_all('#tu tr', 'rs=>rs.map(r=>r.cells[2].textContent)')
+        ck(nm + '内訳', [num(x) for x in tu], [w[k] for k in ('hz', 'ch', 'bo', 'jg', 'tk', 'kp', 'kq') + (() if loc == 1 else ('sp', 'sq')) + ('t',)])
+        if I - K >= 1000000:
+            q = w['t'] - tax(I - 1000000, K, m, st, cap, emp, om, loc, cu)['t']
+            ck(nm + '経費', await pg.inner_text('#o-5'), '税金は%s円減ります。会社に残るお金は%s円減ります。' % (C(q), C(1000000 - q)))
+        t2 = await pg.inner_text('#o-2'); ck(nm + '防衛', '防衛特別法人税が%s円' % C(w['bo']) in t2, w['bo'] > 0)
+        ck(nm + '東京の税率', ('2,500万円を超える' in t2, '10.4%' in t2), (loc == 1 and max(0, I - K) * 12 > 25000000 * m, loc == 1 and tax(I, K, m, st, cap, emp, om, 1)['hz'] // 1000 * 1000 * 12 > 10000000 * m))
+    # 書いたままの画面(初めの状態)
+    raw = open(os.environ.get('PAGE') or os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'site', 'houjinzei-keisan', 'index.html'), encoding='utf-8').read()
+    e = tax(5000000)
+    for x in ('<b id="o-a">%s<i>円</i></b>' % C(e['t']), '<b id="o-c">%s<i>円</i></b>' % C(5000000 - e['t']), '<b id="o-d">%s<i>円</i></b>' % C(e['hz']), '<span id="k-t">%s</span>' % C(e['t']), '<b id="k-n">%s円</b>' % C(5000000 - e['t'])): ck('初めの状態 ' + x, x in raw, True)
+    for a in ([5000000, 0, 12, 1, 0, 0, 12, 0], [5000000, 3000000, 12, 1, 0, 0, 12, 0], [0, 0, 12, 1, 0, 0, 12, 0], [30000000, 0, 12, 1, 0, 0, 12, 1], [50000000, 0, 12, 0, 1, 1, 12, 1], [8000000, 0, 7, 1, 0, 0, 7, 0], [1000001000, 0, 12, 1, 1, 1, 12, 0], [30000000, 0, 8, 1, 1, 0, 7, 1], [10000000, 0, 12, 1, 0, 0, 12, 2, CU[0]], [30000000, 2000000, 12, 1, 1, 1, 12, 2, CU[2]], [900000, 0, 12, 1, 0, 0, 12, 0]): await gamen(*a)
+    # 文の中の金額
+    txt = re.sub(r'<script.*?</script>|<style.*?</style>', '', raw, flags=re.S); txt = re.sub(r'\s+', '', re.sub(r'<[^>]+>', '', txt)); T = lambda v, **k: tax(v * 10000, **k)['t']
+    k = T(1000) - T(900); b = 25000000 - T(2500, loc=1)
+    rec = next(x for x in range(25001000, 27000000, 1000) if x - tax(x, loc=1)['t'] >= b)
+    first = next(x for x in range(24000000, 25000000, 1000) if tax(x)['bo'] > 0)
+    lo = [tax(x * 10000)['t'] * 100 / (x * 10000) for x in range(300, 801)]
+    for w in ('経費を100万円増やすと、税金は%s円減ります。その代わり、会社に残るお金は%s円減ります' % (C(k), C(1000000 - k)),
+              '所得800万円の会社の税金は年%s円増えます' % C(T(800, low=19000) - T(800)),
+              '1,000円超えるだけで税金が%s円増えます' % C(tax(25001000, loc=1)['t'] - T(2500, loc=1)),
+              '所得が%s万%s円になるまで' % (C(rec // 10000), C(rec % 10000)),
+              '12か月なら%s円で7か月なら%s円です' % (C(T(800)), C(T(800, m=7, om=7))),
+              '税金の合計は%s円です。赤字がない場合より%s円少なくなります' % (C(tax(5000000, 3000000)['t']), C(T(500) - tax(5000000, 3000000)['t'])),
+              '合計は%s円です。そのうち法人税は%s円です。税引き後の利益は%s円です' % (C(T(1000)), C(tax(10000000)['hz']), C(10000000 - T(1000))),
+              '所得3,000万円なら年%s円多くなります' % C(T(3000, loc=1) - T(3000)),
+              '所得がおよそ%s万円からです' % C(first // 10000), '中間納付で約%d万円、決算の後に約%d万円' % ((round(T(500) / 20000),) * 2)): ck('文 ' + w, w in txt, True)
+    ck('約24%', all(23.5 <= x < 24.95 for x in lo), True); ck('約34%', round(T(3000) * 100 / 30000000), 34)
+    ck('ほぼ同じ', [round(a * (1 + x), 2) for a, x in ((2.5, 459 / 500), (3.6, 366 / 360), (4.7, 489 / 470))], [round(a * 1.37, 2) for a in (3.5, 5.3, 7.0)])
+    cmpr = await pg.eval_on_selector_all('#cmp tbody tr', 'rs=>rs.map(r=>Array.from(r.cells).map(c=>c.textContent))')
+    for r, v in zip(cmpr, (1000, 2500, 2600, 3000, 5000, 10000)):
+        a, c = T(v), T(v, loc=1); ck('東京の表', r, ['1億円' if v == 10000 else C(v) + '万円', C(a), C(c), C(c - a) if c > a else '同じ'])
+    ids = await pg.evaluate("Array.from(document.querySelectorAll('[id]')).map(e=>e.id)"); ck('idの重なり', len(ids), len(set(ids)))
     return n, bad
 run('houjinzei-keisan', body)
