@@ -17,6 +17,7 @@ for(const c of (q.get('c')||'').split('|').filter(Boolean)){const[p1,v]=c.split(
 H=d.documentElement.scrollHeight;const m=d.querySelector('footer');if(m)H=Math.round(m.getBoundingClientRect().bottom+d.defaultView.scrollY);
 let y0=0;if(q.get('at')){y0=Math.round(d.querySelector(q.get('at')).getBoundingClientRect().top)-10}
 i.style.height=(H+60)+'px';i.style.top=-(y0+(F0+a)*V)+'px';a++}
+let D=0;addEventListener('keydown',e=>{if(e.key!=='n')return;D+=N;all.forEach((i,k)=>{i.style.top=(parseInt(i.style.top)-N*V)+'px'});document.title='OK '+H+' '+(F0+D)});
 await new Promise(k=>setTimeout(k,200));O.style.display='none';X.style.opacity=1;document.title='OK '+H+' '+Math.ceil(H/V);
 }catch(e){O.textContent='NG '+e+(e.stack||'')}})();
 </script></body></html>
