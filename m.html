@@ -17,6 +17,11 @@ for(const c of (q.get('c')||'').split('|').filter(Boolean)){const[p1,v]=c.split(
 H=d.documentElement.scrollHeight;const m=d.querySelector('footer');if(m)H=Math.round(m.getBoundingClientRect().bottom+d.defaultView.scrollY);
 let y0=0;if(q.get('at')){y0=Math.round(d.querySelector(q.get('at')).getBoundingClientRect().top)-10}
 i.style.height=(H+60)+'px';i.style.top=-(y0+(F0+a)*V)+'px';a++}
+if(q.get('g')){const R=[];for(const W of (q.get('g')+'').split(',').map(Number)){const i=all[0];i.style.width=W+'px';i.parentNode.style.width=W+'px';await new Promise(k=>setTimeout(k,400));const d=i.contentDocument,G=d.defaultView;let n=0;
+for(const e of d.querySelectorAll('main p,main li,main figcaption,main td,.close p,.auth p')){const cs=G.getComputedStyle(e);if(cs.textAlign==='center'||cs.textAlign==='right'||e.querySelector('p,li,table')||!e.offsetHeight||e.closest('.rcta,.hero,nav,.toc'))continue;
+const fs=parseFloat(cs.fontSize),rc=e.getBoundingClientRect(),right=rc.right-parseFloat(cs.paddingRight)-parseFloat(cs.borderRightWidth);const L=[];const w=d.createTreeWalker(e,NodeFilter.SHOW_ALL);let t;while(t=w.nextNode()){if(t.nodeName==='BR'){if(L.length)L[L.length-1].br=1;continue}if(t.nodeType!==3)continue;for(let k=0;k<t.length;k++){const r=d.createRange();r.setStart(t,k);r.setEnd(t,k+1);const b=r.getClientRects()[0];if(!b||!b.width)continue;const l=L[L.length-1];if(!l||b.top>l.bot-2)L.push({bot:b.bottom,r:b.right,s:t.data[k]});else{l.r=Math.max(l.r,b.right);l.bot=Math.max(l.bot,b.bottom);l.s+=t.data[k]}}}
+for(let k=0;k<L.length-1;k++){n++;if(L[k].br)continue;const z=(right-L[k].r)/fs;if(z>+(q.get('gm')||4))R.push(W+' '+e.tagName+' '+z.toFixed(1)+' '+L[k].s.slice(-12)+' / '+L[k+1].s.slice(0,12))}}
+R.push(W+' 行 '+n)}O.textContent='SUKIMA '+R.filter(x=>!/ 行 /.test(x)).length+'\n'+R.join('\n');return}
 let D=0;const T=document.createElement('button');T.textContent='次へ';T.style.cssText='position:fixed;right:0;top:0;width:26px;height:40px;font-size:9px;padding:0;opacity:.3';document.body.append(T);T.addEventListener('click',()=>{D+=N;all.forEach((i,k)=>{i.style.top=(parseInt(i.style.top)-N*V)+'px'});document.title='OK '+H+' '+(F0+D)});
 await new Promise(k=>setTimeout(k,200));O.style.display='none';X.style.opacity=1;document.title='OK '+H+' '+Math.ceil(H/V);
 }catch(e){O.textContent='NG '+e+(e.stack||'')}})();
