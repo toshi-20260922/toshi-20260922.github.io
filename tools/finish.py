@@ -5,6 +5,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, 'site')
 PAGES = json.load(open(os.path.join(ROOT, 'tools', 'pages.json'), encoding='utf-8'))
 
+def nav_keep(me, old):
+    """たたんで開く形にした一覧(年収の壁・パート)は、その形と改行してよい所の印を残す。項目が pages.json と違うときだけ中身を作り直す(2026-12-27)。"""
+    new = nav_for(me)
+    if '<details class="fdn">' not in old:
+        return new
+    koumoku = lambda x: re.findall(r'<a href="([^"]+)">(.*?)</a>', x.replace('<wbr>', ''))
+    if koumoku(old) == koumoku(new):
+        return old
+    return old[:old.index('</summary>') + 10] + '\n' + new.split('</div>\n', 1)[1].replace('</nav>', '</details></nav>')
 def nav_for(me):
     lines = ['<nav class="tools"><div class="t">早見表・計算ツール一覧</div>']
     for p in PAGES:
@@ -167,7 +176,8 @@ def hitlb(me, s):
     return s.replace('</body>', HIT + '\n</body>', 1)
 
 def fsx(me, s):
-    if FSX in s or '<main' not in s:
+    # 拡大ボタンの字を14pxに直したページは、13pxに戻さない(2026-12-27)
+    if FSX in s or FSX.replace('font-size:13px;cursor', 'font-size:14px;cursor') in s or '<main' not in s:
         return s
     s = re.sub(r'<style id="fsxc">.*?</style><script id="fsx">.*?</script>\n?', '', s, flags=re.S)
     if '<main' not in s:
@@ -396,7 +406,7 @@ for f in sorted(glob.glob(os.path.join(SITE, '*', 'index.html'))):
     s = comma(me, s)
     s = faqld(me, s)
     if '<nav class="tools">' in s:
-        s = re.sub(r'<nav class="tools">.*?</nav>', lambda m: nav_for(me), s, count=1, flags=re.S)
+        s = re.sub(r'<nav class="tools">.*?</nav>', lambda m: nav_keep(me, m.group(0)), s, count=1, flags=re.S)
     canon = re.search(r'<link rel="canonical" href="([^"]+)">', s)
     title = re.search(r'<title>(.*?)</title>', s, re.S)
     desc = re.search(r'<meta name="description" content="([^"]*)">', s)
