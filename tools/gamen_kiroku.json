@@ -1,38 +1,56 @@
 {
- "nenshu-kabe": {
-  "commit": "3c5f28c",
+ "gakusei-kabe": {
+  "kagi": "8fba7fe38c20d15b",
+  "kensa": "d726966727449d02",
+  "commit": "5e97d81",
+  "zenbu": false,
   "haba": [
    360,
    390,
    414,
    1280
   ],
+  "mondai": [],
   "houkoku": {
    "背景との差が4.5対1未満の字": 1
   },
-  "kagi": "bd16f9772aa70024",
+  "kin": 0,
+  "hi": "2026-12-27"
+ },
+ "nenshu-kabe": {
+  "kagi": "704e8487bb1354bc",
   "kensa": "d726966727449d02",
-  "kin": 1,
-  "mondai": [],
+  "commit": "236a672",
   "zenbu": false,
+  "haba": [
+   360,
+   390,
+   414,
+   1280
+  ],
+  "mondai": [],
+  "houkoku": {
+   "背景との差が4.5対1未満の字": 1
+  },
+  "kin": 1,
   "hi": "2026-12-27"
  },
  "part-fuyou": {
-  "commit": "3c5f28c",
+  "kagi": "8936c8e3f7da3a5a",
+  "kensa": "d726966727449d02",
+  "commit": "236a672",
+  "zenbu": false,
   "haba": [
    360,
    390,
    414,
    1280
   ],
+  "mondai": [],
   "houkoku": {
    "背景との差が4.5対1未満の字": 1
   },
-  "kagi": "6bf3903d2220e4de",
-  "kensa": "d726966727449d02",
   "kin": 0,
-  "mondai": [],
-  "zenbu": false,
   "hi": "2026-12-27"
  }
 }
