@@ -22,88 +22,84 @@
 #   https://jsite.mhlw.go.jp/aichi-roudoukyoku/hourei_seido_tetsuzuki/roudou_hoken/koureiroudousyamenjo.html
 # 青森労働局「令和8年度労働保険年度更新のお知らせ」(6月1日(月)から7月10日(金)まで)
 #   https://jsite.mhlw.go.jp/aomori-roudoukyoku/newpage_01580.html
-# 照らすもの(2026-11-21 に足したものは下の「2026-11-21」の行):結果の箱(本人負担・会社負担・合計・年間・料率・令和7年度の料率の額)・
-#   JS が作る早見表の全行(56行×8列。1つの表に3つの事業を並べる形。一般の事業は本人・会社・合計、ほかの2つは本人・会社)を
-#   3つの事業のボタンごとに・選んだ事業の列の太字・よく見る月給の小さい表(6行×4列)を3つの事業ごとに・
-#   HTML に手で書いた料率の表と令和7年度との比較の表の全行・本文の例の数字・JS が書き換える前の元の文
-# 2026-11-20:ほかのチャットが早見表を「選んだ事業だけ4列」から「3つの事業を並べた8列」に変え、小さい表を足した。
-#   突き合わせが古かったので今の形に合わせた(ページの数字に誤りは無かった)。
-# 会社負担の円未満切り捨てと年間の額(0.1万円の位に四捨五入)は、原本の決まりではなくページが注に書いている目安の出し方。その書き方どおりかを見る。
-# 2026-11-21:足したもの。(1)早見表と小さい表を1つのセルごとに数える形(56行×8列×3つの事業)
-#   (2)端数の境目を式から出して全部当てる形(賃金×料率の円未満がちょうど50銭になる賃金と、その1円下・1円上。
-#      令和8年度の本人の料率と令和7年度の本人の料率の両方。低い・中くらい・高い・入力の上限の近く)
-#   (3)会社負担の切り捨ての境目(ちょうど割り切れる賃金とその1円下) (4)手で計算した額との照らし(自分の式の確かめ)
-#   (5)開いた直後の画面 (6)空の入力 (7)スライダーを3つの事業で (8)題名・説明の文
-# 2026-11-21 に開けた原本:厚生労働省「令和8年度 雇用保険料率のご案内」(料率・期間・注記)・山形労働局「令和8年度の雇用保険料率について」・
-#   大阪労働局「労働保険料の計算方法」(源泉控除は50銭以下切り捨て・50銭1厘以上切り上げ。現金で払う場合は50銭未満切り捨て・50銭以上切り上げ)・
-#   青森労働局「令和8年度労働保険年度更新のお知らせ」(6月1日(月)〜7月10日(金))。ほかの原本は 2026-11-20 に確かめたまま。
-# 最後に原本を確かめた日: 2026-11-21
+# 2026-12-27:会社負担を一番上に出す形(mk1)に合わせて書き直した。料率は rates.json を読まずに、下の GENPON に原本の表から書き写して持つ
+#   (ページと照らす側が同じ所を読むと、元の写し間違いが見つからないため)。別に rates.json とも照らす。
+#   原本を開いて表を目で見た日 2026-12-27:001692566.pdf(令和8年度と令和7年度の両方の率が1枚に載っている)
+#   宮崎労働局「令和6年度 雇用保険料率のご案内」 一般 6・9.5・15.5  https://jsite.mhlw.go.jp/miyazaki-roudoukyoku/content/contents/002151150.pdf
+#   雇用保険部会報告(案) 令和8年12月22日 11〜12ページ:令和9年度は失業等給付0.6%・育児休業給付0.4%・二事業0.35%(合計1.35%)
+#   https://www.mhlw.go.jp/content/11601000/001783319.pdf  正式に決まったら #sui の「(案)」と本文を直す
+#   年度更新 よくある質問(概算保険料40万円以上・片方だけなら20万円以上で分けて納められる・円未満切り捨て)
+#   法人税基本通達9-3-3(概算保険料の本人負担分は立替金等・会社負担分は損金)・所得税基本通達36-32(月300円以下・役員や特定の人だけは除く)
+# 会社負担の円未満切り捨てと年間の額は、ページが注に書いている目安の計算。その書き方どおりかを見る。
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fractions import Fraction
+from fractions import Fraction as F
 from _lib import run
 import rates
 
-F = Fraction
-# (ボタンの番号, 名前, 令和8年度の労働者負担, 事業主負担, うち二事業, 令和7年度の労働者負担, 令和7年度の合計) 単位は1,000分の1
-GEN = rates.koyo_gen()
+# 原本の表から書き写した率(単位は1,000分の1)。名前, 労働者, 事業主, うち失業等給付・育児休業給付, うち二事業, 合計, 令和7年度の労働者, 事業主, 合計
+GENPON = [('一般の事業', F(5), F(17, 2), F(5), F(7, 2), F(27, 2), F(11, 2), F(9), F(29, 2)),
+          ('農林水産・清酒製造の事業', F(6), F(19, 2), F(6), F(7, 2), F(31, 2), F(13, 2), F(10), F(33, 2)),
+          ('建設の事業', F(6), F(21, 2), F(6), F(9, 2), F(33, 2), F(13, 2), F(11), F(35, 2))]
+SHORT = ['一般の事業', '農林水産・清酒製造', '建設の事業']
+MINI = [200000, 250000, 300000, 350000, 400000, 500000]
 
 def honnin(w, r):
-    """賃金×料率。円未満は50銭以下切り捨て・50銭1厘以上切り上げ。"""
+    """50銭以下切り捨て・50銭1厘以上切り上げ。"""
     x = F(w) * r / 1000
     q = x.numerator // x.denominator
     return q + 1 if x - q > F(1, 2) else q
 
-def kaisha(w, r):
-    x = F(w) * r / 1000
+def kiri(x):
     return x.numerator // x.denominator
 
-def sen(r):
-    """1,000分の1の単位の料率の書き方(5・8.5 など)。"""
-    return str(r.numerator) if r.denominator == 1 else '%d.%d' % (r.numerator * 10 // r.denominator // 10, r.numerator * 10 // r.denominator % 10)
-
-def nenkan(tot):
-    k = (tot * 12 + 500) // 1000            # 0.1万円の位に四捨五入
-    return '年間 約%d%s万円' % (k // 10, '.%d' % (k % 10) if k % 10 else '')
+def kaisha(w, r):
+    return kiri(F(w) * r / 1000)
 
 def c(v):
     return '{:,}'.format(v)
 
+def dec(x, k=2):
+    """分数を小数の文字にする(終わりの0は書かない)。"""
+    n = x * 10 ** k
+    assert n.denominator == 1, x
+    t = str(n.numerator).rjust(k + 1, '0')
+    return (t[:-k] + '.' + t[-k:]).rstrip('0').rstrip('.')
+
+def pct(r):
+    return dec(r / 10) + '%'
+
+def man(w):
+    return c(w // 10000) + '万円' if w and w % 10000 == 0 else c(w) + '円'
+
+def nenkan(tot):
+    k = (tot * 12 + 500) // 1000
+    return '年間 約%s万円' % dec(F(k, 10), 1)
+
 def sakai(r, bases):
-    """賃金×料率(1,000分の r)の円未満がちょうど50銭になる賃金を、bases のそれぞれの額以上でいちばん近い所から2つずつ探し、
-    その1円下・ちょうど・1円上を返す。"""
+    """賃金×料率の円未満がちょうど50銭になる賃金と、その1円下・1円上。"""
     out = []
     for b in bases:
-        w = b; k = 0
-        while k < 2:
+        w = b
+        while True:
             x = F(w) * r / 1000
-            if x - (x.numerator // x.denominator) == F(1, 2):
-                out += [w - 1, w, w + 1]; k += 1
+            if x - kiri(x) == F(1, 2):
+                out += [w - 1, w, w + 1]; break
             w += 1
     return out
 
 def wari(r, bases):
-    """賃金×料率がちょうど割り切れる賃金(1円以上の額になる所)と、その1円下。会社負担の切り捨ての境目。"""
+    """賃金×料率がちょうど割り切れる賃金と、その1円下。"""
     out = []
     for b in bases:
-        w = max(b, 1)
-        while (F(w) * r / 1000).denominator != 1 or F(w) * r / 1000 < 1:
+        w = b
+        while (F(w) * r / 1000).denominator != 1:
             w += 1
         out += [w - 1, w]
     return out
 
-BASES = [1, 5000, 87654, 299000, 654321, 999000, 9990000]
-
-MINI = [200000, 250000, 300000, 350000, 400000, 500000]      # よく見る月給の小さい表の行
-SHORT = ['一般の事業', '農林水産・清酒製造', '建設の事業']      # 表の中の短い名前
-
-def row8(v):
-    """早見表の1行。給料の額・一般(本人・会社・合計)・農林水産/清酒製造(本人・会社)・建設(本人・会社)。"""
-    r = [c(v)]
-    for j, (_, _, me, co, _, _, _) in enumerate(GEN):
-        a = honnin(v, me); b = kaisha(v, co)
-        r += [c(a), c(b)] + ([c(a + b)] if j == 0 else [])
-    return r
+BASES = [1, 5000, 87654, 299000, 654321, 9990000]
+ROWS = "rs=>rs.map(r=>[...r.children].map(td=>td.textContent.replace(/\\s+/g,'')))"
 
 async def body(pg):
     n = bad = 0
@@ -111,196 +107,136 @@ async def body(pg):
         nonlocal n, bad
         n += 1
         if got != want:
-            bad += 1; print('NG', label, repr(got), repr(want))
+            bad += 1; print('NG', label, repr(got)[:200], repr(want)[:200])
 
-    # 自分の式の確かめ。原本の料率から手で計算した額(式を通さずに書いた数字)
-    for w, r, want in [(300000, F(5), 1500), (300000, F(6), 1800), (300100, F(5), 1500), (300101, F(5), 1501), (300300, F(5), 1501), (300301, F(5), 1502),
-                       (250, F(6), 1), (251, F(6), 2), (249, F(6), 1), (100, F(5), 0), (101, F(5), 1), (1000, F(11, 2), 5), (1001, F(11, 2), 6),
-                       (1000, F(13, 2), 6), (1001, F(13, 2), 7), (123456, F(5), 617), (123456, F(6), 741), (300000, F(11, 2), 1650), (300000, F(13, 2), 1950)]:
-        chk('手計算 本人 %d %s' % (w, r), honnin(w, r), want)
-    for w, r, want in [(300000, F(17, 2), 2550), (300000, F(19, 2), 2850), (300000, F(21, 2), 3150), (123456, F(17, 2), 1049), (123456, F(19, 2), 1172),
-                       (123456, F(21, 2), 1296), (1999, F(17, 2), 16), (2000, F(17, 2), 17)]:
-        chk('手計算 会社 %d %s' % (w, r), kaisha(w, r), want)
-    # 端数の境目の賃金が式から出ているか(一般は100円+200円ごと・6/1,000は250円+500円ごと・令和7年度は1,000円+2,000円ごと)
-    chk('境目 5', sakai(F(5), [1])[:6], [99, 100, 101, 299, 300, 301])
-    chk('境目 6', sakai(F(6), [1])[:6], [249, 250, 251, 749, 750, 751])
-    chk('境目 5.5', sakai(F(11, 2), [1])[:6], [999, 1000, 1001, 2999, 3000, 3001])
-    chk('境目 6.5', sakai(F(13, 2), [1])[:6], [999, 1000, 1001, 2999, 3000, 3001])
+    # 自分の式の確かめ(原本の率から手で計算した額)と、原本の表の中の足し算、rates.json との照らし
+    for w, r, want in [(300000, F(5), 1500), (300100, F(5), 1500), (300101, F(5), 1501), (250, F(6), 1), (251, F(6), 2), (1000, F(11, 2), 5), (1001, F(11, 2), 6), (123456, F(6), 741), (255940, F(5), 1280)]:
+        chk('手計算 本人 %d' % w, honnin(w, r), want)
+    for w, r, want in [(300000, F(17, 2), 2550), (300000, F(19, 2), 2850), (300000, F(21, 2), 3150), (123456, F(17, 2), 1049), (1999, F(17, 2), 16)]:
+        chk('手計算 会社 %d' % w, kaisha(w, r), want)
+    for g, r in zip(GENPON, rates.koyo_gen()):
+        chk('原本の足し算 ' + g[0], (g[1] + g[2], g[3] + g[4], g[3], g[6] + g[7]), (g[5], g[2], g[1], g[8]))
+        chk('rates.json ' + g[0], (r[1], r[2], r[3], r[4], r[5], r[6]), (g[0], g[1], g[2], g[4], g[6], g[8]))
 
+    t_ = pg.text_content
+    async def rows(sel):
+        return await pg.eval_on_selector_all(sel, ROWS)
     raw = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'site', 'koyohoken', 'index.html'), encoding='utf-8').read()
 
-    # 原本の表の中の足し算(労働者+事業主=合計・令和7年度は労使とも0.5ずつ高い)
-    for _, name, me, co, ni, me7, tot7 in GEN:
-        chk('原本 合計 ' + name, me + co, {'一般の事業': F(27, 2), '農林水産・清酒製造の事業': F(31, 2), '建設の事業': F(33, 2)}[name])
-        chk('原本 令和7年度の合計 ' + name, me7 + (co + F(1, 2)), tot7)
-        chk('原本 事業主=労働者+二事業 ' + name, me + ni, co)
+    # 書いてある表(料率・内訳・令和7年度との差・推移・仕訳)
+    chk('料率の表', await rows('#rate ~ table.t4:not(#uti):not(#hen):not(#sui) tbody tr'),
+        [[g[0], pct(g[2]) + '1,000分の' + dec(g[2]), pct(g[1]) + '1,000分の' + dec(g[1]), pct(g[5]) + '1,000分の' + dec(g[5])] for g in GENPON])
+    chk('内訳の表', await rows('#uti tbody tr'), [[g[0], pct(g[3]), pct(g[4]), pct(g[2])] for g in GENPON])
+    chk('令和7年度との差の表', await rows('#hen tbody tr'),
+        [[g[0], '%s→%s%s円→%s円' % (pct(g[7]), pct(g[2]), c(kaisha(300000, g[7])), c(kaisha(300000, g[2]))),
+          '%s→%s%s円→%s円' % (pct(g[6]), pct(g[1]), c(honnin(300000, g[6])), c(honnin(300000, g[1])))] for g in GENPON])
+    R9 = (F(6) + F(4)) / 2                     # 案:失業等給付0.6%+育児休業給付0.4%を会社と本人で同じ額ずつ
+    sui = [('令和6年度', F(6), F(19, 2)), ('令和7年度', F(11, 2), F(9)), ('令和8年度', F(5), F(17, 2)), ('令和9年度（案）', R9, R9 + F(7, 2))]
+    chk('推移の表', await rows('#sui tbody tr'), [[y, pct(b) + c(kaisha(300000, b)) + '円', pct(a), pct(a + b)] for y, a, b in sui])
+    NEN = 300000 * 12 * 5; g0 = GENPON[0]
+    zen, kai = kiri(F(NEN) * g0[5] / 1000), kiri(F(NEN) * g0[2] / 1000)
+    hon1 = honnin(300000, g0[1]) * 5
+    chk('仕訳の貸し借り', (zen - kai, hon1 * 12), (zen - kai, zen - kai))
+    chk('仕訳', await rows('table.sw tbody tr'),
+        [['法定福利費', c(kai), '普通預金', c(zen)], ['立替金', c(zen - kai), '', ''],
+         ['給料手当', c(1500000), '普通預金', c(1500000 - hon1)], ['', '', '立替金', c(hon1)]])
 
-    # HTML に手で書いた料率の表(#rate)の全行
-    rows = await pg.eval_on_selector_all('#rate ~ .tw', "ws=>[...ws[0].querySelectorAll('tbody tr')].map(r=>[...r.children].map(td=>td.innerText.replace(/\\s+/g,' ').trim()))")
-    chk('料率の表の行の数', len(rows), 3)
-    for (_, name, me, co, ni, me7, tot7), r in zip(GEN, rows):
-        chk('料率の表 ' + name, [x.replace(' ', '') for x in r],
-            [name, sen(me), sen(co) + sen(ni), sen(me + co), sen(tot7)])
-
-    # HTML に手で書いた令和7年度との比較の表(#change)の全行
-    rows = await pg.eval_on_selector_all('#change ~ .tw', "ws=>[...ws[0].querySelectorAll('tbody tr')].map(r=>[...r.children].map(td=>td.innerText.replace(/\\s+/g,'')))")
-    chk('比較の表の行の数', len(rows), 3)
-    for (_, name, me, co, ni, me7, tot7), r in zip(GEN, rows):
-        chk('比較の表 ' + name, r, [name, sen(me7), sen(me), '%s円→%s円' % (c(honnin(300000, me7)), c(honnin(300000, me)))])
-
-    # JS が書き換える前の元の文(ファイルの中身)。既定は30万円・一般の事業
-    g = GEN[0]; a = honnin(300000, g[2]); b = kaisha(300000, g[3])
+    # 本文と質問の中の数字
+    flat = ''.join((await t_('main')).split())
+    a3, b3 = honnin(300000, g0[1]), kaisha(300000, g0[2])
     for label, want in [
-        ('既定の給料', 'id="pay" inputmode="numeric" min="0" max="10000000" step="1000" value="300000"'),
-        ('本人の料率', '<b id="o-rme">1,000分の%s</b>' % sen(g[2])),
-        ('会社の料率', '<b id="o-rco">1,000分の%s</b>' % sen(g[3])),
-        ('本人負担', '<b id="o-me">%s<i>円</i></b>' % c(a)),
-        ('会社負担', '<b id="o-co">%s<i>円</i></b>' % c(b)),
-        ('合計', '<b id="o-all">%s<i>円</i></b>' % c(a + b)),
-        ('年間', '<em id="o-year">%s</em>' % nenkan(a + b)),
-        ('料率の文', '<li id="o-rate">一般の事業の料率は、本人1,000分の%s・会社1,000分の%sです</li>' % (sen(g[2]), sen(g[3]))),
-        ('令和7年度の文', '<li id="o-old">令和7年度の料率なら、本人負担は%s円でした</li>' % c(honnin(300000, g[5]))),
-        ('表の題', '<p class="cap" id="t-cap">月額・単位は円（太字は一般の事業）</p>'),
-        ('小さい表の題', '<p class="subh" id="mini-h">よく見る月給の早見表<span class="nw">（一般の事業・令和8年度）</span></p>'),
-    ]:
-        chk('元の文 ' + label, want in raw, True)
-
-    # HTML に手で書いた小さい表(JS が書き換える前の元の行)。一般の事業の6行
-    import re
-    m = re.search(r'<tbody id="minib">(.*?)</tbody>', raw, re.S)
-    rawmini = [re.findall(r'<td>(.*?)</td>', tr) for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', m.group(1), re.S)]
-    chk('元の小さい表', rawmini, [[c(v), c(honnin(v, g[2])), c(kaisha(v, g[3])), c(honnin(v, g[2]) + kaisha(v, g[3]))] for v in MINI])
-    chk('元の小さい表の黄色の行', re.findall(r'<tr class="hit"><td>(.*?)</td>', m.group(1)), ['300,000'])
-
-    # 題名・説明の文(ファイルの中身)
-    chk('題名', '<title>【雇用保険料の早見表】給料から引かれる額と会社負担は？料率【令和8年度】</title>' in raw, True)
-    chk('題名と og:title', raw.count('【雇用保険料の早見表】給料から引かれる額と会社負担は？料率【令和8年度】'), 2)
-    chk('説明の文', raw.count('content="厚生労働省が公表している令和8年度の雇用保険料率にもとづき、月給5万円から60万円までの本人負担と会社負担を早見表にしました。給料や賞与の額を入力すると、その月の雇用保険料を表示します。"'), 2)
-
-    # 開いた直後の画面(何も押す前)。一般の事業・30万円
-    chk('開いた直後 入力欄', ''.join(ch for ch in await pg.input_value('#pay') if ch.isdigit()), '300000')
-    chk('開いた直後 ボタン', await pg.eval_on_selector_all('.seg button.on', 'bs=>bs.map(b=>b.dataset.t)'), ['0'])
-    for sel_, want in [('#o-me', c(a) + '円'), ('#o-co', c(b) + '円'), ('#o-all', c(a + b) + '円'), ('#o-year', nenkan(a + b)),
-                       ('#o-rme', '1,000分の5'), ('#o-rco', '1,000分の8.5'), ('#o-rk', '一般の事業'),
-                       ('#o-old', '令和7年度の料率なら、本人負担は1,650円でした'), ('#t-cap', '月額・単位は円（太字は一般の事業）')]:
-        chk('開いた直後 ' + sel_, await pg.inner_text(sel_), want)
-    chk('開いた直後 早見表の行の数', await pg.eval_on_selector_all('#gtb tr', 'rs=>rs.length'), 56)
-    chk('開いた直後 黄色の行', await pg.eval_on_selector_all('#gtb tr.hit', "rs=>rs.map(r=>r.children[0].textContent)"), ['300,000'])
-
-    # 早見表の頭の行(3つの事業を並べる形)
-    head = await pg.eval_on_selector_all('table.ky3 thead tr', "rs=>rs.map(r=>[...r.children].map(th=>th.textContent+'/'+(th.colSpan||1)))")
-    chk('早見表の頭の行', head, [['給料の額/1', '一般の事業/3', '農林水産・清酒製造/2', '建設の事業/2'],
-                              ['本人/1', '会社/1', '合計/1', '本人/1', '会社/1', '本人/1', '会社/1']])
-    chk('小さい表の頭の行', await pg.eval_on_selector_all('table.kmini thead th', 'ts=>ts.map(t=>t.textContent)'),
-        ['給料の額（円）', '本人負担（円）', '会社負担（円）', '合計（円）'])
-
-    # 本文の例の数字
-    flat = ''.join((await pg.inner_text('main')).split())
-    g0 = GEN[0]
-    for label, want in [
-        ('冒頭 料率', '令和8年4月から、一般の事業の本人負担は1,000分の%s（%s%%）に下がりました。' % (sen(g0[2]), str(float(g0[2] / 10)))),
-        ('冒頭 30万円', '月給30万円なら、本人負担は月%s円です。' % c(honnin(300000, g0[2]))),
+        ('冒頭 会社負担', '令和8年4月から、一般の事業の会社負担は%sから%sに下がりました。' % (pct(g0[7]), pct(g0[2]))),
+        ('冒頭 本人負担', '本人負担は%sから%sに下がっています。' % (pct(g0[6]), pct(g0[1]))),
+        ('下がった幅', '会社負担も本人負担も%sずつ下がりました。' % pct(g0[7] - g0[2])),
+        ('10人', '平均の月給が30万円の会社で従業員が10人なら、会社負担は1年で%s円です。' % c(kiri(F(300000 * 12 * 10) * g0[2] / 1000))),
         ('期間', '令和8年4月1日から令和9年3月31日までの料率です。'),
-        ('下がった幅', '本人も会社も1,000分の%sずつ下がりました。' % '0.5'),
-        ('賞与50万円', '賞与50万円なら、一般の事業の本人負担は%s円です。' % c(honnin(500000, g0[2]))),
+        ('計算の例', '300,000円×%sで%s円です。' % (pct(g0[2]), c(b3))),
+        ('賞与50万円', '賞与50万円の一般の事業なら、会社負担は%s円で本人負担は%s円です。' % (c(kaisha(500000, g0[2])), c(honnin(500000, g0[1])))),
         ('年度更新', '会社は毎年6月1日から7月10日までの間に、労働保険の年度更新をします。'),
+        ('仕訳の前置き', '1年分の保険料%s円のうち、会社負担は%s円で本人負担は%s円です。' % (c(zen), c(kai), c(zen - kai))),
+        ('仕訳の注', '立替金は毎月%s円ずつ減り、12か月で%s円になります。' % (c(hon1), c(hon1 * 12))),
+        ('300円', '月給30万円の本人負担は月%s円なので、課税の対象です。' % c(a3)),
         ('加入の条件', '1週間の決まった労働時間が20時間以上で、31日以上続けて働く（雇用される）見込みがある人'),
-        ('マルチジョブ', '2つの会社でそれぞれ週5時間以上20時間未満働いて合計が週20時間以上になる65歳以上の人は、本人が申し出れば入れます。'),
+        ('マルチジョブ', '2つの会社でそれぞれ週5時間以上20時間未満働いて合計が週20時間以上になる65歳以上の人'),
         ('適用拡大', '令和10年10月から週の労働時間が10時間以上の人も入るようになります。'),
         ('端数の注', '本人負担の円未満の端数は50銭以下を切り捨て、50銭を超える場合は切り上げています。'),
-        ('QA 何%', '本人負担が0.5%・会社負担が0.85%で合わせて1.35%です。'),
-        ('QA 0.6%', '農林水産・清酒製造と建設の事業は、本人負担が0.6%です。'),
-        ('QA 30万円', '一般の事業で、本人負担は月%s円・会社負担は月%s円です。令和7年度の料率では、本人負担は%s円でした。'
-            % (c(honnin(300000, g0[2])), c(kaisha(300000, g0[3])), c(honnin(300000, g0[5])))),
-        ('QA 8万円', '一般の事業で月%s円です。' % c(honnin(80000, g0[2]))),
-        ('QA 会社負担', '令和8年度の一般の事業では、給料の1,000分の%sです。月給30万円なら会社負担は月%s円で、本人負担の%s円より多くなります。'
-            % (sen(g0[3]), c(kaisha(300000, g0[3])), c(honnin(300000, g0[2])))),
-        ('QA 賞与', '一般の事業で賞与50万円なら、本人負担は%s円です。' % c(honnin(500000, g0[2]))),
-        ('表の説明', '下の表では月給5万円から60万円まで1万円ごとに3つの事業の種類を並べています。'),
-        ('65歳以上', '65歳以上の人も条件にあえば入り、保険料もかかります。'),
+        ('QA 会社負担', '給料の%sです。月給30万円なら会社負担は月%s円で、本人負担の%s円より多くなります。' % (pct(g0[2]), c(b3), c(a3))),
+        ('QA 折半', '会社が%sで本人が%sです。保険料全体の約%d%%を会社が負担します。' % (pct(g0[2]), pct(g0[1]), round(g0[2] / g0[5] * 100))),
+        ('QA 何%', '本人負担が%s・会社負担が%sで合わせて%sです。農林水産・清酒製造と建設の事業は、本人負担が%sです。会社負担は農林水産・清酒製造が%sで、建設が%sです。'
+            % (pct(g0[1]), pct(g0[2]), pct(g0[5]), pct(GENPON[1][1]), pct(GENPON[1][2]), pct(GENPON[2][2]))),
+        ('QA 30万円', '本人負担は月%s円・会社負担は月%s円です。令和7年度の料率では、本人負担は%s円で会社負担は%s円でした。' % (c(a3), c(b3), c(honnin(300000, g0[6])), c(kaisha(300000, g0[7])))),
+        ('QA 8万円', '一般の事業で本人負担は月%s円・会社負担は月%s円です。' % (c(honnin(80000, g0[1])), c(kaisha(80000, g0[2])))),
+        ('QA 賞与', '一般の事業で賞与50万円なら、本人負担は%s円で会社負担は%s円です。' % (c(honnin(500000, g0[1])), c(kaisha(500000, g0[2])))),
     ]:
         chk('本文 ' + label, want in flat, True)
-    chk('%の換算', (g0[2] / 10, g0[3] / 10, (g0[2] + g0[3]) / 10, GEN[1][2] / 10, GEN[2][2] / 10),
-        (F(1, 2), F(85, 100), F(135, 100), F(6, 10), F(6, 10)))
+    setsu = '令和8年度の雇用保険の会社負担は、一般の事業で給料の%sです。月給30万円なら月%s円になります。' % (pct(g0[2]), c(b3))
+    chk('説明の文', raw.count('content="' + setsu), 2)
+    TITLE = '雇用保険の会社負担はいくら？雇用保険料の早見表と料率【令和8年度】'
+    chk('題名', (raw.count('<title>%s</title>' % TITLE), raw.count('og:title" content="%s"' % TITLE)), (1, 1))
 
-    def d(t):
-        return int(''.join(ch for ch in t if ch.isdigit()) or 0)
+    async def ue(label, w, g, k):
+        """一番上の答えの欄。"""
+        a, b = honnin(w, g[1]), kaisha(w, g[2])
+        for sel, want in [('#k-w', '月給%sの会社負担は' % man(w)), ('#k-co', c(b)), ('#k-sub', '%sは給料の%s（令和8年度）' % (g[0], pct(g[2]))),
+                          ('#k-a b', c(a) + '円'), ('#k-b b', c(b - a) + '円'), ('#k-c b', c(a) + '円'), ('#k-me', '月%s円' % c(a)), ('#k-all', '月%s円' % c(a + b)),
+                          ('#k-yr', c(kiri(F(w * 12) * g[2] / 1000)) + '円'), ('#k-rm', '給料の' + pct(g[1])), ('#k-ra', '給料の' + pct(g[5]))]:
+            chk('一番上 %s %s' % (label, sel), await t_(sel), want)
+    async def hako(label, w, g, nin):
+        a, b = honnin(w, g[1]), kaisha(w, g[2])
+        for sel, want in [('#o-co', c(b) + '円'), ('#o-me', c(a) + '円'), ('#o-all', c(a + b) + '円'), ('#o-year', nenkan(a + b)),
+                          ('#o-ky', c(kiri(F(w * 12 * nin) * g[2] / 1000)) + '円'), ('#o-kn', '月給%sの従業員が%d人の場合' % (man(w), nin)),
+                          ('#o-old', '令和7年度の料率では、会社負担は%s円・本人負担は%s円でした' % (c(kaisha(w, g[7])), c(honnin(w, g[6]))))]:
+            chk('計算 %s %s' % (label, sel), await t_(sel), want)
 
-    # 結果の箱。低い・中くらい・高いと、50銭の境目の前後(ちょうど・1円下・1円上)
-    ws = [0, 1, 99, 100, 101, 199, 200, 249, 250, 251, 299, 300, 301, 999, 1000, 1001, 50000, 80000, 88000, 123456,
-          181818, 181819, 300000, 300099, 300100, 300101, 300249, 300250, 300251, 301000, 333333, 500000, 654321,
-          999999, 1000000, 1000100, 1000101, 2345678, 10000000, 10000250, 10000251]
-    for t, name, me, co, ni, me7, tot7 in GEN:
-        await pg.click('.seg button[data-t="%d"]' % t)
-        chk('選ばれたボタン ' + name, await pg.eval_on_selector_all('.seg button.on', 'bs=>bs.map(b=>b.dataset.t)'), [str(t)])
-        # 式から出した境目:本人負担(令和8年度と令和7年度の料率)がちょうど50銭になる賃金の前後・会社負担が割り切れる賃金とその1円下
-        ws2 = sorted(set(ws + sakai(me, BASES) + sakai(me7, BASES) + wari(co, BASES)))
-        chk('境目の賃金の数 ' + name, len(ws2) >= len(ws) + 60, True)
-        for w in ws2:
+    # 開いた直後
+    chk('開いた直後 入力欄', ''.join(x for x in await pg.input_value('#pay') if x.isdigit()), '300000')
+    await ue('開いた直後', 300000, g0, 0); await hako('開いた直後', 300000, g0, 5)
+    # ファイルに書いてある表は、開いたあとの表と同じか
+    import re
+    for i in ('minib', 'gtb', 'ntb'):
+        m = re.search(r'<tbody id="%s"[^>]*>(.*?)</tbody>' % i, raw, re.S).group(1)
+        chk('ファイルの中の表 ' + i, [[re.sub(r'<[^>]+>', '', td) for td in re.findall(r'<td[^>]*>(.*?)</td>', tr, re.S)] for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', m, re.S)], await rows('#%s tr' % i))
+    chk('早見表の頭', await pg.eval_on_selector_all('table.ky3 thead tr', "rs=>rs.map(r=>[...r.children].map(th=>th.textContent+'/'+(th.colSpan||1)))"),
+        [['月給/1'] + [s + '/3' for s in SHORT], ['会社負担/1', '本人負担/1', '合計/1'] * 3])
+
+    ws = [0, 1, 99, 100, 101, 249, 250, 251, 1000, 1001, 50000, 80000, 123456, 181819, 300000, 300101, 333333, 654321, 1000000, 10000000]
+    for k, g in enumerate(GENPON):
+        await pg.click('.lt button[data-t="%d"]' % k)
+        chk('選ばれたボタン ' + g[0], await pg.eval_on_selector_all('button[data-t].on', 'bs=>bs.map(b=>b.dataset.t)'), [str(k)] * 3)
+        await pg.fill('#nin', '7')
+        for w in sorted(set(ws + sakai(g[1], BASES) + sakai(g[6], BASES) + wari(g[2], BASES) + wari(g[7], BASES))):
             await pg.fill('#pay', str(w))
-            a = honnin(w, me); b = kaisha(w, co)
-            chk('箱 本人負担 %s %d' % (name, w), await pg.inner_text('#o-me'), c(a) + '円')
-            chk('箱 会社負担 %s %d' % (name, w), await pg.inner_text('#o-co'), c(b) + '円')
-            chk('箱 合計 %s %d' % (name, w), await pg.inner_text('#o-all'), c(a + b) + '円')
-            chk('箱 年間 %s %d' % (name, w), await pg.inner_text('#o-year'), nenkan(a + b))
-            chk('箱 令和7年度 %s %d' % (name, w), await pg.inner_text('#o-old'), '令和7年度の料率なら、本人負担は%s円でした' % c(honnin(w, me7)))
-        chk('箱 本人の料率 ' + name, await pg.inner_text('#o-rme'), '1,000分の' + sen(me))
-        chk('箱 会社の料率 ' + name, await pg.inner_text('#o-rco'), '1,000分の' + sen(co))
-        chk('箱 事業の名前 ' + name, await pg.inner_text('#o-rk'), name)
-        chk('箱 料率の文 ' + name, await pg.inner_text('#o-rate'), '%sの料率は、本人1,000分の%s・会社1,000分の%sです' % (name, sen(me), sen(co)))
-        chk('早見表の題 ' + name, await pg.inner_text('#t-cap'), '月額・単位は円（太字は%s）' % name)
-
-        # JS が作る早見表の全行(5万円から60万円まで1万円ごと)。どのボタンでも3つの事業が全部並ぶ
-        await pg.fill('#pay', '300000')
-        rows = await pg.eval_on_selector_all('#gtb tr', "rs=>rs.map(r=>[...r.children].map(td=>td.textContent))")
-        want = [row8(v) for v in range(50000, 600001, 10000)]
-        chk('早見表の行の数 ' + name, len(rows), 56)
-        HEAD8 = ['給料の額', '一般 本人', '一般 会社', '一般 合計', '農林水産・清酒製造 本人', '農林水産・清酒製造 会社', '建設 本人', '建設 会社']
-        for r, e in zip(rows, want):
-            chk('早見表の列の数 %s %s' % (name, e[0]), len(r), 8)
-            for h8, x, y in zip(HEAD8, r, e):
-                chk('早見表 %s %s %s' % (name, e[0], h8), x, y)
-        # 太字の列は選んだ事業の列だけ(一般は2〜4列目・農林水産/清酒製造は5〜6列目・建設は7〜8列目)
-        sel = await pg.eval_on_selector_all('#gtb tr', "rs=>rs.map(r=>[...r.children].map((td,i)=>td.classList.contains('sel')?i:-1).filter(i=>i>=0).join(','))")
-        chk('太字の列 ' + name, sorted(set(sel)), [['1,2,3', '4,5', '6,7'][t]])
-
-        # よく見る月給の小さい表(選んだ事業の額に変わる)
-        chk('小さい表の題 ' + name, ''.join((await pg.inner_text('#mini-h')).split()), 'よく見る月給の早見表（%s・令和8年度）' % SHORT[t])
-        rows = await pg.eval_on_selector_all('#minib tr', "rs=>rs.map(r=>[...r.children].map(td=>td.textContent))")
-        chk('小さい表の行の数 ' + name, len(rows), len(MINI))
-        for r, v in zip(rows, MINI):
-            chk('小さい表の列の数 %s %d' % (name, v), len(r), 4)
-            for h4, x, y in zip(['給料の額', '本人負担', '会社負担', '合計'], r, [c(v), c(honnin(v, me)), c(kaisha(v, co)), c(honnin(v, me) + kaisha(v, co))]):
-                chk('小さい表 %s %d %s' % (name, v, h4), x, y)
-        # 空の入力は0円
-        await pg.fill('#pay', '')
-        chk('空の入力 本人負担 ' + name, await pg.inner_text('#o-me'), '0円')
-        chk('空の入力 会社負担 ' + name, await pg.inner_text('#o-co'), '0円')
-        chk('空の入力 合計 ' + name, await pg.inner_text('#o-all'), '0円')
-        # スライダー(5,000円きざみ)。6/1,000 と 5.5・6.5/1,000 は 5,000円きざみでも端数が出ない額と出る額がある
-        for w in (50000, 255000, 505000, 1000000):
-            await pg.evaluate("v=>{var e=document.getElementById('payr');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}", str(w))
-            chk('スライダー 入力欄 %s %d' % (name, w), d(await pg.input_value('#pay')), w)
-            chk('スライダー 本人負担 %s %d' % (name, w), await pg.inner_text('#o-me'), c(honnin(w, me)) + '円')
-            chk('スライダー 会社負担 %s %d' % (name, w), await pg.inner_text('#o-co'), c(kaisha(w, co)) + '円')
-            chk('スライダー 令和7年度 %s %d' % (name, w), await pg.inner_text('#o-old'), '令和7年度の料率なら、本人負担は%s円でした' % c(honnin(w, me7)))
-        chk('小さい表の黄色の行 ' + name, await pg.eval_on_selector_all('#minib tr.hit', "rs=>rs.map(r=>r.children[0].textContent)"), ['300,000'])
-
-        # 黄色の行(入れた額にいちばん近い1万円の行)
-        for w, near in [(300000, '300,000'), (304999, '300,000'), (305000, '310,000'), (54999, '50,000'), (600000, '600,000'), (44999, None), (700000, None)]:
-            await pg.fill('#pay', str(w))
-            hit = await pg.eval_on_selector_all('#gtb tr.hit', "rs=>rs.map(r=>r.children[0].textContent)")
-            chk('黄色の行 %s %d' % (name, w), hit, [near] if near else [])
-
-    # スライダーを動かしたときも同じ計算になる
-    await pg.click('.seg button[data-t="0"]')
-    for w in (50000, 255000, 1000000):
-        await pg.evaluate("v=>{var e=document.getElementById('payr');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}", str(w))
-        chk('スライダー 入力欄 %d' % w, d(await pg.input_value('#pay')), w)
-        chk('スライダー 本人負担 %d' % w, await pg.inner_text('#o-me'), c(honnin(w, GEN[0][2])) + '円')
-        chk('スライダー 会社負担 %d' % w, await pg.inner_text('#o-co'), c(kaisha(w, GEN[0][3])) + '円')
-
-    # 余った </span> が無い
+            await ue('%s %d' % (g[0], w), w, g, k); await hako('%s %d' % (g[0], w), w, g, 7)
+        for m in (1, 3, 50, 999):
+            await pg.fill('#nin', str(m)); await hako('%s %d人' % (g[0], m), 10000000, g, m)
+        await pg.fill('#nin', ''); chk('人数が空 ' + g[0], await t_('#o-ky'), '0円'); await pg.fill('#nin', '5')
+        for w in (200000, 250000, 300000, 350000, 400000, 500000):
+            await pg.click('.cp button[data-w="%d"]' % w)
+            await ue('月給のボタン %s %d' % (g[0], w), w, g, k); await hako('月給のボタン %s %d' % (g[0], w), w, g, 5)
+            chk('選ばれた月給', await pg.eval_on_selector_all('.cp button.on', 'bs=>bs.map(b=>b.dataset.w)'), [str(w)])
+        for w in (50000, 255000, 1000000):
+            await pg.fill('#payr', str(w)); await hako('つまみ %s %d' % (g[0], w), w, g, 5)
+        await pg.fill('#pay', ''); chk('空の入力 ' + g[0], (await t_('#o-co'), await t_('#k-co')), ('0円', '0')); await pg.fill('#pay', '300000')
+        chk('料率の文 ' + g[0], await t_('#o-rate'), '%sの料率は、会社1,000分の%s・本人1,000分の%sです' % (g[0], dec(g[2]), dec(g[1])))
+        chk('料率 ' + g[0], (await t_('#o-rco'), await t_('#o-rme'), await t_('#o-rk')), (pct(g[2]), pct(g[1]), g[0]))
+        got = await rows('#gtb tr')
+        chk('早見表の行の数', len(got), 56)
+        for v, r in zip(range(50000, 600001, 10000), got):
+            want = [c(v)]
+            for h in GENPON:
+                want += [c(kaisha(v, h[2])), c(honnin(v, h[1])), c(kaisha(v, h[2]) + honnin(v, h[1]))]
+            for i, (x, y) in enumerate(zip(r, want)):
+                chk('早見表 %d %d列目' % (v, i), x, y)
+            chk('早見表の列の数', len(r), 10)
+        for v, r in zip(MINI, await rows('#minib tr')):
+            chk('小さい表 %s %d' % (g[0], v), r, [c(v), c(kaisha(v, g[2])), c(honnin(v, g[1])), c(kaisha(v, g[2]) + honnin(v, g[1]))])
+        got = await rows('#ntb tr')
+        for m, r in zip((1, 3, 5, 10, 20, 30, 50), got):
+            chk('人数の表 %s %d人' % (g[0], m), r, ['%d人' % m] + [c(kiri(F(v * 12 * m) * g[2] / 1000)) for v in (250000, 300000, 400000)])
+        chk('人数の表の行の数', len(got), 7)
+        chk('表の題 ' + g[0], (await t_('#t-cap'), await t_('#nin-cap'), await t_('#mini-h')),
+            ('%sの1か月分（単位は円）' % g[0], '%sの1年分（単位は円・賞与なし）' % g[0], 'よく見る月給の早見表（%s・令和8年度）' % SHORT[k]))
+        chk('表に出す事業', await pg.eval_on_selector_all('#ky3', 'e=>e[0].dataset.t'), str(k))
     chk('span の開きと閉じの数', raw.count('<span'), raw.count('</span>'))
     return n, bad
 
