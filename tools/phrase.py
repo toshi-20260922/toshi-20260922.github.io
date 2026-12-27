@@ -1,11 +1,35 @@
 # 画面の文を BudouX の文節で区切り、区切りの外で折れないようにする。
 # finish.py と tools/build_kyuyo_meisai.py から使う。
 # 使い方: リポジトリの直下で python3 -c "import sys; sys.path.insert(0,'tools'); import phrase; print(phrase.phrases('月31,667円です。'))"
+# 区切り方の数字(BudouX の日本語の模型)は tools/budoux_model.json に置いてある。給与明細のページに入っている物と同じ中身。
+# 前は budoux という部品を読み込んでいて、部品の無い環境では finish.py がここで止まった(2026-12-27)。今は何も入れずに動く。
 import html, json, os, re
-import budoux
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_PARSER = budoux.load_default_japanese_parser()
+
+
+class _Parser:
+    def __init__(self, model):
+        self.model = model
+        self.base = -sum(sum(g.values()) for g in model.values())
+
+    def parse(self, s):
+        if not s:
+            return []
+        M, n, out = self.model, len(s), [s[0]]
+        g = lambda k, a, b: M.get(k, {}).get(s[a:b], 0) if a >= 0 and b <= n else 0
+        for i in range(1, n):
+            sc = (g('UW1', i - 3, i - 2) + g('UW2', i - 2, i - 1) + g('UW3', i - 1, i) + g('UW4', i, i + 1) + g('UW5', i + 1, i + 2) + g('UW6', i + 2, i + 3)
+                  + g('BW1', i - 2, i) + g('BW2', i - 1, i + 1) + g('BW3', i, i + 2)
+                  + g('TW1', i - 3, i) + g('TW2', i - 2, i + 1) + g('TW3', i - 1, i + 2) + g('TW4', i, i + 3))
+            if self.base + 2 * sc > 0:
+                out.append(s[i])
+            else:
+                out[-1] += s[i]
+        return out
+
+
+_PARSER = _Parser(json.load(open(os.path.join(ROOT, 'tools', 'budoux_model.json'), encoding='utf-8')))
 
 # 行頭に来ると読みにくい助詞。後ろの語にくっつけず、前の語にくっつける。
 PART_ONE = set('のをにはがとでもへやかねよぞわ')

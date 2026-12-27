@@ -1,8 +1,10 @@
 # 公開前の関所:全ページを数えて、最後の行が「問題 0 件」のときだけ site/gate_ok.txt を作る。
 # 使い方:リポジトリの直下で python3 tools/finish.py のあと python3 tools/gate.py
-import asyncio, glob, json, os, re
+# 1 画面を開かない検査:94ページ全部をいつも数える。
+# 2 画面の検査:公開中の版と中身が違うページだけ。実際のブラウザで1回数えた記録(tools/gamen_kiroku.json)を読む。中身が同じ間は流し直さない。
+#   前は playwright という部品が無い環境で、検査が始まる前に止まっていた(2026-12-27)。今は何も入れずに最後まで動く。
+import glob, json, os, re
 import html as html_mod
-from playwright.async_api import async_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, 'site')
 PAGES = json.load(open(os.path.join(ROOT, 'tools', 'pages.json'), encoding='utf-8'))
@@ -228,7 +230,9 @@ for f in files:
 # 全ページ共通の部品が全ページ同じか(2026/11/22 本人「やるべきことやってよ」。トップだけ違うロゴ・ファビコンの欠けを本人が見つけた)
 # ヘッダー・画面下のボタン・フッター・監修・制作税理士の欄を、全ページで比べる。いちばん多い形と違うページを問題として数える。
 # 運営方針(policy)のヘッダーと画面下のボタンには「開業相談」があり、ほかのページと違う(本人の判断待ち。2026/11/22 報告)。
-_EXC = {'header': {'policy'}, 'fbar': {'policy'}}
+# 監修・制作の欄は、顔写真を入れた年収の壁とパートの2ページだけを名指しで認める(2026-12-27)。この2ページの欄どうしが同じで、名前と登録番号があることは別に数える。
+_KANSHU = {'nenshu-kabe', 'part-fuyou'}
+_EXC = {'header': {'policy'}, 'fbar': {'policy'}, 'auth': _KANSHU}
 def _common(name, pat, clean):
     _vals = {}
     for _f in files:
@@ -254,6 +258,17 @@ _common('header', r'<header.*?</header>', _cl)
 _common('fbar', r'<div class="fbar[^"]*">.*?</div>', _cl)
 _common('footer', r'<footer.*?</footer>', _cl)
 _common('auth', r'<p class="auth-h">.*?</p><p class="auth-n">.*?</p><p class="auth-r">.*?</p>', _cl)
+_ks = {}
+for _p in sorted(_KANSHU):
+    _f = os.path.join(SITE, _p, 'index.html')
+    _m = re.search(r'<p class="auth-h">.*?</p><p class="auth-n">.*?</p><p class="auth-r">.*?</p>', open(_f, encoding='utf-8').read(), re.S)
+    _ks[_f] = _cl(_m.group(0)) if _m else '(無い)'
+    _t = re.sub(r'<[^>]+>', '', _ks[_f])
+    if '大山 俊郎' not in _t or '登録番号127208' not in _t:
+        bad(_f, '監修・制作の欄に名前か登録番号が無い', _t[:40])
+if len(set(_ks.values())) > 1:
+    for _f in _ks:
+        bad(_f, '年収の壁とパートの監修・制作の欄が違う', '')
 _common('favicon', r'<link rel="icon"[^>]*>\s*<link rel="apple-touch-icon"[^>]*>', _cl)
 # トップページのロゴもほかのページと同じか
 _tl = re.search(r'<a class="logo" href="/">.*?</a>', _top, re.S)
@@ -263,147 +278,35 @@ _lk = lambda x: (re.findall(r'src="([^"]+)"', x), re.findall(r'<b>(.*?)</b>', x)
 if not _tl or not _sl or _lk(_tl.group(0)) != _lk(_sl.group(0)):
     bad(os.path.join(SITE, 'index.html'), '共通の部品がほかのページと違う', 'トップページのロゴ')
 
-# 2 画面で数えるもの
-JS = r'''() => {
- const main = document.querySelector('main') || document.body;
- const t = main.innerText;
- const out = {touten: [], zen: [], nan: /NaN|undefined/.test(t)};
- const t2 = t.replace(/「[^」]*」/g, '「」').replace(/法人税、住民税及び事業税/g, '');
- // 本人が確定した文(data-honnin を付けた所)は一字も変えないので「、」を数えない(2026-12-12 本人「文章自体は変更不要」)
- const hn = [...document.querySelectorAll('[data-honnin]')].map(e => e.innerText.replace(/「[^」]*」/g, '「」')).join('\n');
- for (const line of t2.split(/[\n\t]/)) for (const sen of line.split('。')) {
-   if ((sen.match(/、/g) || []).length >= 2 && !hn.includes(sen.trim())) out.touten.push(sen.trim());
- }
- const z = t.match(/[Ａ-Ｚａ-ｚ０-９]+/g); if (z) out.zen = z.slice(0, 5);
- out.ov = document.documentElement.scrollWidth - window.innerWidth;
- // 表の中で2文字ずつ縦に折れる狭い列(2026/11/22 年収の壁の4列目。本人「見やすい？プロゴとくらべて」)
- // 文字1つずつの位置を取り、行の数を数える。1行あたり2文字以下で3行以上に折れるセルを数える。
- out.narrow = [];
- for (const c of document.querySelectorAll('main td, main th')) {
-   if (!c.getBoundingClientRect().width) continue;
-   const tops = new Set(); let n = 0;
-   const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
-   while (w.nextNode()) {
-     const tn = w.currentNode;
-     for (let k = 0; k < tn.length; k++) {
-       if (/\s/.test(tn.data[k])) continue;
-       const rg = document.createRange(); rg.setStart(tn, k); rg.setEnd(tn, k + 1);
-       const rc = rg.getClientRects()[0]; if (!rc) continue;
-       tops.add(rc.top); n++;
-     }
-   }
-   const lh = parseFloat(getComputedStyle(c).fontSize) || 14;
-   const ys = [...tops].sort((a, b) => a - b); let lines = 0, last = -1e9;
-   for (const y of ys) { if (y - last > lh * 0.7) { lines++; last = y; } }
-   if (n >= 4 && lines >= 3 && n / lines <= 2) out.narrow.push((c.innerText || '').replace(/\s/g, '').slice(0, 12) + ' ' + Math.round(c.getBoundingClientRect().width) + 'px');
- }
- return out;
-}'''
-# 読めない字(2026-12-25 本人「読めないサイズの字をつかうな」「緑に緑の配色はバカのやることだわ」)。
-# 画面に出た大きさが14px未満の字・16px未満の本文・背景との差が4.5対1未満の字を tools/yomeru.js で数える。
-# 直し終えたページ(YOMERU)は0件必須。ほかのページは件数の報告だけ。直したら YOMERU に足す。
-YOMERU = {'index.html'}
-YOMERU_HABA = (360, 375, 390, 430, 1240, 1280)
-YOMERU_JS = re.sub(r'(?m)^//.*\n', '', open(os.path.join(ROOT, 'tools', 'yomeru.js'), encoding='utf-8').read()).strip()
-YOMERU_NA = {'chiisai': '14px未満の字', 'honbun': '16px未満の本文', 'usui': '背景との差が4.5対1未満の字', 'sen': '背景との差が3対1未満のグラフの線', 'hami': '画面の右へ出ている部品', 'midori': '緑の背景に緑の字'}
-async def yomeru_check(b, f):
-    rel = os.path.relpath(f, SITE)
-    for w in (YOMERU_HABA if rel in YOMERU else (390,)):
-        pg = await b.new_page(viewport={'width': w, 'height': 800})
-        await pg.goto('file://' + f); await pg.evaluate('() => document.fonts.ready')
-        kekka = [await pg.evaluate(YOMERU_JS)]
-        if rel in YOMERU:
-            # 切り替えのボタンを1つずつ選び、つまみを両端に動かし、たたみを開いた画面も数える
-            for q in ('.tabs button', '.ways button', '#kold button'):
-                for i in range(await pg.locator(q).count()):
-                    await pg.locator(q).nth(i).evaluate('e => e.click()')
-                    await pg.evaluate("() => document.querySelectorAll('details').forEach(d => { d.open = true; })")
-                    for v in (('min', 'max') if q == '.tabs button' else ('',)):
-                        if v:
-                            await pg.evaluate("v => { const s = document.getElementById('sl'); s.value = s[v]; s.dispatchEvent(new Event('input', {bubbles: true})); }", v)
-                        kekka.append(await pg.evaluate(YOMERU_JS))
-        await pg.close()
-        for k, na in YOMERU_NA.items():
-            xs = sorted({x for r in kekka for x in r[k]})
-            if rel in YOMERU:
-                for x in xs: bad(f, na, '幅%d %s' % (w, x))
-            elif xs:
-                print('報告\t%s\t%s %d件' % (rel, na, len(xs)))
-# 金額の入力欄のカンマ(2026-11-27 本人「金額の入力欄に「,」が入らない。これは完全に撲滅してほしい」)。
-# ① 行を足すボタンを押したあとも、整数で上限1000以上(または上限なし)の type=number の欄が残っていれば問題。
-# ② カンマの仕組みが付いた欄(.cmn)には、たたみを開いて実際に 1234567 を打ち、カンマが付かなければ問題。
-COMMA_LEFT = """() => [...document.querySelectorAll('input[type=number]')].filter(e => {
-  const st = e.getAttribute('step') || '1', mx = parseFloat(e.getAttribute('max'));
-  return st.indexOf('.') < 0 && !(mx && mx < 1000);
-}).map(e => e.id || e.name || e.getAttribute('aria-label') || '(名前なし)')"""
-# ファイルに書き写した表(tools/prerender.json)が、開いたあとに JavaScript が作る表と同じか(2026-12-16)
-PRE = {k: v for k, v in json.load(open(os.path.join(ROOT, 'tools', 'prerender.json'), encoding='utf-8')).items() if not k.startswith('_')}
-def _flat(x):
-    return re.sub(r'\s+', '', html_mod.unescape(re.sub(r'<[^>]+>', '', x)))
-async def pre_check(pg, f):
-    me = os.path.basename(os.path.dirname(f))
-    if me not in PRE:
-        return
-    src = open(f, encoding='utf-8').read()
-    for i in PRE[me]:
-        m = re.search(r'<tbody id="%s"[^>]*>(.*?)</tbody>' % re.escape(i), src, re.S)
-        live = await pg.evaluate('id => { const e = document.getElementById(id); return e ? e.innerHTML : ""; }', i)
-        if not m or _flat(m.group(1)) != _flat(live):
-            bad(f, 'ファイルの中の表が開いたあとの表と違う', '#%s python3 tools/prerender.py を流す' % i)
-async def comma_check(pg, f):
-    await pg.evaluate("""() => { for (const b of document.querySelectorAll('button')) if (/行を足す|行を追加|追加する/.test(b.innerText)) { b.click(); break; } }""")
-    for x in await pg.evaluate(COMMA_LEFT):
-        bad(f, '金額の入力欄にカンマが入らない', x)
-    n = await pg.locator('input.cmn').count()
-    for i in range(n):
-        el = pg.locator('input.cmn').nth(i)
-        await el.evaluate("""e => { let d = e.closest('details'); while (d) { d.open = true; d = d.parentElement.closest('details'); } }""")
-        if not await el.is_visible():
+# 2 画面で数えるもの。数える中身は tools/gamen_page.js(「、」・全角英数字・はみ出し・NaN・画面のエラー・狭い列・書き写した表・金額のカンマ・読めない字・給与明細の行の折れ方)。
+# 公開中の版(tools/gamen.json の base)と違うページと、中身が変わった画像などを使っているページだけが対象。
+# 対象のページは、今のファイルと同じ中身を実際のブラウザで数えた記録が無ければ「画面の検査がまだ」で止める。記録の中の問題はそのまま問題として数える。
+from gamen_hantei import GAMEN, _git, kagi, kensa_ban, taisho
+def gamen_check():
+    kp = os.path.join(ROOT, 'tools', 'gamen_kiroku.json')
+    kiroku = json.load(open(kp, encoding='utf-8')) if os.path.exists(kp) else {}
+    base, ts = taisho()
+    kb, mada, sumi = kensa_ban(), [], 0
+    for f in ts:
+        me = os.path.relpath(os.path.dirname(f), SITE).replace('.', '')
+        r = kiroku.get(me or 'top')
+        need = set(GAMEN['haba']) | (set(GAMEN['haba_yomeru']) if me in GAMEN['yomeru'] else set()) | (set(GAMEN['haba_gyou']) if me in GAMEN['gyou'] else set())
+        if not r or r['kagi'] != kagi(f) or r['kensa'] != kb or not need <= set(r['haba']) or (me in GAMEN['yomeru'] and not r['zenbu']):
+            mada.append(me)
+            bad(f, '画面の検査がまだ', '今の中身を実際のブラウザで数えた記録が無い')
             continue
-        try:
-            await el.click(timeout=2000)
-            await pg.keyboard.press('Control+A'); await pg.keyboard.type('1234567')
-            got = await el.evaluate('e => Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").get.call(e)')
-        except Exception as e:
-            got = '(押せない)'
-        if got != '1,234,567':
-            bad(f, '金額の入力欄にカンマが入らない', '%s に 1234567 を打つと %s' % (await el.get_attribute('id'), got))
-async def main():
-    async with async_playwright() as p:
-        b = await p.chromium.launch()
-        for w in (360, 390, 414, 1280):
-            for f in files:
-                pg = await b.new_page(viewport={'width': w, 'height': 800})
-                errs = []
-                pg.on('pageerror', lambda e: errs.append(str(e)))
-                await pg.goto('file://' + f)
-                r = await pg.evaluate(JS)
-                if errs: bad(f, '画面のエラー', '%d %s' % (w, errs[0][:80]))
-                if r['ov'] > 0: bad(f, 'はみ出し', '%dpx 幅%d' % (r['ov'], w))
-                if r['nan']: bad(f, 'NaN', str(w))
-                if w == 390:
-                    await pre_check(pg, f)
-                    await comma_check(pg, f)
-                    for x in r['touten']: bad(f, '「、」2つ以上', x)
-                    for x in r['zen']: bad(f, '全角英数字', x)
-                    for x in r['narrow'][:3]: bad(f, '表の列が狭くて縦に折れる', x)
-                await pg.close()
-        for f in files:
-            await yomeru_check(b, f)
-        await b.close()
-asyncio.run(main())
-
-# 行の折れ方（tools/gyou.py）。給与明細の件数だけ問題に数える。ほかのページは件数の報告だけ。
-import gyou
-_gc, _gd = gyou.run()
-for _rel, _ni in _gc.items():
-    if not _ni:
-        continue
-    if _rel.split(os.sep)[0] == 'kyuyo-meisai':
-        for _x in _gd[_rel]:
-            bad(os.path.join(SITE, _rel), '改行', _x)
-    else:
-        print('報告\t%s\t改行 %d件' % (_rel, _ni))
+        sumi += 1
+        for k, d in r['mondai']:
+            bad(f, k, d)
+        for k, c in r['houkoku'].items():
+            print('報告\t%s\t%s %d件' % (os.path.relpath(f, SITE), k, c))
+    print('画面の検査\t公開中の版 %s と違うページ %d・記録で確かめた %d・まだ %d' % (base or '(分からないので全ページ)', len(ts), sumi, len(mada)))
+    if mada:
+        h = (_git('rev-parse', 'HEAD') or '').strip()
+        print('この版を枝に送ったあと、ブラウザの https://taxtable.jp/tt_status.txt のタブで次を流し、答えを python3 tools/gamen_kiroku.py に渡す。nokori が true なら最後の1行をくり返す:')
+        print("eval(await (await fetch('https://raw.githubusercontent.com/toshi-20260922/toshi-20260922.github.io/%s/tools/gamen_chrome.js')).text());" % h)
+        print("await KENSA('%s', %s)" % (h, json.dumps(mada)))
+gamen_check()
 
 seen = set()
 for x in probs:
