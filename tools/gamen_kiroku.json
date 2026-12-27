@@ -1,8 +1,8 @@
 {
  "gakusei-kabe": {
-  "kagi": "b38efa2195bbcda3",
+  "kagi": "4a765d1ebedc1b58",
   "kensa": "d726966727449d02",
-  "commit": "58e9790",
+  "commit": "a033911",
   "zenbu": false,
   "haba": [
    360,
@@ -18,9 +18,9 @@
   "hi": "2026-12-27"
  },
  "nenshu-kabe": {
-  "kagi": "704e8487bb1354bc",
+  "kagi": "d270eb8a3e37fefd",
   "kensa": "d726966727449d02",
-  "commit": "236a672",
+  "commit": "a033911",
   "zenbu": false,
   "haba": [
    360,
@@ -36,9 +36,9 @@
   "hi": "2026-12-27"
  },
  "part-fuyou": {
-  "kagi": "8936c8e3f7da3a5a",
+  "kagi": "80bcbec6c8172d42",
   "kensa": "d726966727449d02",
-  "commit": "236a672",
+  "commit": "a033911",
   "zenbu": false,
   "haba": [
    360,
