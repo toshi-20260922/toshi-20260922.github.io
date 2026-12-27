@@ -284,7 +284,7 @@ def faqld(me, s):
     m = re.search(r'<h2 id="qa"[^>]*>.*?</h2>(.*?)(?=<h2|<div class="src"|<div class="close"|</main>)', s, re.S)
     if not m:
         return s
-    qs = re.findall(r'<h3[^>]*>(.*?)</h3>\s*((?:<p[^>]*>.*?</p>\s*|<ul.*?</ul>\s*|<ol.*?</ol>\s*|<table.*?</table>\s*)+)', m.group(1), re.S)
+    qs = re.findall(r'<h3[^>]*>(.*?)</h3>(?:</summary><div class="in2">)?\s*((?:<p[^>]*>.*?</p>\s*|<ul.*?</ul>\s*|<ol.*?</ol>\s*|<table.*?</table>\s*)+)', m.group(1), re.S)
     def plain(x):
         x = re.sub(r'<li[^>]*>', '・', x)
         x = html.unescape(re.sub(r'<[^>]+>', '', x))
