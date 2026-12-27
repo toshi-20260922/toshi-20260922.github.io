@@ -149,7 +149,7 @@ async def body(pg):
     for P in (1499000, 1500000, 1550000, 1600000, 1650000, 1700000, 1800000):
         h = 'F' if P < SHAHO else 'K'; n = net(P, h, A, 0, 1200)[0]; want.append(['%d万%s円' % (P // MAN, '%d千' % (P % MAN // 1000) if P % MAN else ''), '扶養内' if h == 'F' else c(kokuho(rates.kyuyo_r8(P), False)), c(n), '' if h == 'F' else ('−' if n < t0 else '＋') + c(abs(n - t0))])
     chk('国民健康保険料の表', t('shaho'), want); hz = hazure(1200, A, 0, 0); chk('元に戻る年収の文', '扶養の上限と同じ手取りに戻る年収は%sです' % mny(hz[4] // 1000) in tx, True)
-    chk('親の税金の表', t('oyazei'), [['%d%%%s' % (r, s), c(63 * MAN * r * rates.FUKKO_NUM // (100 * rates.FUKKO_DEN)), '45,000', '約%d万円' % ((Fraction(63 * MAN * r * rates.FUKKO_NUM // (100 * rates.FUKKO_DEN) + 45000, MAN) + Fraction(1, 2)).__floor__())] for r, s in [(5, '課税所得195万円以下'), (10, '195万円超〜330万円'), (20, '330万円超〜695万円'), (23, '695万円超〜900万円')]])
+    chk('親の税金の表', t('oyazei'), [['%d%%%s' % (r, s), c(63 * MAN * r * rates.FUKKO_NUM // (100 * rates.FUKKO_DEN)), '45,000', '約%d万円' % ((Fraction(63 * MAN * r * rates.FUKKO_NUM // (100 * rates.FUKKO_DEN) + 45000, MAN) + Fraction(1, 2)).__floor__())] for r, s in [(5, '課税所得195万円以下'), (10, '195万円超330万円以下'), (20, '330万円超695万円以下'), (23, '695万円超900万円以下')]])
     chk('内訳の表', t('why'), [['62万円以下', '136万円以下', '扶養控除63万円'], ['62万円超〜85万円以下', '136万円超〜159万円以下', '特定親族特別控除63万円']] + [['%d万円超〜%d万円以下' % (lo, top), '〜%d万円' % (top + 74), '%d万円' % v] for (lo, _), (top, v) in zip(TOKU, TOKU[1:])] + [['123万円超', '197万円超', '0円']])
     # 住民税が均等割だけの上限(勤労学生控除あり)・調整控除の減り・令和10年分(給与所得控除69万円・基礎控除99万円)
     chk('143万円まで5,000円', [zeikin(1430000, 0, A)[1], zeikin(1431000, 0, A)[1] >= 5000, 74 + 43 + 26], [5000, True, 143])
