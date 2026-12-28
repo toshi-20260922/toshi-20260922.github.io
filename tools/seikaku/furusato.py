@@ -100,10 +100,10 @@ def hyojun(m):
 def r50(v):                                       # 被保険者負担分:50銭以下切り捨て・50銭超切り上げ
     q = v.numerator // v.denominator
     return q + 1 if v - q > F(1, 2) else q
-def shaho(a):
+def shaho(a, kaigo=False):
     m = a // 12
     s = hyojun(m)
-    kenpo = r50(F(s) * (F(rates.TOKYO, 10000) + F(rates.SIEN, 10000)) / 2)      # 健康保険9.85%+子ども・子育て支援金0.23%の半分
+    kenpo = r50(F(s) * (F(rates.TOKYO, 10000) + F(rates.SIEN, 10000) + (F(rates.KAIGO, 10000) if kaigo else 0)) / 2)   # 40〜64歳は介護保険料1.62%も      # 健康保険9.85%+子ども・子育て支援金0.23%の半分
     nenkin = r50(F(min(max(s, rates.NENKIN_MIN), rates.NENKIN_MAX)) * F(rates.NENKIN_PER_1000, 1000) / 2)
     koyo = r50(F(m) * F(rates.KOYO_PER_1000, 1000))
     return (kenpo + nenkin + koyo) * 12
@@ -119,31 +119,44 @@ def ritsu(x):
 def kiso_i(g):                                    # 所得税の基礎控除(令和8年分・9年分)
     return rates.kiso_shotoku(g)
 
-def ref(a, sp, n1, n2, sh=None, old=False):
-    """上限額・所得割・式で使う所得税率。sh を渡さなければ協会けんぽ東京都の社会保険料。"""
-    if sh is None: sh = shaho(a)
+def kiso7(g):                                     # 所得税の基礎控除(令和7年分)。国税庁 No.1199(2026-12-28 内蔵ブラウザで確かめた)
+    for top, k in ((1320000, 950000), (3360000, 880000), (4890000, 680000), (6550000, 630000), (23500000, 580000), (24000000, 480000), (24500000, 320000), (25000000, 160000)):
+        if g <= top: return k
+    return 0
+
+def ref(a, sp, n1, n2, sh=None, old=False, spo=0, n3=0, n4=0, kaigo=False, kisoi=None):
+    """上限額・所得割・式で使う所得税率と内訳。sh を渡さなければ協会けんぽ東京都の社会保険料。
+    spo=1 は70歳以上の配偶者(sp=1 と一緒)。n3 は70歳以上の扶養親族(同居老親等以外)・n4 は同居老親等。
+    2026-12-28 足した原本:国税庁 No.1180(老人扶養48万円・同居老親等58万円)・No.1191(老人控除対象配偶者48・32・16万円)、
+    日立市「税額控除額の計算」(住民税 老人扶養38万円・同居老親等45万円・老人配偶者38・26・13万円、差10・13万円、老人配偶者の差10・6・3万円)"""
+    if sh is None: sh = shaho(a, kaigo)
     g = kyuyo(a)
-    if a > 8500000 and n1 + n2 > 0:               # 所得金額調整控除(1円未満切り上げ)
+    if a > 8500000 and n1 + n2 > 0:               # 所得金額調整控除(1円未満切り上げ)。23歳未満の扶養親族だけ
         g -= -(-(min(a, 10000000) - 8500000) // 10)
-    nin = sp + n1 + n2
+    nin = sp + n1 + n2 + n3 + n4
     if g <= 350000 * (nin + 1) + 100000 + (320000 if nin else 0):      # 所得割の非課税
-        return {'lim': 0, 'sho': 0, 'rate': 0, 'x': None}
+        return {'lim': 0, 'sho': 0, 'rate': 0, 'x': None, 'u': None}
     kiso = rates.kiso_jumin(g)
-    hai = sa = 0
+    hai = sa = hai_i = 0
     if sp:
-        hai, sa = (330000, 50000) if g <= 9000000 else (220000, 40000) if g <= 9500000 else (110000, 20000) if g <= 10000000 else (0, 0)
-    tr = max(0, g - sh - kiso - hai - 330000 * n1 - 450000 * n2) // 1000 * 1000
-    jsa = 50000 + sa + 50000 * n1 + 180000 * n2   # 人的控除差調整額(調整控除で使う分)
-    jsr = jsa if old else jsa + max(0, kiso_i(g) - 480000)   # 特例控除の割合を決めるときは、所得税の基礎控除額−48万円を足す(令和8年度分から)
+        b = 0 if g <= 9000000 else 1 if g <= 9500000 else 2 if g <= 10000000 else 3
+        if spo: hai, sa, hai_i = [(380000, 100000, 480000), (260000, 60000, 320000), (130000, 30000, 160000), (0, 0, 0)][b]
+        else: hai, sa, hai_i = [(330000, 50000, 380000), (220000, 40000, 260000), (110000, 20000, 130000), (0, 0, 0)][b]
+    tr = max(0, g - sh - kiso - hai - 330000 * n1 - 450000 * n2 - 380000 * n3 - 450000 * n4) // 1000 * 1000
+    ki = (kisoi or kiso_i)(g)
+    ti = max(0, g - sh - ki - hai_i - 380000 * n1 - 630000 * n2 - 480000 * n3 - 580000 * n4) // 1000 * 1000
+    jsa = 50000 + sa + 50000 * n1 + 180000 * n2 + 100000 * n3 + 130000 * n4   # 人的控除差調整額(調整控除で使う分)
+    jsr = jsa if old else jsa + max(0, ki - 480000)   # 特例控除の割合を決めるときは、所得税の基礎控除額−48万円を足す(令和8年度分から)
     if g > 25000000: cho = F(0)
     elif tr <= 2000000: cho = F(min(jsa, tr)) * 5 / 100
     else: cho = F(max(jsa - (tr - 2000000), 50000)) * 5 / 100
     sho = F(tr) / 10 - cho
+    u = {'g': g, 'sh': sh, 'ti': ti, 'tr': tr, 'cho': cho}
     if sho <= 0:
-        return {'lim': 0, 'sho': 0, 'rate': ritsu(tr - jsr), 'x': tr - jsr}
+        return {'lim': 0, 'sho': 0, 'rate': ritsu(tr - jsr), 'x': tr - jsr, 'u': u}
     r = ritsu(tr - jsr)
     lim = sho * F(20, 100) / (F(90, 100) - F(r) * F(rates.FUKKO_NUM, rates.FUKKO_DEN) / 100) + 2000
-    return {'lim': lim.numerator // lim.denominator, 'sho': sho.numerator // sho.denominator, 'rate': r, 'x': tr - jsr}
+    return {'lim': lim.numerator // lim.denominator, 'sho': sho.numerator // sho.denominator, 'rate': r, 'x': tr - jsr, 'u': u}
 
 JS = '''([a,sp,n1,n2])=>{var q=function(i){return document.getElementById(i)},e=function(el,t){el.dispatchEvent(new Event(t,{bubbles:true}))};
  var i=q("inc");i.value=String(a);e(i,"input");q("k1").value=String(n1);e(q("k1"),"change");q("k2").value=String(n2);e(q("k2"),"change");
@@ -275,7 +288,7 @@ async def body(pg):
         if not m or int(m.group(1).replace(',', '')) != exp[key]:
             bad += 1; print('NG 箱に直に書いた既定の結果', oid, m and m.group(1), exp[key])
     n += 1
-    if exp != {'lim': 58092, 'sho': 238100, 'rate': 5, 'x': 1796000}:      # 手で確かめた値(356万−723,144−43万→2,406,000。所得割238,100。x=2,406,000−5万−56万)
+    if {k: exp[k] for k in ('lim', 'sho', 'rate', 'x')} != {'lim': 58092, 'sho': 238100, 'rate': 5, 'x': 1796000}:      # 手で確かめた値(356万−723,144−43万→2,406,000。所得割238,100。x=2,406,000−5万−56万)
         bad += 1; print('NG 年収500万円・単身の手計算', exp)
     # (6) 社会保険料・iDeCo・医療費控除の入力欄(どれも所得税と住民税の両方の所得控除)。社会保険料の表示の文
     JS2 = '''([a,sp,n1,n2,sh,ide,iry])=>{var q=function(i){return document.getElementById(i)},e=function(el,t){el.dispatchEvent(new Event(t,{bubbles:true}))};
@@ -331,5 +344,82 @@ async def body(pg):
     if not (all(kyuyo(a) == kyuyo_r8nendo(a) for a in range(2200000, 6600000, 1000)) and kyuyo(2199999) != kyuyo_r8nendo(2199999)
             and '年収220万円以上の人の住民税の所得割は変わりません' in txt):
         bad += 1; print('NG 220万円の文')
+    # (11) 2026-12-28 足した入力:70歳以上の配偶者・70歳以上の親(別居・同居)・本人の年齢(40〜64歳)。画面の3つの箱・余裕をみた目安・内訳の表
+    JS3 = '''([a,sp,n1,n2,n3,n4,kg,sh])=>{var q=function(i){return document.getElementById(i)},e=function(el,t){el.dispatchEvent(new Event(t,{bubbles:true}))};
+     var i=q("inc");i.value=String(a);e(i,"input");
+     [["k1",n1],["k2",n2],["k3",n3],["k4",n4]].forEach(function(p){q(p[0]).value=String(p[1]);e(q(p[0]),"change")});
+     document.querySelector('#s-sp button[data-v="'+sp+'"]').click();document.querySelector('#s-kg button[data-v="'+kg+'"]').click();
+     q("shi").value=sh<0?"":String(sh);e(q("shi"),"input");q("ide").value="0";e(q("ide"),"input");q("iry").value="0";e(q("iry"),"input");
+     var n=function(i){return parseInt(q(i).textContent.replace(/[^0-9]/g,""),10)};
+     return {lim:n("o-y"),sho:n("o-j"),rate:n("o-r"),yo:q("o-yo").textContent,kon:q("o-kon").textContent,
+       uchi:[...document.querySelectorAll("#o-uchi tr")].map(function(tr){return [tr.cells[0].textContent,tr.cells[1].textContent]})}}'''
+    rnd3 = random.Random(20261228)
+    cases = []
+    for a in (5000000, 7000000, 9000000, 9500000, 10000000, 1200000, 1500000, 1700000, 2000000, 3000000):
+        for sp_ in (0, 1, 2):
+            for n3, n4 in ((0, 0), (1, 0), (0, 1), (1, 1), (2, 2)):
+                for kg in (0, 1):
+                    cases.append((a, sp_, 0, 0, n3, n4, kg, -1))
+    for g0 in (9000000, 9500000, 10000000):         # 配偶者控除の境目(合計所得)
+        for d in (-1, 0, 1):
+            cases.append((g0 + 1950000 + d, 2, 0, 0, 0, 0, 0, -1))
+    for _ in range(500):
+        a = rnd3.choice([rnd3.randrange(0, 3000000), rnd3.randrange(0, 12000000), rnd3.randrange(0, 30000001)])
+        cases.append((a, rnd3.randrange(3), rnd3.randrange(4), rnd3.randrange(3), rnd3.randrange(3), rnd3.randrange(3), rnd3.randrange(2),
+                      rnd3.choice([-1, -1, -1, rnd3.randrange(0, max(1, a // 5))])))
+    for a, sp_, n1, n2, n3, n4, kg, sh in cases:
+        got = await pg.evaluate(JS3, [a, sp_, n1, n2, n3, n4, kg, sh])
+        exp = ref(a, 1 if sp_ else 0, n1, n2, sh=None if sh < 0 else sh, spo=1 if sp_ == 2 else 0, n3=n3, n4=n4, kaigo=bool(kg)); n += 1
+        ok = all(got[k] == exp[k] for k in ('lim', 'sho', 'rate'))
+        yo = exp['lim'] * 97 // 100 // 1000 * 1000
+        ok = ok and (('余裕をみた目安は{:,}円です'.format(yo) in got['yo']) if exp['lim'] else ('ありません' in got['yo']))
+        base = shaho(a, bool(kg)) if sh < 0 else sh
+        ok = ok and ('社会保険料は{:,}円'.format(base) in got['kon']) and ((('40〜64歳' in got['kon']) == bool(kg)) or sh >= 0)
+        if exp['u'] and exp['lim']:
+            u = exp['u']
+            want = [('給与所得', u['g']), ('社会保険料・iDeCo・医療費控除', u['sh']), ('課税所得（所得税）', u['ti']), ('課税所得（住民税）', u['tr']),
+                    ('調整控除', u['cho']), ('住民税の所得割', exp['sho']), ('特例分の枠（所得割の20%）', exp['sho'] // 5)]
+            w2 = [[k, '{:,}円'.format(int(v) if F(v).denominator == 1 else round(float(v)))] for k, v in want] + [['計算式で使う所得税の税率', '%d%%' % exp['rate']]]
+            ok = ok and got['uchi'] == w2
+        elif not exp['lim'] and exp['u'] is None:
+            ok = ok and len(got['uchi']) == 1 and '非課税' in got['uchi'][0][1]
+        if not ok:
+            bad += 1; print('NG 足した入力', (a, sp_, n1, n2, n3, n4, kg, sh), got, {k: exp[k] for k in ('lim', 'sho', 'rate')})
+    await pg.evaluate(JS3, [5000000, 0, 0, 0, 0, 0, 0, -1])
+    # (12) 70歳以上の親の表(#oya-t)の全部の行
+    rows = await pg.evaluate('''()=>[...document.querySelectorAll("#oya-t tbody tr")].map(function(tr){return [...tr.cells].map(function(c){return parseInt(c.textContent.replace(/[^0-9]/g,""),10)})})''')
+    n += 1
+    if [r[0] for r in rows] != [300, 400, 500, 600, 700, 800, 1000, 1200]:
+        bad += 1; print('NG 親の表の行', rows)
+    for r in rows:
+        a = r[0] * 10000
+        for j, kw in enumerate([{}, {'n3': 1}, {'n4': 1}]):
+            exp = ref(a, 0, 0, 0, **kw)['lim']; n += 1
+            if r[1 + j] != exp:
+                bad += 1; print('NG 親の表', r, kw, exp)
+        n += 1                                          # 「収入のない70歳以上の配偶者は別居の親1人と同じ額(年収1,000万円まで)」
+        if a <= 10000000 + 1950000 and ref(a, 1, 0, 0, spo=1)['lim'] != ref(a, 0, 0, 0, n3=1)['lim']:
+            bad += 1; print('NG 70歳以上の配偶者と別居の親が同じでない', a)
+    # (13) 本文の数字(この数字から考えること・よくある質問・改正の欄)を自分の計算で出し直す
+    b5 = ref(5000000, 0, 0, 0)['lim']; d5 = ref(4500000, 0, 0, 0)['lim']; o5 = ref(5000000, 0, 0, 0, n3=1)['lim']; s5 = ref(5000000, 0, 0, 0, n4=1)['lim']
+    k5 = ref(5000000, 0, 0, 0, kaigo=True)['lim']; r7 = ref(5000000, 0, 0, 0, kisoi=kiso7)
+    ti7 = ref(5000000, 0, 0, 0, kisoi=kiso7)['u']['ti']; ti8 = ref(5000000, 0, 0, 0)['u']['ti']
+    def zei(t):
+        for top, r, d in ((1950000, 5, 0), (3300000, 10, 97500), (6950000, 20, 427500)):
+            if t <= top: return t * r // 100 - d
+    want = ['58,092円から{:,}円へ{:,}円下がります'.format(d5, b5 - d5), '別居の親で{:,}円・同居の親で{:,}円'.format(o5, s5),
+            '年収500万円なら{:,}円の差'.format(b5 - k5), '2025年の寄附の上限額は{:,}円で2026年は{:,}円'.format(r7['lim'], b5),
+            '差は{:,}円'.format(r7['lim'] - b5), '所得税は{:,}円減って'.format(zei(ti7) - zei(ti8)), '社会保険料を{:,}円とすると'.format(shaho(5000000)),
+            '58,092円が、別居の親1人で{:,}円・同居の親1人で{:,}円'.format(o5, s5), '年収500万円なら{:,}円下がります'.format(b5 - k5)]
+    n += 1
+    if not (r7['rate'] == 10 and ref(5000000, 0, 0, 0)['rate'] == 5 and 9000 <= b5 - o5 <= 11000):
+        bad += 1; print('NG 改正の欄の税率・約1万円', r7['rate'], b5 - o5)
+    for w in want:
+        n += 1
+        if w not in txt:
+            bad += 1; print('NG 本文の数字', w)
+    n += 1                                            # 合計所得489万円=給与収入およそ665万5,556円
+    if not (kyuyo(6655555) <= 4890000 < kyuyo(6655557) and '665万5,556円' in txt and kyuyo(1190000) == 450000 and '年収119万円以下' in txt):
+        bad += 1; print('NG 665万5,556円・119万円', kyuyo(6655555), kyuyo(6655557), kyuyo(1190000))
     return n, bad
 run('furusato', body)
