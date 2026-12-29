@@ -27,14 +27,15 @@ import rates
 # 別紙の速算表(課税退職所得金額の上限・率%・控除額)
 SOKUSAN = rates.sokusan_ue()
 
-def kojo(n):
+def kojo(n, h=0):
+    # h=1:障害者になったことが直接の原因の退職(No.1420 注1・No.2732 注:80万円の下限のあとに100万円を足す)
     if n <= 20:
-        return max(800000, 400000 * n)
-    return 8000000 + 700000 * (n - 20)
+        return max(800000, 400000 * n) + 1000000 * h
+    return 8000000 + 700000 * (n - 20) + 1000000 * h
 
-def kazei(g, n, yakuin):
+def kazei(g, n, yakuin, h=0):
     """No.2732 の式。2倍した値で持って最後に割り、1,000円未満を切り捨てる。"""
-    k = kojo(n)
+    k = kojo(n, h)
     r = g - k
     if r <= 0:
         return 0
@@ -46,8 +47,8 @@ def kazei(g, n, yakuin):
         x2 = r
     return x2 // 2 // 1000 * 1000
 
-def ref(g, n, yakuin):
-    a = kazei(g, n, yakuin)
+def ref(g, n, yakuin, h=0):
+    a = kazei(g, n, yakuin, h)
     for top, rate, c in SOKUSAN:
         if top is None or a <= top:
             base = a * rate // 100 - c       # a は1,000円単位なので割り切れる
@@ -55,7 +56,7 @@ def ref(g, n, yakuin):
     it = max(0, base) * rates.FUKKO_NUM // rates.FUKKO_DEN         # ×102.1% のあと1円未満切り捨て
     shi = a * 6 // 100 // 100 * 100
     ken = a * 4 // 100 // 100 * 100
-    return {'k': kojo(n), 'inc': a, 'it': it, 'ju': shi + ken, 'tax': it + shi + ken, 'net': g - it - shi - ken}
+    return {'k': kojo(n, h), 'inc': a, 'it': it, 'ju': shi + ken, 'tax': it + shi + ken, 'net': g - it - shi - ken}
 
 READ = '''([g,n])=>{var a=document.getElementById("amt"),y=document.getElementById("yrs");
 a.value=String(g);a.dispatchEvent(new Event("input",{bubbles:true}));
@@ -119,7 +120,7 @@ async def body(pg):
     for yak in (1, 0):
         await pg.click('#s-y button[data-v="%d"]' % yak)
         got = await pg.evaluate(READ, [20000000, 30])
-        man = [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000]
+        man = [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000]
         if len(got['rows']) != len(man):
             ng('早見表の行数', len(got['rows']))
         for row, m in zip(got['rows'], man):
@@ -165,7 +166,7 @@ async def body(pg):
             if row != want or kojo(y) % 10000:
                 ng('控除の表', row, want)
     # 勤続30年の税金の内訳の表(全行・全列)と黄色の行(入力を超えない中でいちばん近い行)
-    man = [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000]
+    man = [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000]
     T2 = """([g])=>{var a=document.getElementById("amt");a.value=String(g);a.dispatchEvent(new Event("input",{bubbles:true}));
     var f=function(id){var rs=document.querySelectorAll("#"+id+" tr");return {rows:[].map.call(rs,function(r){return [].map.call(r.cells,function(c){return c.textContent})}),hit:[].map.call(rs,function(r,i){return r.classList.contains("hit")?i:-1}).filter(function(i){return i>=0})}};
     return {a:f("tb"),b:f("tb2")}}"""
@@ -235,8 +236,8 @@ async def body(pg):
     e = ref(g0, y0, 0)
     fm = lambda v: format(v, ',')
     pct = (2000 * e['net'] + g0) // (2 * g0)
-    want = {'o-vd': '手取りは%s円です' % fm(e['net']),
-            'o-vds': '税金は所得税%s円・住民税%s円です。退職所得の受給に関する申告書を出せば受け取るときに差し引かれ、原則として確定申告は要りません' % (fm(e['it']), fm(e['ju'])),
+    want = {'o-vd': '手取りは%s円' % fm(e['net']),
+            'o-vds': '税金は所得税%s円・住民税%s円です。退職所得の受給に関する申告書を出せば受け取るときに差し引かれ、原則として確定申告は必要ありません' % (fm(e['it']), fm(e['ju'])),
             'o-n': '%s円' % fm(e['net']), 'o-t': '%s円' % fm(e['tax']), 'o-k': '%s円' % fm(e['k']),
             'o-nr': '退職金の%s%%' % (str(pct // 10) if pct % 10 == 0 else '%d.%d' % (pct // 10, pct % 10)),
             'o-br': '税金の内訳は、所得税%s円・住民税%s円です' % (fm(e['it']), fm(e['ju'])),
@@ -267,6 +268,81 @@ async def body(pg):
             e = ref(g, yi, yak); n += 1
             if num(got['k']) != e['k'] or num(got['t']) != e['tax'] or num(got['n']) != e['net']:
                 ng('勤続年数の端数', g, yf, yak, got['k'], got['t'], got['n'], e)
+    # ---- 2026-12-29 に足した部品 ----
+    T5 = """([g,n,s,h])=>{var c=function(id,v){document.querySelector("#"+id+' button[data-v="'+v+'"]').click()};c("s-s",s);c("s-h",h);
+    var a=document.getElementById("amt"),y=document.getElementById("yrs");a.value=String(g);a.dispatchEvent(new Event("input",{bubbles:true}));
+    y.value=String(n);y.dispatchEvent(new Event("input",{bubbles:true}));var t=function(i){return document.getElementById(i).textContent};
+    return {n:t("o-n"),t:t("o-t"),k:t("o-k"),br:t("o-br"),vd:t("o-vd"),vds:t("o-vds"),nt:t("o-nt"),
+    rows:[].map.call(document.querySelectorAll("#tb tr"),function(r){return [].map.call(r.cells,function(c){return c.textContent})})}}"""
+    for yak in (0, 1):
+        await pg.click('#s-y button[data-v="%d"]' % yak)
+        for sh in (1, 0):
+            for h in (0, 1):
+                for yrs in (1, 2, 3, 5, 6, 20, 21, 30, 45):
+                    k = kojo(yrs, h)
+                    for g in (0, 1, 1000000, k - 1, k, k + 1, k + 2000, k + 3000000, k + 3001000, 20000000, 30000000, 100000000):
+                        if g < 0: continue
+                        got = await pg.evaluate(T5, [g, yrs, sh, h]); e = ref(g, yrs, yak, h); n += 1
+                        m = re.search(r'所得税([\d,]+)円・住民税([\d,]+)円', got['br'])
+                        if num(got['k']) != e['k'] or num(got['t']) != e['tax'] or num(got['n']) != e['net'] or \
+                           num(m.group(1)) != e['it'] or num(m.group(2)) != e['ju']:
+                            ng('申告書・障害者', g, yrs, yak, sh, h, got, e); continue
+                        wh = g * 2042 // 10000
+                        if not sh:
+                            want_vd = '受け取るときに所得税%s円が差し引かれます' % format(wh, ',')
+                            m2 = re.search(r'所得税は([\d,]+)円になり、([\d,]+)円が戻ります', got['vds'])
+                            if got['vd'] != want_vd or not m2 or num(m2.group(1)) != e['it'] or num(m2.group(2)) != max(0, wh - e['it']):
+                                ng('申告書なしの結論', g, yrs, yak, h, got['vd'], got['vds'])
+                        want_nt = ('「退職所得の受給に関する申告書」を出した場合で、' if sh else '確定申告で精算したあとの額で、') + \
+                                  ('障害者になったことが直接の原因の退職として控除に100万円を足した額です' if h else '障害者になったことによる退職ではない場合です')
+                        if got['nt'] != want_nt:
+                            ng('注の文', got['nt'], want_nt)
+                    # 早見表は申告書・障害者の選択に関係なく従業員の額のまま
+                    n += 1
+                    for row, mm in zip(got['rows'], man):
+                        if [num(c) for c in row] != [mm] + [ref(mm * 10000, y2, 0)['net'] for y2 in (20, 30, 38)]:
+                            ng('早見表が選択で変わった', sh, h, row); break
+    await pg.evaluate(T5, [20000000, 30, 1, 0])
+    # 申告書を出さないときの表(tb3)
+    rows = await pg.evaluate('()=>[].map.call(document.querySelectorAll("#tb3 tr"),function(r){return [].map.call(r.cells,function(c){return c.textContent})})')
+    for row, mm in zip(rows, (1000, 2000, 3000, 5000)):
+        n += 1; G = mm * 10000; e = ref(G, 30, 0); wh = G * 2042 // 10000
+        want = ['%s万円' % format(mm, ','), format(wh, ','), format(e['it'], ','), format(wh - e['it'], ',')]
+        if row != want: ng('tb3', row, want)
+    if len(rows) != 4: ng('tb3の行数', len(rows))
+    # 勤続5年と6年の表(tb4)
+    rows = await pg.evaluate('()=>[].map.call(document.querySelectorAll("#tb4 tr"),function(r){return [].map.call(r.cells,function(c){return c.textContent})})')
+    cases = ((0, 5, 10000000, '従業員・勤続5年1,000万円'), (0, 6, 10000000, '従業員・勤続6年1,000万円'),
+             (1, 5, 30000000, '役員・勤続5年3,000万円'), (1, 6, 30000000, '役員・勤続6年3,000万円'))
+    for row, (yk, yy, G, lab) in zip(rows, cases):
+        n += 1; e = ref(G, yy, yk)
+        if row != [lab, format(e['inc'], ','), format(e['tax'], ',')]: ng('tb4', row, e)
+    if len(rows) != 4: ng('tb4の行数', len(rows))
+    fm = lambda v: format(v, ',')
+    d_j = ref(10000000, 5, 0)['tax'] - ref(10000000, 6, 0)['tax']; d_y = ref(30000000, 5, 1)['tax'] - ref(30000000, 6, 1)['tax']
+    a20, a21 = ref(10000000, 20, 0)['tax'], ref(10000000, 21, 0)['tax']
+    e3 = ref(30000000, 30, 0); eh = ref(20000000, 30, 0, 1); e2 = ref(20000000, 30, 0)
+    w2 = 20000000 * 2042 // 10000
+    pairs = [
+        ('従業員の1,000万円では%s円、役員の3,000万円では%s円の差です' % (fm(d_j), fm(d_y)), True),
+        ('勤続20年ちょうどなら控除は%s万円です' % fm(kojo(20) // 10000), True),
+        ('21年として%s万円になります' % fm(kojo(21) // 10000), True),
+        ('税金は%s円から%s円に下がります（%s円 減）' % (fm(a20), fm(a21), fm(a20 - a21)), True),
+        ('3,000万円の退職金で税金は%s円です。勤続6年なら%s円です' % (fm(ref(30000000, 5, 1)['tax']), fm(ref(30000000, 6, 1)['tax'])), True),
+        ('2,000万円の退職金（勤続30年）で%s円が差し引かれます。%s円は確定申告をしてから戻ります' % (fm(w2), fm(w2 - e2['it'])), True),
+        ('税金は%s円から%s円になります' % (fm(e2['tax']), fm(eh['tax'])), True),
+        ('所得税%s円・住民税%s円で、税金は退職金の%.1f%%です' % (fm(e3['it']), fm(e3['ju']), e3['tax'] * 100 / 30000000), True),
+        ('<b>%s円</b>' % fm(e3['tax']), 'html'), ('<b>%s円</b>' % fm(e3['net']), 'html'),
+        ('<b>%s万円</b></div><div class="bar g" style="width:50%%">' % fm(kojo(30) // 10000), 'html'),
+        ('一時金を受け取った年の9年後までに退職金を受け取ると', True),
+        ('前年以前9年内', True), ('前年以前19年内', True), ('前年以前4年内', True),
+        ('500万円×法定相続人の数', True),
+        ('控除に100万円を足します', True),
+    ]
+    for w, where in pairs:
+        n += 1
+        if (w not in html) if where == 'html' else (w not in txt):
+            ng('12/29の文', w)
     return n, bad
 
 run('taishokukin', body)

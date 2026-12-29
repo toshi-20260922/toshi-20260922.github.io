@@ -393,12 +393,6 @@
   "taishoku-jumin/index.html": {
    "前の年": 8
   },
-  "taishokukin/index.html": {
-   "きまり": 1,
-   "体言止めの直後の句点": 1,
-   "前の年": 1,
-   "要る": 2
-  },
   "taiyonensu/index.html": {
    "きまり": 4,
    "体言止めの直後の句点": 1
@@ -441,6 +435,7 @@
   }
  },
  "zero": [
-  "index.html"
+  "index.html",
+  "taishokukin/index.html"
  ]
 }
