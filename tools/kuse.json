@@ -69,11 +69,6 @@
    "きまり": 2,
    "要る": 1
   },
-  "kakutei-shinkoku/index.html": {
-   "きまり": 2,
-   "前の年": 1,
-   "要る": 20
-  },
   "kani-kazei/index.html": {
    "体言止めの直後の句点": 2,
    "助詞やテ形で切れた文": 1,
@@ -441,6 +436,7 @@
   }
  },
  "zero": [
-  "index.html"
+  "index.html",
+  "kakutei-shinkoku/index.html"
  ]
 }

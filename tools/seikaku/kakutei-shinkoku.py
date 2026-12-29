@@ -34,7 +34,11 @@
 #   https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6610.htm
 #  内閣府「国民の祝日について」(令和8年・令和9年の表。下の CAO)  https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html
 #  この日に開けなかった原本:e-Gov の法人税法75条の2・消費税法45条の2の条文そのもの、延滞税の割合のページ、No.1600
-# 最後に原本を確かめた日:2026-11-21
+#  国税庁 No.1901(同族会社の役員やその親族などで、給与のほかに貸付金の利子・不動産の賃貸料などを受けた人は所得20万円以下でも申告が必要)
+#  所得税法121条1項・所得税法施行令262条の2、所得税基本通達121-6(申告を要件とする特例は適用しないで20万円を判定)
+#  国税庁「延滞税の割合」(令和9年1月1日から12月31日:年3.2%・2か月を過ぎた日以後 年9.5%)
+#  国税庁 令和8年分 確定申告の手引き(添付・提示する書類)、No.7457 財産債務調書、No.6501 消費税の納税義務の免除
+# 最後に原本を確かめた日:2026-12-29
 import os, sys, re, datetime, calendar
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _lib import run, SITE
@@ -98,19 +102,22 @@ LIST = [  # 「令和8年分の申告と納付の期限の一覧」の行ごと�
     '所得税の予定納税|第1期：7月1日から7月31日第2期：11月1日から11月30日前年分の税額をもとに計算した額が15万円以上の人',
     '法人税・法人の消費税|事業年度が終わった日の翌日から2か月以内納付の期限も同じ日',
 ]
-WHO = [['1', '2,000'], ['1', '20'], ['20']]                                # 「確定申告をしなければならない人」の右の列の数字
+WHO = [['1', '2,000'], ['1', '20'], ['20'], ['20'], [], [], []]             # 「確定申告をしなければならない人」の右の列の数字(No.1900 の1から7・No.1901)
 # 2026-11-20:「確定申告が要るかのケース別早見表」が足された(No.1900 の1〜3・No.1600・No.2030)。
 # 行ごとに (左の列に出る数字, 右の列の頭の言葉, 右の列の小さい字に出る数字)
-CASE = [(['20'], '要らない', []),            # 給与を1か所から受け年末調整済み・ほかの所得20万円以下(No.1900 の2の裏)
-        (['2,000'], '要る', []),             # No.1900 の1
-        (['2', '20'], '要る', []),           # No.1900 の3
-        ([], '要る', []),                    # 個人事業主で所得税がかかる(No.2020)
-        (['400', '20'], '要らない', []),     # No.1600
+CASE = [(['20'], '不要', []),              # 給与を1か所から受け年末調整済み・ほかの所得20万円以下(No.1900 の2の裏)
+        (['2,000'], '必要', []),             # No.1900 の1
+        (['2', '20'], '必要', []),           # No.1900 の3
+        ([], '必要', ['20']),                # 同族会社の役員が家賃や利子を受け取った(No.1901。20万円以下でも)
+        ([], '必要', []),                    # 個人事業主で所得税がかかる(No.2020)
+        (['400', '20'], '不要', []),         # No.1600
         ([], '義務はない', []),              # 赤字(税額が出ない。No.2020)
         ([], '義務はない', ['5']),           # 還付申告は5年間(No.2030)
         ([], '控除を受けるなら申告する', [])]
+SHACHO = [(['2,000'], '必要', []), ([], '必要', ['20']), ([], '必要', ['20']), ([], '必要', []), (['2', '20'], '必要', []),
+          (['1', '20'], '必要', []), (['1', '2,000'], '不要', []), ([], '義務はない', [])]   # 「社長に確定申告が必要かの早見表」
 LATE = [(['1'], ['5']), ([], ['5']), ([], ['10', '50', '300', '15', '300', '25']), ([], ['15', '50', '300', '20', '300', '30']),
-        ([], ['2.8', '2', '9.1', '2026', '1', '1', '12', '31'])]      # 「期限に遅れたときにかかる税金」の左と右の列の数字
+        ([], ['3.2', '2', '9.5', '2027', '1', '1', '12', '31', '2026', '12', '31', '2.8', '9.1'])]      # 「期限に遅れたときにかかる税金」の左と右の列の数字
 SENT = [  # 表の外の文に出る数字と日付(原本の値から組み立てた文がページにそのままあるか)
     '令和8年分の所得税の確定申告は、%sから%sまでです' % (ymd(SHO_S), md(SHO_E)),
     '令和8年（2026年）分は%sから%sまでに出し、同じ3月15日までに納めます。' % (ymd(SHO_S), md(SHO_E)),
@@ -130,7 +137,11 @@ SENT = [  # 表の外の文に出る数字と日付(原本の値から組み立�
     '消費税の申告の期限は、法人税の延長を受けている法人が別に届出を出すと1か月延びます。',
     '延ばした期間に納める税金には、利子税がかかります。',
     '所得の合計が所得控除の合計を超えて税金がかかるときに確定申告をします。',
-    '年末調整を受けない方の給与と給与以外の所得の合計が20万円を超えると要ります。',
+    '年末調整を受けない方の給与と給与以外の所得の合計が20万円を超えると必要です。',
+    '同族会社の役員が会社から家賃や利子を受け取ると、20万円以下でも確定申告をします。',
+    '確定申告をすると、ワンストップ特例の申請は無効になります。',
+    '所得の合計が2,000万円を超え、財産が3億円以上か有価証券が1億円以上ある人は、財産債務調書も%sまでに出します。' % md(D(2027, 6, 30)),
+    '満期金や解約金は、受取額から払った保険料と50万円を引いた額の半分です。',
     '還付申告は、払いすぎた所得税を返してもらう申告です。翌年1月1日から5年の間に出せます。',
 ]
 def nums(t): return re.findall(r'\d[\d,.]*', t)
@@ -159,6 +170,113 @@ def ref_table(today):
         rows.append('%d月|%s|%s' % (m, ymd(eom(y, m)), ymd(shift(eom(y, m + 2)))))
     return rows
 
+# ---- 社長の判定(ページの JS を見ずに、原本の条文の順に書いたもの) ----
+def ref_judge(q1, q2, q3, q4, q5, q150, m3, m4):
+    """所得税法121条1項:給与2,000万円以下の人は、1か所給与ならほかの所得、2か所給与なら従たる給与+ほかの所得が20万円以下のとき申告が不要。
+    2か所給与には、給与の合計−所得控除が150万円以下でほかの所得が20万円以下のときの例外がある。同族会社の役員が賃貸料などを受けたときは、この不要の扱いが無い。
+    答えが足りないときは 'ask'。"""
+    if q1 == 'y' or q2 == 'y': return 'need'
+    if '' in (q1, q2, q3, q4): return 'ask'
+    if (q3 == 'y' and m3 is None) or (q4 == 'y' and m4 is None): return 'ask'
+    hoka = m4 if q4 == 'y' else 0
+    if q3 == 'n': fuyo = hoka <= 200000
+    else:
+        fuyo = m3 + hoka <= 200000
+        if not fuyo and hoka <= 200000:
+            if q150 == '': return 'ask'
+            fuyo = q150 == 'y'
+    if not fuyo: return 'need'
+    if q5 == '': return 'ask'
+    return 'kanpu' if q5 == 'y' else 'none'
+SHO_ALL = {  # 状況 -> 用意する書類の名前(国税庁の手引き・各様式の名前から手で書いたもの)
+ 'base': ['源泉徴収票（自分の会社）', 'マイナンバーカード', '本人名義の口座の番号', '予定納税額の通知書'],
+ 'q1': ['社会保険料控除等の明細書', '生命保険料・地震保険料・共済の掛金などの証明書', '扶養する家族のマイナンバーと所得が分かる物'],
+ 'q3': ['源泉徴収票（ほかの会社）'],
+ 'yachin': ['青色申告決算書か収支内訳書（不動産所得用）', '賃貸借契約書と家賃の入金が分かる通帳', '固定資産税・修繕費・借入の利息の書類'],
+ 'rishi': ['貸付金の契約書と1年分の利子の計算書'], 'shiyo': ['使用料の契約書と支払の明細'],
+ 'haito': ['配当の支払通知書'], 'jigyo': ['青色申告決算書か収支内訳書（一般用）', '売上と経費の帳簿・領収書'],
+ 'fukugyo': ['報酬の入金の記録と経費の領収書'], 'kabu': ['特定口座年間取引報告書', '株式等に係る譲渡所得等の金額の計算明細書'],
+ 'tochi': ['譲渡所得の内訳書（土地・建物用）', '売ったときと買ったときの売買契約書', '仲介手数料や登記の費用の領収書'],
+ 'manki': ['満期金・解約金の支払明細'], 'kasou': ['暗号資産の年間取引報告書'], 'nenkin': ['公的年金等の源泉徴収票'],
+ 'iryo': ['医療費控除の明細書', '医療費の領収書か医療費のお知らせ'], 'kifu': ['寄附金の受領証か寄附金控除に関する証明書'],
+ 'hoken': ['社会保険料控除等の明細書', '生命保険料・地震保険料・共済の掛金などの証明書'],
+ 'q6': ['消費税の申告書', '課税売上と仕入れの集計表', 'マイナンバーカード']}
+SHO_ALL['fudosan'] = SHO_ALL['yachin']
+G2, G4, G5 = ['yachin', 'rishi', 'shiyo'], ['haito', 'fudosan', 'jigyo', 'fukugyo', 'kabu', 'tochi', 'manki', 'kasou', 'nenkin'], ['iryo', 'kifu', 'hoken']
+TEISHUTSU = {'青色申告決算書か収支内訳書（不動産所得用）', '青色申告決算書か収支内訳書（一般用）', '社会保険料控除等の明細書', '株式等に係る譲渡所得等の金額の計算明細書',
+             '譲渡所得の内訳書（土地・建物用）', '医療費控除の明細書', '寄附金の受領証か寄附金控除に関する証明書', '消費税の申告書'}
+def ref_docs(res, q, on):
+    out = set()
+    if res in ('need', 'kanpu'):
+        out |= set(SHO_ALL['base'])
+        if q['q1'] == 'y': out |= set(SHO_ALL['q1'])
+        if q['q3'] == 'y': out |= set(SHO_ALL['q3'])
+        for k, g in (('q2', G2), ('q4', G4), ('q5', G5)):
+            if q[k] == 'y':
+                for x in g:
+                    if x in on: out |= set(SHO_ALL[x])
+    if q['q6'] == 'y': out |= set(SHO_ALL['q6'])
+    return out
+async def hantei(pg):
+    import itertools, random
+    n = bad = 0
+    def chk(label, got, exp):
+        nonlocal n, bad
+        n += 1
+        if got != exp:
+            bad += 1
+            if bad <= 30: print('NG', label, '\n  画面', got, '\n  原本', exp)
+    # a 答えの組み合わせの全部(答えていない場合を含む)× 金額の境目
+    M = [None, 0, 1, 100000, 199999, 200000, 200001, 1500000, 30000000]
+    cs = [(a, b, c, d, e, f, x, y) for a, b, c, d, e, f in itertools.product(('', 'y', 'n'), repeat=6)
+          for x in (M if c == 'y' else [None]) for y in (M if d == 'y' else [None])]
+    got = await pg.evaluate("(L)=>L.map(c=>{var j=window.__hantei.judge({q1:c[0],q2:c[1],q3:c[2],q4:c[3],q5:c[4],q150:c[5],q6:'n',k:{}},c[6],c[7]);return j.r})", cs)
+    for c, g in zip(cs, got): chk('判定 %s' % (c,), g, ref_judge(*c))
+    # b 書類:種類の選び方の全部(2の15乗)× 判定が必要・義務なし・不要 × 消費税
+    ks = G2 + G4 + G5; cs = []
+    for q in ({'q1': 'y', 'q2': 'y', 'q3': 'y', 'q4': 'y', 'q5': 'y', 'q6': 'y'},):
+        cs += [(q, [k for i, k in enumerate(ks) if b >> i & 1], 'need') for b in range(1 << 15)]
+    for v in itertools.product('yn', repeat=6):
+        q = dict(zip(('q1', 'q2', 'q3', 'q4', 'q5', 'q6'), v))
+        for res in ('need', 'kanpu', 'none'): cs += [(q, ks, res), (q, [], res), (q, ks[::2], res)]
+    got = await pg.evaluate("(L)=>L.map(c=>{var a=Object.assign({k:{}},c[0]);c[1].forEach(k=>a.k[k]=true);return window.__hantei.docs(a,c[2]).map(d=>d[1]+(d[3]==='t'?'*':''))})", cs)
+    for (q, on, res), g in zip(cs, got):
+        e = ref_docs(res, q, on); chk('書類 %s %s %s' % (res, ''.join(q.values()), on), sorted(g), sorted(x + ('*' if x in TEISHUTSU else '') for x in e))
+    # c 早見表の行(状況ごとの書類)
+    rows = await pg.evaluate("()=>[...document.querySelectorAll('#sho tbody tr')].map(r=>[...r.querySelectorAll('li')].map(l=>l.textContent.replace(/\\s+/g,'').replace(/提出$/,'*')))")
+    order = ['base', 'q1', 'yachin', 'rishi', 'shiyo', 'q3', 'haito', 'fudosan', 'jigyo', 'fukugyo', 'kabu', 'tochi', 'manki', 'kasou', 'nenkin', 'iryo', 'kifu', 'hoken', 'q6']
+    chk('書類の早見表の行の数', len(rows), len(order))
+    for k, g in zip(order, rows): chk('書類の早見表 ' + k, g, [x + ('*' if x in TEISHUTSU else '') for x in SHO_ALL[k]])
+    # d 画面を実際にクリックして、出た文字を見る
+    await pg.clock.set_fixed_time(datetime.datetime(2026, 12, 29, 12, 0))
+    await pg.evaluate("localStorage.clear()"); await pg.reload()
+    HD = {'need': '確定申告が必要です', 'kanpu': '所得税の申告の義務はありません', 'none': '所得税の確定申告は不要です'}
+    rnd = random.Random(8); todo = [dict(zip(('q1', 'q2', 'q3', 'q4', 'q5', 'q6'), v)) for v in itertools.product('yn', repeat=6)]
+    for q in todo:
+        for m3, m4, q150 in ((100000, 100000, 'n'), (200001, 200000, 'y'), (300000, 0, 'n')):
+            on = [k for k in ks if rnd.random() < .4]
+            await pg.evaluate("document.getElementById('rst').click()")
+            await pg.evaluate("(q)=>{for(var k in q)document.querySelector('[data-q='+k+'][data-v='+q[k]+']').click()}", q)
+            await pg.evaluate("(a)=>{[['m3',a[0]],['m4',a[1]]].forEach(x=>{var e=document.getElementById(x[0]);e.value=String(x[1]);e.dispatchEvent(new Event('input',{bubbles:true}))})}", [m3, m4])
+            await pg.evaluate("(o)=>o.forEach(k=>{var e=document.querySelector('#hantei-q input[value='+k+']');if(e.offsetParent)e.click()})", on)
+            if await pg.evaluate("!document.getElementById('q150').hidden"): await pg.evaluate("(v)=>document.querySelector('[data-q=q150][data-v='+v+']').click()", q150)
+            res = ref_judge(q['q1'], q['q2'], q['q3'], q['q4'], q['q5'], q150, m3, m4)
+            g = await pg.evaluate("()=>({h:document.getElementById('kk-h').textContent,k:document.getElementById('kk-k').innerText.replace(/\\s+/g,''),d:document.getElementById('sheet').hidden?[]:[...document.querySelectorAll('#st-b td b')].map(b=>b.textContent),c:document.getElementById('st-c').textContent,hid:document.getElementById('sheet').hidden})")
+            hoka = m4 if q['q4'] == 'y' else 0
+            k = {'need': '所得税%sまであと%d日' % (ymd(SHO_E), (SHO_E - D(2026, 12, 29)).days), 'kanpu': '所得税の還付申告2027年1月1日から5年間', 'none': ''}[res]
+            if q['q6'] == 'y': k += '個人の消費税%sまであと%d日' % (ymd(SZ_E), (SZ_E - D(2026, 12, 29)).days)
+            if res == 'none' and hoka > 0: k += '住民税%sまで市区町村に申告' % ymd(SHO_E)
+            e = ref_docs(res, q, on)
+            lab = '画面 %s %s %s' % (''.join(q.values()), m3, m4)
+            chk(lab + ' 答え', g['h'], HD[res]); chk(lab + ' 期限', g['k'], k); chk(lab + ' 書類', sorted(g['d']), sorted(e))
+            if e: chk(lab + ' 点数', g['c'], str(len(e)))
+    # e 残り日数(今日の日付を変えて見る)
+    for t in (D(2026, 12, 29), D(2027, 1, 1), D(2027, 2, 16), D(2027, 3, 14), D(2027, 3, 15), D(2027, 3, 16)):
+        await pg.clock.set_fixed_time(datetime.datetime(t.year, t.month, t.day, 12, 0)); await pg.reload()
+        x = (SHO_E - t).days
+        chk('残り %s' % t, await pg.evaluate("document.getElementById('nokori').textContent"), '期限まであと%d日' % x if x > 0 else '今日が期限です' if x == 0 else '期限を過ぎています')
+    return n, bad
+
 async def body(pg):
     n = bad = 0
     def chk(label, got, exp):
@@ -181,36 +299,48 @@ async def body(pg):
     chk('古い注記が残っていない', ['納付の期限は延びません' in src, 'のままです' in src], [False, False])
     static = re.sub(r'<script.*?</script>', '', src, flags=re.S)
     static = re.sub(r'更新日：2026年\d+月\d+日', '', static)
+    static = re.sub(r'(20\d\d年)<br><span class="nw">', r'\1', static)      # 法人の表は年と月日の間に改行がある
     for m in re.finditer(r'(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日（(.)）', static):
         d = D(2027, int(m.group(2)), int(m.group(3)))
-        chk('曜日 ' + m.group(0), (m.group(1) or '2027', m.group(4)), ('2027', W[d.weekday()]))
+        d = D(int(m.group(1) or 2027), d.month, d.day)
+        chk('曜日 ' + m.group(0), m.group(4), W[d.weekday()])
     # 3 一覧の表・しなければならない人の表・遅れたときの表
+    await pg.evaluate("()=>document.querySelectorAll('details').forEach(d=>{d.open=true})")   # たたんだ表も画面の文字で見る
     tb = await pg.evaluate("""()=>[...document.querySelectorAll('main table')].map(t=>[...t.tBodies[0].rows].map(r=>[...r.cells].map(c=>c.innerText)))""")
     # 表は見出しの id で選ぶ(表が足されても順番でずれないように)
     async def by_id(i):
-        return await pg.evaluate("""(i)=>{var t=document.querySelector(':is(#'+i+' ~ .tw):not(#'+i+' ~ .tw ~ .tw) table');return [...t.tBodies[0].rows].map(r=>[...r.cells].map(c=>c.innerText))}""", i)
-    chk('表の数', len(tb), 5)
-    t_case, t_late = await by_id('case'), await by_id('late')
+        return await pg.evaluate("""(i)=>{var h=document.getElementById(i),t=[...document.querySelectorAll('main .tw table')].find(x=>h.compareDocumentPosition(x)&4);return [...t.tBodies[0].rows].map(r=>[...r.cells].map(c=>c.innerText))}""", i)
+    chk('表の数', len(tb), 8)
+    t_case, t_late, t_who, t_sha, t_sho = await by_id('case'), await by_id('late'), await by_id('who'), await by_id('shacho'), await by_id('shorui')
     chk('ケース別の表の行の数', len(t_case), len(CASE))
     for row, (e0, head, e1) in zip(t_case, CASE):
         chk('ケース(左) ' + row[0][:12], nums(row[0]), e0)
         chk('ケース(右の頭) ' + row[0][:12], flat(row[1]).startswith(head), True)
         chk('ケース(右の数字) ' + row[0][:12], nums(row[1]), e1)
-    chk('ケース 住民税の注記', ['住民税の申告は別に要ります' in t_case[0][1], '住民税の申告は別に要ることがあります' in t_case[4][1]] if len(t_case) > 4 else [], [True, True])
-    chk('一覧の表の行の数', len(tb[0]), len(LIST))
-    for row, exp in zip(tb[0], LIST):
+    chk('ケース 住民税の注記', ['住民税の申告は別に必要です' in t_case[0][1], '住民税の申告は別に必要なことがあります' in t_case[5][1]] if len(t_case) > 4 else [], [True, True])
+    chk('社長の表の行の数', len(t_sha), len(SHACHO))
+    for row, (e0, head, e1) in zip(t_sha, SHACHO):
+        chk('社長(左) ' + row[0][:12], nums(row[0]), e0)
+        chk('社長(右の頭) ' + row[0][:12], flat(row[1]).startswith(head), True)
+        chk('社長(右の数字) ' + row[0][:12], nums(row[1]), e1)
+    t_list = await by_id('list')
+    chk('一覧の表の行の数', len(t_list), len(LIST))
+    for row, exp in zip(t_list, LIST):
         chk('一覧 ' + flat(row[0]), flat(row[0]) + '|' + flat(row[1]), exp)
-    chk('しなければならない人の表の行の数', len(tb[2]), len(WHO))
-    for row, exp in zip(tb[2], WHO):
+    chk('しなければならない人の表の行の数', len(t_who), len(WHO))
+    for row, exp in zip(t_who, WHO):
         chk('人 ' + row[0], nums(row[1]), exp)
     chk('遅れたときの表の行の数', len(t_late), len(LATE))
     for row, (e0, e1) in zip(t_late, LATE):
         chk('遅れ(左) ' + row[0][:12], nums(row[0]), e0)
         chk('遅れ(右) ' + row[0][:12], nums(row[1]), e1)
     # 4 表の外の文
-    text = flat(re.sub(r'<[^>]+>', '', static)) + flat(static)   # 後ろは meta の説明文を見るため
+    text = flat(re.sub(r'<[^>]+>', '', static)) + flat(static) + flat(src)   # 後ろは meta の説明文を見るため
     for s in SENT:
         chk('文 ' + s[:18], flat(s) in text, True)
+    # よくある質問:最初は答えを閉じ、質問をタップすると、その答えだけが開く
+    fq = await pg.evaluate('''()=>{var b=[...document.querySelectorAll('.fqb')],v=x=>x.parentNode.nextElementSibling.hidden,o=[b.length,b.every(v)];b[1].click();o.push(!v(b[1])&&v(b[0]));b[1].click();o.push(b.every(v));return o}''')
+    chk('よくある質問の開け閉め', fq, [13 - 1, True, True, True])
     # 5 計算の箱と法人の表(今日の日付を変えて見る。年末年始・期限の当日と翌日・うるう年を含む)
     days = [D(2026, 11, 19), D(2026, 11, 21), D(2026, 11, 30), D(2026, 12, 1), D(2026, 12, 31), D(2027, 1, 1), D(2027, 1, 4), D(2027, 1, 5), D(2027, 2, 1), D(2027, 2, 2), D(2027, 3, 15),
             D(2027, 3, 16), D(2027, 3, 31), D(2027, 4, 1), D(2027, 5, 31), D(2027, 8, 2), D(2027, 8, 3), D(2027, 12, 30), D(2028, 2, 29),
@@ -233,6 +363,8 @@ async def body(pg):
         chk('法人の表の行の数 %s' % t, len(rows), 12)
         for g, x in zip(rows, ref_table(t)):
             chk('法人の表 %s %s' % (t, x[:3]), g, x)
+    a, b = await hantei(pg)
+    n += a; bad += b
     # 6 月末の日を次の平日にずらす動き(2025年から2035年の全部の月末)
     for y in range(2025, 2036):
         for m in range(1, 13):
