@@ -250,7 +250,7 @@ async def hantei(pg):
     # d 画面を実際にクリックして、出た文字を見る
     await pg.clock.set_fixed_time(datetime.datetime(2026, 12, 29, 12, 0))
     await pg.evaluate("localStorage.clear()"); await pg.reload()
-    HD = {'need': '確定申告が必要です', 'kanpu': '申告の義務はありません', 'none': '確定申告は不要です'}
+    HD = {'need': '確定申告が必要です', 'kanpu': '所得税の申告の義務はありません', 'none': '所得税の確定申告は不要です'}
     rnd = random.Random(8); todo = [dict(zip(('q1', 'q2', 'q3', 'q4', 'q5', 'q6'), v)) for v in itertools.product('yn', repeat=6)]
     for q in todo:
         for m3, m4, q150 in ((100000, 100000, 'n'), (200001, 200000, 'y'), (300000, 0, 'n')):
@@ -265,7 +265,7 @@ async def hantei(pg):
             hoka = m4 if q['q4'] == 'y' else 0
             k = {'need': '所得税%sまであと%d日' % (ymd(SHO_E), (SHO_E - D(2026, 12, 29)).days), 'kanpu': '所得税の還付申告2027年1月1日から5年間', 'none': ''}[res]
             if q['q6'] == 'y': k += '個人の消費税%sまであと%d日' % (ymd(SZ_E), (SZ_E - D(2026, 12, 29)).days)
-            if res != 'need' and hoka > 0: k += '住民税%sまで市区町村に申告' % ymd(SHO_E)
+            if res == 'none' and hoka > 0: k += '住民税%sまで市区町村に申告' % ymd(SHO_E)
             e = ref_docs(res, q, on)
             lab = '画面 %s %s %s' % (''.join(q.values()), m3, m4)
             chk(lab + ' 答え', g['h'], HD[res]); chk(lab + ' 期限', g['k'], k); chk(lab + ' 書類', sorted(g['d']), sorted(e))
