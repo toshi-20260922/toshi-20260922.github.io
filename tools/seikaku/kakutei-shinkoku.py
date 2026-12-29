@@ -305,10 +305,11 @@ async def body(pg):
         d = D(int(m.group(1) or 2027), d.month, d.day)
         chk('曜日 ' + m.group(0), m.group(4), W[d.weekday()])
     # 3 一覧の表・しなければならない人の表・遅れたときの表
+    await pg.evaluate("()=>document.querySelectorAll('details').forEach(d=>{d.open=true})")   # たたんだ表も画面の文字で見る
     tb = await pg.evaluate("""()=>[...document.querySelectorAll('main table')].map(t=>[...t.tBodies[0].rows].map(r=>[...r.cells].map(c=>c.innerText)))""")
     # 表は見出しの id で選ぶ(表が足されても順番でずれないように)
     async def by_id(i):
-        return await pg.evaluate("""(i)=>{var t=document.querySelector(':is(#'+i+' ~ .tw):not(#'+i+' ~ .tw ~ .tw) table');return [...t.tBodies[0].rows].map(r=>[...r.cells].map(c=>c.innerText))}""", i)
+        return await pg.evaluate("""(i)=>{var h=document.getElementById(i),t=[...document.querySelectorAll('main .tw table')].find(x=>h.compareDocumentPosition(x)&4);return [...t.tBodies[0].rows].map(r=>[...r.cells].map(c=>c.innerText))}""", i)
     chk('表の数', len(tb), 8)
     t_case, t_late, t_who, t_sha, t_sho = await by_id('case'), await by_id('late'), await by_id('who'), await by_id('shacho'), await by_id('shorui')
     chk('ケース別の表の行の数', len(t_case), len(CASE))
@@ -322,8 +323,9 @@ async def body(pg):
         chk('社長(左) ' + row[0][:12], nums(row[0]), e0)
         chk('社長(右の頭) ' + row[0][:12], flat(row[1]).startswith(head), True)
         chk('社長(右の数字) ' + row[0][:12], nums(row[1]), e1)
-    chk('一覧の表の行の数', len(tb[0]), len(LIST))
-    for row, exp in zip(tb[0], LIST):
+    t_list = await by_id('list')
+    chk('一覧の表の行の数', len(t_list), len(LIST))
+    for row, exp in zip(t_list, LIST):
         chk('一覧 ' + flat(row[0]), flat(row[0]) + '|' + flat(row[1]), exp)
     chk('しなければならない人の表の行の数', len(t_who), len(WHO))
     for row, exp in zip(t_who, WHO):
@@ -336,6 +338,9 @@ async def body(pg):
     text = flat(re.sub(r'<[^>]+>', '', static)) + flat(static) + flat(src)   # 後ろは meta の説明文を見るため
     for s in SENT:
         chk('文 ' + s[:18], flat(s) in text, True)
+    # よくある質問:最初は答えを閉じ、質問をタップすると、その答えだけが開く
+    fq = await pg.evaluate('''()=>{var b=[...document.querySelectorAll('.fqb')],v=x=>x.parentNode.nextElementSibling.hidden,o=[b.length,b.every(v)];b[1].click();o.push(!v(b[1])&&v(b[0]));b[1].click();o.push(b.every(v));return o}''')
+    chk('よくある質問の開け閉め', fq, [13 - 1, True, True, True])
     # 5 計算の箱と法人の表(今日の日付を変えて見る。年末年始・期限の当日と翌日・うるう年を含む)
     days = [D(2026, 11, 19), D(2026, 11, 21), D(2026, 11, 30), D(2026, 12, 1), D(2026, 12, 31), D(2027, 1, 1), D(2027, 1, 4), D(2027, 1, 5), D(2027, 2, 1), D(2027, 2, 2), D(2027, 3, 15),
             D(2027, 3, 16), D(2027, 3, 31), D(2027, 4, 1), D(2027, 5, 31), D(2027, 8, 2), D(2027, 8, 3), D(2027, 12, 30), D(2028, 2, 29),
