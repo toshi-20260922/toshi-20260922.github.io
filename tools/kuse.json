@@ -58,13 +58,6 @@
   "juminzei-keisan/index.html": {
    "前の年": 1
   },
-  "juminzei/index.html": {
-   "きまり": 3,
-   "体言止めの直後の句点": 3,
-   "前の年": 5,
-   "助詞やテ形で切れた文": 1,
-   "要る": 1
-  },
   "kakutei-shinkoku-keisan/index.html": {
    "きまり": 2,
    "要る": 1
@@ -437,6 +430,7 @@
  },
  "zero": [
   "index.html",
+  "juminzei/index.html",
   "kakutei-shinkoku/index.html"
  ]
 }

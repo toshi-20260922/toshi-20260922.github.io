@@ -24,6 +24,7 @@
 #   https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r07
 #  協会けんぽ 令和8年10月分からの保険料額表(東京・厚生年金18.3%・50銭以下切捨て) https://www.kyoukaikenpo.or.jp/assets/R8.10_13%E6%9D%B1%E4%BA%AC.pdf
 #  厚生労働省「令和8(2026)年度 雇用保険料率のご案内」(労働者負担 令和7年度5.5/1,000・令和8年度5/1,000) https://www.mhlw.go.jp/content/001692566.pdf
+# 2026-12-30:家族の入力・パートの早見表・控除の表・本文の数字を足した(東京都主税局「個人住民税」の非課税・所得控除・配偶者控除の表を内蔵ブラウザで開いて確かめた)。
 # 最後に原本を確かめた日:2026-11-21(総務省・東京都主税局・港区・中央区・横浜市2ページ・練馬区3ページ・大阪府・国税庁2つ・財務省の大綱の概要・協会けんぽ r08・厚生労働省を開いた。
 #  協会けんぽ r07 と R8.10 の保険料額表・地方税法附則3条の3の条文は 11-21 は開いていない)
 # 2026-11-21:計算の箱の判定の文(o-kk・o-kke。JS が動く前と動いたあと)・扶養2人以上の行が年収190万円超で令和8年度の控除が65万円より多いこと・地域を足した文を照らす形にした。
@@ -140,7 +141,7 @@ async def body(pg):
             else:
                 ok = got['y'] == 0 and got['m'] == 0
             kk = '住民税はかかりません' if y == 0 else '均等割だけかかります' if sho == 0 else '住民税がかかります'
-            kke = '令和9年度は年収119万円までかかりません（東京23区・単身）' if y == 0 else '所得割はかかりません。均等割は年5,000円です。住民税がかからないのは年収119万円までです' if sho == 0 else '均等割と所得割の両方がかかります。住民税がかからないのは年収119万円までです'
+            kke = '令和9年度は年収119万円までならかかりません（東京23区・単身）' if y == 0 else '所得割はかかりません。均等割は年5,000円です。住民税がかからないのは年収119万円までです' if sho == 0 else '均等割と所得割の両方がかかります。住民税がかからないのは年収119万円までです'
             n += 1
             if got['kke'] != kke: ng('判定の説明', a, sh_on, old, got['kke'])
             if not ok or got['kk'] != kk:
@@ -179,14 +180,14 @@ async def body(pg):
     shotoku0 = 740000 + 1040000                      # 所得税がかからない上限(給与所得控除74万円+基礎控除104万円)
     y150 = jumin(1500000, 0)
     checks = [
-        (y150 == (35500, 5000, 30500, 330000) and '<th>年収（円）</th><th>社会保険料<br>（年・円）</th><th>課税所得<br>（円）</th><th>住民税<br>（年・円）</th><th>うち<br>所得割</th><th>月あたり<br>（円）</th>' in html, '早見表の見出しの並び'),
+        (y150 == (35500, 5000, 30500, 330000) and '<th>年収（円）</th><th>社会保険料<br><span class="nw">（年・円）</span></th><th>課税所得<br>（円）</th><th>住民税<br><span class="nw">（年・円）</span></th><th>うち<br>所得割</th><th>月あたり<br>（円）</th>' in html, '早見表の見出しの並び'),
         ('住民税がかからない年収の行は、課税所得を0円にしています' in html, '課税所得0円の注記'),
         (single8 == 1100000 and single9 == 1190000, '単身の非課税 %d %d' % (single8, single9)),
-        ('令和8年度110万円、令和9年度119万円' in html, 'メタの文'),
-        ('<b>119<i>万円</i></b><em>去年は110万円</em>' in html, '大きい箱の119万円'),
+        ('令和8年度は110万円・令和9年度は119万円です' in html, 'メタの文'),
+        ('<b id="o-nl">119<i>万円</i></b><em id="o-nle">去年は110万円</em>' in html, '大きい箱の119万円'),
         ('令和9年度から9万円上がって119万円' in html and single9 - single8 == 90000, '冒頭の9万円'),
         ('所得税が178万円で住民税が119万円です（単身・東京23区）。そのため、59万円の差' in html and shotoku0 == 1780000 and shotoku0 - single9 == 590000, '所得税と住民税の差'),
-        ('年収119万円までかかりません' in html, '判定の文'),
+        ('ならかかりません（東京23区"+(n?"":"・単身")+"）' in html, '判定の文'),
         ('<b id="o-kk">住民税がかかります</b><span id="o-kke">均等割と所得割の両方がかかります。住民税がかからないのは年収119万円までです</span>' in html, 'JSの前の判定の文'),
         ('扶養が2人以上の行では年収が190万円を超えるため、令和8年度の給与所得控除が最低額の65万円より多くなります' in html, '190万円超の注記の文'),
         ('年収が上の表の額以下なら住民税がかからず、下の表の額以下なら所得割がかかりません' in html, '2つの表の注記の文'),
@@ -198,6 +199,122 @@ async def body(pg):
         ('多くの場合2,500円が引かれます' in html and jumin(3000000, 0)[2] == (2020000 - 430000) // 1000 * 100 - 2500, '調整控除2,500円'),
     ]
     for ok, msg in checks:
+        n += 1
+        if not ok: ng(msg)
+    # 2026-12-30 家族の入力(配偶者・16歳未満の子・16〜18歳・19〜22歳・23〜69歳)。原本は東京都主税局「個人住民税」
+    #  (非課税 35万円×人数+31万円/+42万円・所得控除の表・配偶者控除の表・調整控除の式)と kojin-zei.py の人的控除の差。
+    #  所得金額調整控除(給与850万円超で23歳未満の扶養親族):(給与(上限1,000万円)−850万円)×10%・1円未満切上げ(国税庁 No.1411)
+    def jf(a, sh, sp, u, f1, f2, f3, kf=kyuyo9):
+        g = kf(a)
+        if a > 8500000 and u + f1 + f2 > 0:
+            g = max(0, g - (-(-(min(a, 10000000) - 8500000) // 10)))
+        nn = sp + u + f1 + f2 + f3
+        lk = 350000 * (1 + nn) + 100000 + (210000 if nn else 0)
+        ls = 350000 * (1 + nn) + 100000 + (320000 if nn else 0)
+        if g <= lk: return (0, 0, 0, 0, g, lk)
+        kiso = rates.kiso_jumin(g)
+        k = 0 if g <= 9000000 else 1 if g <= 9500000 else 2 if g <= 10000000 else 3
+        spd = [330000, 220000, 110000, 0][k] if sp else 0
+        spD = [50000, 40000, 20000, 0][k] if sp else 0
+        t = max(0, g - sh - kiso - spd - (f1 + f3) * 330000 - f2 * 450000) // 1000 * 1000
+        D = 50000 + spD + (f1 + f3) * 50000 + f2 * 180000
+        c = 0 if g > 25000000 else (min(D, t) if t <= 2000000 else max(D - (t - 2000000), 50000))
+        ku = max(F(0), F(t) * 6 / 100 - F(c) * 3 / 100); to = max(F(0), F(t) * 4 / 100 - F(c) * 2 / 100)
+        if g <= ls: ku = to = F(0)
+        elif ku + to > g - ls:
+            ex = ku + to - (g - ls); ku, to = ku - ex * ku / (ku + to), to - ex * to / (ku + to)
+        ku = int(ku) // 100 * 100; to = int(to) // 100 * 100
+        return (ku + to + 5000, 5000, ku + to, t, g, lk)
+    def nline(kf, sp, u, f1, f2, f3):
+        lo, hi = 0, 30000000
+        while lo < hi:
+            m = (lo + hi + 1) // 2
+            if jf(m, 0, sp, u, f1, f2, f3, kf)[4] <= jf(m, 0, sp, u, f1, f2, f3, kf)[5]: lo = m
+            else: hi = m - 1
+        return lo
+    def man(x): return '{:,}万円まで'.format(x // 10000) if x % 10000 == 0 else ('{:,}万円未満'.format((x + 1) // 10000) if (x + 1) % 10000 == 0 else '{:,}円まで'.format(x))
+    def box(x): return '{:,}万円'.format(x // 10000) if x % 10000 == 0 else ('{:,}万円未満'.format((x + 1) // 10000) if (x + 1) % 10000 == 0 else '{:,}円'.format(x))
+    # 単身なら前と同じ計算になること
+    for a in range(0, 30000001, 9973):
+        for o in (0, 1):
+            n += 1
+            if jf(a, shaho(a, o), 0, 0, 0, 0, 0)[:4] != jumin(a, shaho(a, o)): ng('単身の式', a, o)
+    FJS = '''([a,sh,old,sp,u,f1,f2,f3])=>{var q=function(i){return document.getElementById(i)};
+     var on=function(id,v){var b=document.querySelector("#"+id+' button[data-v="'+v+'"]');if(!b.classList.contains("on"))b.click();};
+     on("s-sh",sh);if(sh)on("s-age",old);on("s-sp",sp);
+     [["fu",u],["f1",f1],["f2",f2],["f3",f3]].forEach(function(p){var e=q(p[0]);if(+e.value!==p[1]){e.value=String(p[1]);e.dispatchEvent(new Event("change",{bubbles:true}));}});
+     q("inc").value=String(a);q("inc").dispatchEvent(new Event("input",{bubbles:true}));
+     var n=function(i){return parseInt(q(i).textContent.replace(/[^0-9]/g,""),10)};
+     var br=q("o-br").textContent.match(/均等割([0-9,]+)円・所得割([0-9,]+)円/);
+     return {y:n("o-y"),m:n("o-m"),kin:br?parseInt(br[1].replace(/,/g,"")):0,sho:br?parseInt(br[2].replace(/,/g,"")):0,
+      nl:q("o-nl").textContent,nle:q("o-nle").textContent,kke:q("o-kke").textContent,kon:q("o-kon").textContent,
+      uchi:[...document.querySelectorAll("#o-uchi tr")].map(function(tr){return [tr.cells[0].textContent,parseInt(tr.cells[1].textContent.replace(/[^0-9]/g,""),10)]}),
+      hit:[...document.querySelectorAll("#jtb tr")].findIndex(function(tr){return tr.classList.contains("hit")}),
+      r0:[...document.querySelectorAll("#jtb tr")].map(function(tr){return parseInt(tr.cells[3].textContent.replace(/[^0-9]/g,""),10)})}}'''
+    import random
+    rnd = random.Random(20261230)
+    fams = [(0, 0, 0, 0, 0), (1, 0, 0, 0, 0), (0, 1, 0, 0, 0), (0, 2, 0, 0, 0), (1, 2, 0, 0, 0), (0, 0, 1, 0, 0), (0, 0, 0, 1, 0), (0, 0, 0, 0, 1),
+            (1, 1, 1, 1, 1), (1, 4, 4, 4, 4), (0, 0, 0, 2, 0), (1, 0, 0, 1, 1)]
+    ams = [1190000, 1750000, 1750001, 1860000, 1860001, 2100000, 2100001, 2215999, 2216000, 2559999, 2560000, 3000000, 5000000,
+           8500000, 8500001, 8500010, 9000000, 10000000, 10000001, 11200000, 11700000, 12200000, 12300000, 20000000, 27000000]
+    single_r0 = None
+    for fam in fams:
+        nl9, nl8 = nline(kyuyo9, *fam), nline(kyuyo8, *fam)
+        # 非課税の線の前後
+        av = set(ams) | {nl9 - 1, nl9, nl9 + 1, nl9 + 1000}
+        for _ in range(25): av.add(rnd.randrange(500000, 25000000))
+        for a in sorted(av):
+            for sh_on, old in ((0, 0), (1, 1)):
+                sh = shaho(a, old) if sh_on else 0
+                y, kin, sho, t, g, lk = jf(a, sh, *fam)
+                got = await pg.evaluate(FJS, [a, sh_on, old, *fam]); n += 1
+                ok = (got['y'], got['m'], got['kin'], got['sho']) == (y, y // 12, kin, sho) if y else (got['y'] == 0 and got['m'] == 0)
+                if not ok: ng('家族', fam, a, sh_on, old, got['y'], got['kin'], got['sho'], '自分', y, kin, sho)
+                n += 1
+                if got['nl'] != box(nl9) or got['nle'] != '去年は' + re.sub('まで$', '', man(nl8)): ng('非課税の年収', fam, got['nl'], got['nle'], nl9, nl8)
+                nt = '住民税がかからないのは年収' + man(nl9) + 'です'
+                kke = ('令和9年度は年収' + man(nl9) + 'ならかかりません（東京23区' + ('' if sum(fam) else '・単身') + '）') if y == 0 else \
+                      ('所得割はかかりません。均等割は年5,000円です。' + nt if sho == 0 else '均等割と所得割の両方がかかります。' + nt)
+                n += 1
+                if got['kke'] != kke: ng('判定の文(家族)', fam, a, got['kke'], kke)
+                ud = dict(got['uchi']); n += 1
+                if ud.get('住民税（年額）') != y or ud.get('給与所得') != g or (y and (ud.get('所得割') != sho or ud.get('課税所得') != t)):
+                    ng('内訳', fam, a, got['uchi'])
+                # 早見表は家族を入れても単身のまま・黄色の行は家族があると付けない
+                n += 1
+                exp_r0 = [jumin(r, shaho(r, old) if sh_on else 0)[0] for r in ROWS]
+                if got['r0'] != exp_r0: ng('早見表が単身でない', fam, a)
+                if sum(fam) and got['hit'] != -1: ng('家族ありで黄色の行', fam)
+    # 非課税の年収の表と線が一致(扶養の人数 n 人 = 16歳未満の子 n 人)
+    for k in range(4):
+        n += 1
+        if nline(kyuyo9, 0, k, 0, 0, 0) != [1190000, 1750000, 2100000, 2559999][k]: ng('線と表', k)
+    # パート・アルバイトの早見表(静的)
+    i = html.index('<h2 id="part">'); pb = html[html.index('<tbody>', i):html.index('</tbody>', i)]
+    prow = [re.findall(r'<td[^>]*>([^<]*)</td>', tr) for tr in pb.split('</tr>')[:-1]]
+    n += 1
+    if [r[0] for r in prow] != ['1,000,000', '1,100,000', '1,150,000', '1,190,000', '1,200,000', '1,250,000', '1,300,000', '1,400,000', '1,500,000']: ng('パートの行', prow)
+    for r in prow:
+        a = int(r[0].replace(',', '')); y, kin, sho, t = jumin(a, 0); n += 1
+        if [int(x.replace(',', '')) for x in r[1:3]] != [sho, y] or (y and y - sho != 5000): ng('パート', r, (kin, sho, y))
+        g = kyuyo9(a); c = min(50000, t)
+        exp = 'かからない' if y == 0 else '{}×10%−{:,}円'.format('{:,}万円'.format(t // 10000) if t % 10000 == 0 else '{:,}円'.format(t), c * 5 // 100)
+        n += 1
+        if r[3] != exp: ng('パートの計算の列', r, exp)
+        if y:
+            n += 1
+            if t * 10 // 100 - c * 5 // 100 != sho: ng('パートの式と所得割', r)
+    # 本文の数字
+    s150 = jf(1500000, shaho(1500000, 0), 0, 0, 0, 0, 0)[0]; s150c = jf(1500000, shaho(1500000, 0), 0, 1, 0, 0, 0)[0]
+    c2 = [('年収150万円で社会保険に入っている40歳未満の人は、単身なら令和9年度の住民税は年13,200円です' in html and s150 == 13200 and s150c == 0 and nline(kyuyo9, 0, 1, 0, 0, 0) == 1750000, '16歳未満の例'),
+          ('片方の年収が175万円以下（子が2人なら210万円以下）' in html and nline(kyuyo9, 0, 2, 0, 0, 0) == 2100000, '175万・210万'),
+          ('119万円を1万円超えると住民税は年6,500円' in html and jumin(1200000, 0)[0] == 6500 and all(jumin(a + 100000, 0)[0] - jumin(a, 0)[0] == 10000 for a in (1300000, 1400000)) and jumin(1250000, 0)[0] - jumin(1200000, 0)[0] == 4000, '6,500円と1万円ごとに約1,000円'),
+          ('所得割は5,500円から0円になります。ただし均等割の5,000円は残ります' in html and jumin(1250000, 0)[2] == 5500 and jf(1250000, 120000, 0, 0, 0, 0, 0)[:3] == (5000, 5000, 0), 'iDeCoの例'),
+          ('令和9年度は年6,500円です。均等割5,000円と所得割1,500円' in html and jumin(1200000, 0)[:3] == (6500, 5000, 1500), 'FAQ 120万円'),
+          ('令和8年度は年収204万4,000円未満・令和9年度は年収209万円以下' in html and max_inc(kyuyo8, 1350000) == 2043999 and max_inc(kyuyo9, 1350000) == 2090000, '135万円の年収'),
+          ('2級地は35万円が31万5,000円に、3級地は28万円' in html, '級地'),
+          ('差の59万円' in html, '59万円')]
+    for ok, msg in c2:
         n += 1
         if not ok: ng(msg)
     # JS が動く前の文字(既定 年収300万円・社会保険あり・40歳未満)
