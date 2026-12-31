@@ -402,12 +402,6 @@
    "前の年": 7,
    "要る": 3
   },
-  "tedori/index.html": {
-   "体言止めの直後の句点": 5,
-   "前の年": 6,
-   "助詞やテ形で切れた文": 3,
-   "要る": 1
-  },
   "tsukin-teate/index.html": {
    "きまり": 1
   },
@@ -437,6 +431,7 @@
  },
  "zero": [
   "index.html",
-  "kakutei-shinkoku/index.html"
+  "kakutei-shinkoku/index.html",
+  "tedori/index.html"
  ]
 }
