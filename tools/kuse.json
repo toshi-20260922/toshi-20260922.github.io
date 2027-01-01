@@ -95,10 +95,6 @@
    "体言止めの直後の句点": 5,
    "助詞やテ形で切れた文": 2
   },
-  "nenmatsu-chosei/index.html": {
-   "前の年": 1,
-   "要る": 3
-  },
   "nenshu-kabe/index.html": {
    "体言止めの直後の句点": 5,
    "前の年": 2,
@@ -437,6 +433,7 @@
  },
  "zero": [
   "index.html",
-  "kakutei-shinkoku/index.html"
+  "kakutei-shinkoku/index.html",
+  "nenmatsu-chosei/index.html"
  ]
 }

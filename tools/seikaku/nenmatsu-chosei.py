@@ -68,8 +68,16 @@ def gensen_month(a, n):
             t = max(b * F(r, 100000) - d, F(0)); break
     return half_up(t / 10) * 10                           # 10円未満四捨五入
 # 賞与の算出率の表(令和8年分・甲欄。千円未満の境目)
-SHOYO = {0: [82, 94, 260, 309, 342, 372, 402, 433, 520, 605, 684, 715, 752, 795, 854, 922, 1318, 1521, 2621, 3495],
-         1: [107, 250, 289, 346, 373, 401, 430, 463, 520, 621, 705, 739, 778, 821, 882, 952, 1342, 1526, 2645, 3527]}
+# 2027-01-01 扶養0人〜7人以上の全列にした(表の写しは tools/seikaku/shoyo-shotokuzei.py の R8 と同じ)
+SHOYO = dict(enumerate([
+ [82, 94, 260, 309, 342, 372, 402, 433, 520, 605, 684, 715, 752, 795, 854, 922, 1318, 1521, 2621, 3495],
+ [107, 250, 289, 346, 373, 401, 430, 463, 520, 621, 705, 739, 778, 821, 882, 952, 1342, 1526, 2645, 3527],
+ [143, 276, 321, 377, 400, 426, 457, 492, 525, 636, 728, 764, 804, 848, 910, 983, 1367, 1526, 2669, 3559],
+ [181, 300, 354, 405, 424, 452, 484, 517, 550, 651, 751, 788, 830, 876, 938, 1013, 1391, 1538, 2693, 3590],
+ [218, 300, 387, 431, 452, 477, 509, 540, 577, 666, 774, 813, 856, 903, 966, 1044, 1416, 1555, 2716, 3622],
+ [251, 304, 412, 457, 479, 503, 531, 564, 604, 681, 798, 838, 881, 930, 994, 1074, 1440, 1555, 2740, 3654],
+ [284, 343, 438, 483, 505, 527, 553, 589, 630, 697, 821, 862, 907, 957, 1022, 1104, 1464, 1555, 2764, 3685],
+ [317, 383, 463, 508, 529, 552, 578, 614, 657, 708, 845, 887, 933, 985, 1051, 1135, 1489, 1583, 2788, 3717]]))
 RITSU = [0, 2042, 4084, 6126, 8168, 10210, 12252, 14294, 16336, 18378, 20420, 22462, 24504, 26546, 28588, 30630,
          32672, 35735, 38798, 41861, 45945]
 # 年末調整等のための給与所得控除後の給与等の金額の表(令和8年分)
@@ -80,10 +88,14 @@ def kiso(x):
 def haigusha(x):
     return 380000 if x <= 9000000 else 260000 if x <= 9500000 else 130000 if x <= 10000000 else 0
 SOKUSAN = rates.sokusan_ue()
-def ref(S, B, hg, kg, ideco=0, seiho=0, loan=0):
+def ref(S, B, hg, kg, ideco=0, seiho=0, loan=0, c1=0, c2=0, c3=0):
+    # c1=16〜18歳・c2=19〜22歳(特定扶養親族)・c3=23〜69歳の扶養親族の人数(所得なし)
     if B >= S or S <= 0: return {'ng': 1}
-    m = F(S - B, 12); sh = kyuyo_shotoku(S)
-    n = hg if sh <= 9000000 else 0                        # 源泉控除対象配偶者は本人の合計所得900万円以下
+    m = F(S - B, 12)
+    # 所得金額調整控除(国税庁 No.1411):収入850万円超で23歳未満の扶養親族がいる。(収入(1,000万円まで)−850万円)×10%・1円未満切り上げ
+    aj = -((-(min(S, 10000000) - 8500000)) // 10) if S > 8500000 and c1 + c2 > 0 else 0
+    sh = kyuyo_shotoku(S) - aj
+    n = (hg if sh <= 9000000 else 0) + c1 + c2 + c3     # 源泉控除対象配偶者は本人の合計所得900万円以下。扶養親族等の数
     sm = shaho_month(m, kg)
     t = gensen_month(m - sum(sm), n) * 12
     sa = half_up(sum(sm) * 12)
@@ -91,7 +103,7 @@ def ref(S, B, hg, kg, ideco=0, seiho=0, loan=0):
         b = B // 2
         a = m - (r50(sm[0]) + r50(sm[1]) + r50(sm[2]))
         idx = 20
-        for j, c in enumerate(SHOYO[n]):
+        for j, c in enumerate(SHOYO[min(n, 7)]):
             if a < c * 1000: idx = j; break
         room = 5730000
         for _ in range(2):
@@ -101,7 +113,8 @@ def ref(S, B, hg, kg, ideco=0, seiho=0, loan=0):
             t += (b - x) * RITSU[idx] // 100000
             sa += x
     ki = kiso(sh)
-    ko = sa + ki + (haigusha(sh) if hg else 0) + ideco + seiho
+    fy = 380000 * (c1 + c3) + 630000 * c2               # 扶養控除(一般38万円・特定63万円。国税庁 No.1180)
+    ko = sa + ki + (haigusha(sh) if hg else 0) + fy + ideco + seiho
     base = max(sh - ko, 0) // 1000 * 1000
     for top, r, d in SOKUSAN:
         if top is None or base <= top:
@@ -146,25 +159,57 @@ async def body(pg):
             got = await pg.evaluate('([S,i,s,l])=>window.__nencho(S,0,1,0,i,s,l)', [S, ide, sei, loan])
             exp = ref(S, 0, 1, 0, ide, sei, loan)
             chk('控除あり S=%d' % S, {k: got.get(k) for k in exp}, exp)
+    # 1b 2027-01-01 扶養している家族(16〜18歳・19〜22歳・23〜69歳 0〜4人)と所得金額調整控除
+    fam = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1), (2, 1, 0), (1, 2, 1), (4, 4, 4), (0, 0, 4), (3, 3, 0)]
+    Sf = list(range(1500000, 20000001, 250000)) + [8500000, 8510000, 8520000, 9000000, 9990000, 10000000, 10010000,
+          10950000, 11000000, 11450000, 11950000, 12000000, 12100000, 12160000, 6655556, 6660000]
+    for S in sorted(set(Sf)):
+        for hg in (0, 1):
+            for c in fam:
+                for kg in (0, 1):
+                    got = await pg.evaluate('([S,h,k,a,b,c])=>window.__nencho(S,0,h,k,0,0,0,a,b,c)', [S, hg, kg] + list(c))
+                    exp = ref(S, 0, hg, kg, 0, 0, 0, *c)
+                    chk('家族 S=%d 配偶者%d 介護%d 子%s' % (S, hg, kg, c), {k: got.get(k) for k in exp}, exp)
+    for S in range(2000000, 20000001, 1000000):
+        for B in (S // 4 // 10000 * 10000, S // 2 // 10000 * 10000):
+            for hg in (0, 1):
+                for c in fam:
+                    got = await pg.evaluate('([S,B,h,a,b,c])=>window.__nencho(S,B,h,0,0,0,0,a,b,c)', [S, B, hg] + list(c))
+                    exp = ref(S, B, hg, 0, 0, 0, 0, *c)
+                    chk('家族と賞与 S=%d B=%d 配偶者%d 子%s' % (S, B, hg, c), {k: got.get(k) for k in exp}, exp)
+    # 所得金額調整控除の額(No.1411):年収900万円で5万円・1,000万円以上で15万円
+    chk('所得金額調整控除', [(await pg.evaluate('([S])=>window.__nencho(S,0,0,0,0,0,0,1,0,0).aj', [S])) for S in (8500000, 9000000, 10000000, 15000000)], [0, 50000, 150000, 150000])
+    chk('23〜69歳だけなら所得金額調整控除なし', await pg.evaluate('window.__nencho(10000000,0,0,0,0,0,0,0,0,2).aj'), 0)
+    # 1c 2027-01-01 所得金額調整控除の欄と文の数字(16〜18歳の子は扶養控除38万円で23〜69歳と同じなので、差が所得金額調整控除の分)
+    html0 = open(os.path.join(SITE, 'nenmatsu-chosei', 'index.html'), encoding='utf-8').read()
+    for S, aj, d in ((9000000, 5, 10200), (10000000, 15, 30700), (12000000, 15, 65800), (15000000, 15, 50500)):
+        chk('調整控除の表 %d' % S, ref(S, 0, 1, 0, c3=1)['z'] - ref(S, 0, 1, 0, c1=1)['z'], d)
+        chk('調整控除の表の行 %d' % S, '<tr><td>{:,}万円</td><td>{}万円</td><td>{:,}円</td></tr>'.format(S // 10000, aj, d) in html0, True)
+    chk('1,200万円は配偶者控除13万円が戻る', [haigusha(kyuyo_shotoku(12000000)), haigusha(kyuyo_shotoku(12000000) - 150000)], [0, 130000])
+    # 共働き:扶養親族にしていない方(1,000万円・単身)と扶養にしている方(配偶者控除なし)
+    chk('共働き 扶養にしていない方', ref(10000000, 0, 0, 0)['z'] - ref(10000000, 0, 0, 0, ideco=150000)['z'], 30700)
+    chk('共働き 扶養にしている方', ref(10000000, 0, 0, 0, c3=1)['z'] - ref(10000000, 0, 0, 0, c1=1)['z'], 30700)
+    chk('共働きの文', '夫婦ともに申告書を出すと、所得税はそれぞれ30,700円少なくなります' in html0, True)
+    chk('QA 1,000万円と高校生の子', '目安は{:,}円です。年収850万円を超えて23歳未満の子がいるので所得金額調整控除15万円'.format(ref(10000000, 0, 1, 0, c1=1)['k']) in html0, True)
     # 2 HTML に手で書いた早見表の全行
     html = open(os.path.join(SITE, 'nenmatsu-chosei', 'index.html'), encoding='utf-8').read()
     # 2026-11-24:早見表を「年収・戻る額(単身)・戻る額(配偶者控除あり)」の3列にし、天引きと調整後の所得税は内訳の表(tb2)へ分けた
     rows = re.findall(r'<tr data-s="(\d+)">(.*?)</tr>', html)
     chk('早見表の行の数', len(rows), 22)
     chk('早見表の列の題', re.search(r'<thead><tr>(.*?)</tr></thead>\s*<tbody id="tb">', html, re.S).group(1),
-        '<th>年収</th><th>戻る額<br>単身</th><th>戻る額<br>配偶者控除あり</th>')
+        '<th>年収</th><th>戻る額<br>単身</th><th>戻る額<br>配偶者控除あり</th><th>戻る額<br>配偶者と子1人</th>')
     rows2 = re.findall(r'<tr>(<td>[\d,]+万円</td>.*?)</tr>', html[html.index('id="tb2"'):html.index('</tbody>', html.index('id="tb2"'))])
     chk('内訳の表の行の数', len(rows2), 22)
     for (s, tds), t2 in zip(rows, rows2):
         c = [digits(x) for x in re.findall(r'<td>(.*?)</td>', tds)]
         c2 = [digits(x) for x in re.findall(r'<td>(.*?)</td>', t2)]
-        S = int(s) * 10000; a = ref(S, 0, 0, 0); h = ref(S, 0, 1, 0)
-        chk('早見表 %s万円' % s, c, [int(s), a['k'], h['k']])
+        S = int(s) * 10000; a = ref(S, 0, 0, 0); h = ref(S, 0, 1, 0); x = ref(S, 0, 1, 0, c1=1)
+        chk('早見表 %s万円' % s, c, [int(s), a['k'], h['k'], abs(x['k'])])
         chk('早見表 %s万円 年収の字' % s, re.findall(r'<td>(.*?)</td>', tds)[0], '{:,}万円'.format(int(s)))
         chk('内訳 %s万円' % s, c2, [int(s), a['t'], a['z'], kiso(kyuyo_shotoku(S)) // 10000])
     # 3 文の中の金額
     r6 = ref(6000000, 0, 0, 0)
-    chk('冒頭の600万円', '年収600万円・単身の場合、戻る額の目安は%s円です' % format(r6['k'], ',') in html, True)
+    chk('冒頭の600万円', 'たとえば年収600万円・単身なら戻る額の目安は%s円です' % format(r6['k'], ',') in html, True)
     chk('QAの600万円', '目安は%s円です。毎月の天引きの1年分が%s円で年末調整で決まる所得税が%s円' % (
         format(r6['k'], ','), format(r6['t'], ','), format(r6['z'], ',')) in html, True)
     chk('400万円と700万円', '年収400万円・単身なら戻る額は%s円、年収700万円・単身なら%s円です' % (
@@ -183,8 +228,8 @@ async def body(pg):
         ('扶養の所得', '<td class="l">62万円以下<br>給与だけなら<br>136万円以下</td><td class="l">58万円以下<br>給与だけなら<br>123万円以下</td>'),
         ('生命保険料控除', '<td class="l">上限6万円</td><td class="l">上限4万円</td>'),
         ('差の表1', '<td class="l">665万5,556円まで</td><td>104万円</td><td>46万円</td>'),
-        ('差の表2', '<td class="l">665万5,556円超〜850万円</td><td>67万円</td><td>9万円</td>'),
-        ('差の表3', '<td class="l">850万円超〜2,545万円</td><td>62万円</td><td>4万円</td>'),
+        ('差の表2', '<td class="l"><span class="nw">665万5,556円超</span><br><span class="nw">850万円まで</span></td><td>67万円</td><td>9万円</td>'),
+        ('差の表3', '<td class="l"><span class="nw">850万円超</span><br><span class="nw">2,545万円まで</span></td><td>62万円</td><td>4万円</td>'),
         ('扶養親族', '<span class="nw">136万円以下</span></td><td class="l"><span class="nw">123万円以下</span>'),
         ('特定親族', '<span class="nw">136万円超</span><br><span class="nw">197万円以下</span></td><td class="l"><span class="nw">123万円超</span><br><span class="nw">188万円以下</span>'),
         ('配偶者特別控除', '<span class="nw">136万円超</span><br><span class="nw">207万円以下</span></td><td class="l"><span class="nw">123万円超</span><br><span class="nw">201万5,999円以下</span>'),
@@ -247,7 +292,7 @@ async def body(pg):
     # 令和8年分の源泉徴収票の交付・給与支払報告書の提出の期限は令和9年2月1日(1月31日が日曜日)
     import datetime
     chk('2027年1月31日は日曜日', datetime.date(2027, 1, 31).weekday(), 6)
-    chk('期限の行', '<td class="l">2027年2月1日まで</td>' in html and '令和8年分は1月31日が日曜日のため、期限は2月1日になる' in html and '翌年1月31日まで' not in html, True)
+    chk('期限の行', '<td class="l">2027年<br>2月1日まで</td>' in html and '令和8年分は1月31日が日曜日のため、期限は2月1日になる' in html and '翌年1月31日まで' not in html, True)
     # JS に小数の率が残っていないか(整数で掛けて割る形)
     js = html[html.index(' var H=[58,'):html.index(' window.__nencho=calc;')]
     chk('JS に小数の定数なし', re.findall(r'(?<![\d])0?\.\d+', js), [])
@@ -267,7 +312,7 @@ async def body(pg):
             got = await tbl()
             for r in got:
                 S = int(r[0]) * 10000; B = S // 4 if bn else 0
-                chk('切り替え 年齢%d 賞与%d %s万円' % (ag, bn, r[0]), [(-1 if r[2].startswith('−') else 1) * digits(r[2]), (-1 if r[3].startswith('−') else 1) * digits(r[3])], [ref(S, B, 0, ag)['k'], ref(S, B, 1, ag)['k']])
+                chk('切り替え 年齢%d 賞与%d %s万円' % (ag, bn, r[0]), [(-1 if r[i].startswith('−') else 1) * digits(r[i]) for i in (2, 3, 4)], [ref(S, B, 0, ag)['k'], ref(S, B, 1, ag)['k'], ref(S, B, 1, ag, c1=1)['k']])
             chk('切り替えと計算の箱の年齢 %d' % ag, await pg.evaluate("document.querySelector('#s-a .on').getAttribute('data-v')"), str(ag))
     await pg.click('#tb tr[data-s="300"]')
     chk('行をタップすると年収が入る', await pg.input_value('#inc'), '300')
@@ -278,12 +323,20 @@ async def body(pg):
     await pg.fill('#bon', '0'); await pg.dispatch_event('#bon', 'input'); await pg.click('#nca button[data-v="0"]')
     await pg.fill('#inc', '700'); await pg.click('#s-h button[data-v="1"]'); await pg.click('#s-a button[data-v="1"]')
     e = ref(7000000, 0, 1, 1); v, msg, kb = await show()
-    chk('700万円・配偶者・40〜64歳', v, [e['t'], e['z'], e['k']]); chk('基礎控除の字67万円', kb, '基礎控除67万円')
+    chk('700万円・配偶者・40〜64歳', v, [e['t'], e['z'], e['k']]); chk('基礎控除の字67万円', kb, '基礎控除67万円'); chk('家族の分の字', await pg.inner_text('#o-u'), '家族の分の控除：配偶者控除38万円')
     await pg.fill('#bon', '150'); await pg.evaluate('document.querySelector("details.more").open=true')
     await pg.fill('#ide', '27.6'); await pg.fill('#sei', '20'); await pg.fill('#loan', '13.5')
     e = ref(7000000, 1500000, 1, 1, 276000, 170000, 135000); v, msg, kb = await show()
     chk('賞与と控除を入れた表示', v, [e['t'], e['z'], abs(e['k'])])
     chk('不足の字', msg, '12月の給与で精算' if e['k'] >= 0 else '戻らず、この額が不足します')
+    # 2027-01-01 家族のボタン
+    await pg.fill('#bon', '0'); await pg.fill('#ide', '0'); await pg.fill('#sei', '0'); await pg.fill('#loan', '0')
+    await pg.fill('#inc', '1000'); await pg.click('#s-a button[data-v="0"]'); await pg.click('#s-c1 button[data-v="1"]'); await pg.click('#s-c2 button[data-v="2"]'); await pg.click('#s-c3 button[data-v="1"]')
+    e = ref(10000000, 0, 1, 0, 0, 0, 0, 1, 2, 1); v, msg, kb = await show()
+    chk('1,000万円・配偶者・子4人', v, [e['t'], e['z'], abs(e['k'])])
+    chk('控除の内訳の字', [kb, await pg.inner_text('#o-u')], ['基礎控除62万円', '家族の分の控除：配偶者控除38万円・扶養控除202万円・所得金額調整控除150,000円'])
+    for i in ('1', '2', '3'): await pg.click('#s-c%s button[data-v="0"]' % i)
+    e = ref(10000000, 0, 1, 0); v, msg, kb = await show(); chk('子を0人に戻す', v, [e['t'], e['z'], abs(e['k'])])
     await pg.fill('#inc', '2001'); v, msg, kb = await show(); chk('2,000万円超の字', msg.startswith('年収2,000万円を超える人は年末調整の対象外'), True)
     await pg.fill('#inc', '300'); await pg.fill('#bon', '300'); v, msg, kb = await show(); chk('賞与が年収以上', msg, '賞与は、年収より小さい額を入力してください')
     return n, bad
