@@ -9,10 +9,37 @@
 <meta property="og:url" content="https://taxtable.jp/iryohi-kojo/">
 <meta property="og:title" content="【医療費控除の計算】いくら戻る？年収と医療費で分かる還付金の早見表【2026年分】">
 <meta property="og:site_name" content="タックステーブル">
-<meta property="og:description" content="医療費控除で戻る所得税と翌年に減る住民税を、年収300万円から1,500万円・医療費15万円から100万円の早見表にしました。年収と医療費を入力すると、戻る額の目安を表示します。">
-<meta name="description" content="医療費控除で戻る所得税と翌年に減る住民税を、年収300万円から1,500万円・医療費15万円から100万円の早見表にしました。年収と医療費を入力すると、戻る額の目安を表示します。">
+<meta property="og:description" content="医療費控除で戻る所得税と翌年に減る住民税を、年収150万円から1,500万円の会社員と65歳以上の年金の方の早見表にしました。年収か年金と医療費を入力すると、戻る額の目安を表示します。">
+<meta name="description" content="医療費控除で戻る所得税と翌年に減る住民税を、年収150万円から1,500万円の会社員と65歳以上の年金の方の早見表にしました。年収か年金と医療費を入力すると、戻る額の目安を表示します。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&amp;display=swap"><style id="ttfont">:root{--tt-font:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Yu Gothic",Meiryo,sans-serif;--tt-fv:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Yu Gothic",Meiryo,sans-serif}body,button,input,select,textarea{font-family:var(--tt-font)}.hd,.hd button,.hd input,.hd select,.hd textarea,.top,.top button,.top input,.top select,.top textarea,.kp,.kp button,.kp input,.kp select,.kp textarea{font-family:var(--tt-fv)}</style>
-<style>
+<style>.kk{margin:16px 0 0}
+.kk summary{cursor:pointer;font-weight:700;font-size:15px;color:#FFF3C4}
+.kkt{width:100%;border-collapse:collapse;background:#ffffff;color:#1f2a2a;margin:8px 0 0;font-size:15px}
+.kkt th,.kkt td{padding:8px 10px;border-bottom:1px solid #e6eaea;text-align:left;font-weight:400}
+.sum .kkt th,.sum .kkt td{background:#ffffff!important;color:#1f2a2a!important}
+.kkt td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.zu{margin:20px 0;padding:16px;border:1px solid #e6eaea;border-radius:8px;background:#ffffff}
+.zu .zt{margin:0 0 12px;font-size:16px;font-weight:700;color:#1f2a2a;text-wrap:pretty}
+.zu .zc{margin:12px 0 0;font-size:16px;line-height:1.7;color:#4a5757}
+.zu .shiki{margin:0;padding:12px;background:#eef6f5;border-radius:6px;font-size:16px;font-weight:700;color:#1f2a2a;text-align:center;line-height:1.7}
+.bar{margin:0 0 14px}
+.bar .bh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:15px;font-weight:700;color:#1f2a2a;margin:0 0 4px}
+.bar .bt{display:flex;height:40px;border-radius:6px;overflow:hidden}
+.bar .bt span{display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;white-space:nowrap}
+.bar .k1{background:#007A72;color:#ffffff}
+.bar .k2{background:#d8efed;color:#1f2a2a}
+.bar .k3{background:#fde7c8;color:#1f2a2a}
+.han{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:#1f2a2a;margin:4px 0 0}
+.han i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.kangae{margin:16px 0;padding:14px 16px;background:#eef6f5;border-left:6px solid #007A72;border-radius:4px}
+.kangae .kh{margin:0 0 6px;font-size:16px;font-weight:700;color:#1f2a2a;text-wrap:balance}
+.kangae p{margin:0 0 8px;font-size:16px;line-height:1.8;color:#1f2a2a}
+.kangae p:last-child{margin-bottom:0}
+.dt{margin:12px 0;border:1px solid #e6eaea;border-radius:6px;padding:10px 14px;background:#ffffff}
+.dt summary{cursor:pointer;font-weight:700;color:#007A72;font-size:16px}
+.dt p{margin:10px 0 0;font-size:16px;line-height:1.8}
+.mis{margin:8px 0 16px;padding-left:1.4em}.mis li{margin:6px 0;line-height:1.7}
+
 :root{color-scheme:light}
 *{box-sizing:border-box}
 html{background:#ffffff;color:#1f2a2a}
@@ -148,8 +175,8 @@ body{overflow-x:clip}
 <style id="fbz">.fbar{transform:translateY(110%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}.fbar.on{transform:none;visibility:visible;transition:transform .25s ease}.fbar a.k{flex-direction:column;padding:6px 6px;line-height:1.25}.fbar a.k::after{display:none}.fbar a.k small{display:block;font-size:11px;font-weight:700;letter-spacing:.04em}</style>
 <link rel="icon" href="/img/top/m_favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/top/m_apple-touch-icon.png"><style id="tblfit">@media(max-width:430px){table:not(:has(tr>:nth-child(7))) :is(td,th){padding-left:3px!important;padding-right:3px!important;letter-spacing:-.03em}}@media(max-width:340px){table:not(:has(tr>:nth-child(7))) :is(td,th){font-size:min(1em,12.5px)!important}}</style>
 <script id="tt-track">(function(){var s=false;try{var q=location.search;if(/[?&](?:notrack|naibu)=1(?:&|$)/.test(q))localStorage.setItem("tt_naibu","1");if(/[?&](?:notrack|naibu)=0(?:&|$)/.test(q))localStorage.removeItem("tt_naibu");s=localStorage.getItem("tt_naibu")==="1";}catch(e){}try{if(navigator.webdriver)s=true;}catch(e){}if(s)return;var g=document.createElement("script");g.async=1;g.src="https://www.googletagmanager.com/gtag/js?id=G-CW5VSP86R1";document.head.appendChild(g);window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag("js",new Date());gtag("config","G-CW5VSP86R1");(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z9qg6yckbq");})();</script>
-<script type="application/ld+json" id="faqld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"医療費が10万円以下でも、医療費控除を受けられますか？","acceptedAnswer":{"@type":"Answer","text":"その年の総所得金額等が200万円未満の方は、10万円の代わりに総所得金額等の5%を引きます。給与だけの方で給与所得が150万円なら、7万5,000円を超えた分が対象です。"}},{"@type":"Question","name":"医療費控除は年末調整で受けられますか？","acceptedAnswer":{"@type":"Answer","text":"受けられません。医療費控除を書いた確定申告書を税務署に出します。領収書をもとに「医療費控除の明細書」を作り、申告書に付けます。"}},{"@type":"Question","name":"去年より前の医療費も、今から申告できますか？","acceptedAnswer":{"@type":"Answer","text":"税金が戻る申告は、その年の翌年1月1日から5年間できます。令和8年分なら、令和13年12月31日までです。"}},{"@type":"Question","name":"領収書は税務署に出しますか？","acceptedAnswer":{"@type":"Answer","text":"出す必要はありません。明細書を付ける代わりに、領収書は手元に残します。確定申告の期限から5年間は、税務署から見せるよう求められることがあります。"}},{"@type":"Question","name":"年金だけで確定申告が要らない人も、医療費控除を申告できますか？","acceptedAnswer":{"@type":"Answer","text":"できます。年金から所得税が引かれていれば、医療費控除を書いた確定申告書を出すと税金が戻ります。税金を戻してもらうための申告は、翌年1月1日から出せます。"}},{"@type":"Question","name":"戻るお金はいつ受け取れますか？","acceptedAnswer":{"@type":"Answer","text":"確定申告書を出したあと、指定した口座に振り込まれます。e-Taxで出すと、書面で出すより早く振り込まれます。住民税は、翌年度の住民税が減る形で戻ります。"}},{"@type":"Question","name":"住民税の申告も別に要りますか？","acceptedAnswer":{"@type":"Answer","text":"所得税の確定申告をすれば、住民税の申告は要りません。申告の内容は税務署から市区町村に送られ、翌年度の住民税に反映されます。"}}]}</script>
-<script type="application/ld+json" id="ttld">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://taxtable.jp/iryohi-kojo/#page","url":"https://taxtable.jp/iryohi-kojo/","name":"【医療費控除の計算】いくら戻る？年収と医療費で分かる還付金の早見表【2026年分】","inLanguage":"ja","isPartOf":{"@id":"https://taxtable.jp/#site"},"author":{"@id":"https://taxtable.jp/#author"},"publisher":{"@id":"https://taxtable.jp/#org"},"breadcrumb":{"@id":"https://taxtable.jp/iryohi-kojo/#bc"},"description":"医療費控除で戻る所得税と翌年に減る住民税を、年収300万円から1,500万円・医療費15万円から100万円の早見表にしました。年収と医療費を入力すると、戻る額の目安を表示します。","dateModified":"2026-11-21"},{"@type":"BreadcrumbList","@id":"https://taxtable.jp/iryohi-kojo/#bc","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://taxtable.jp/"},{"@type":"ListItem","position":2,"name":"医療費控除の計算","item":"https://taxtable.jp/iryohi-kojo/"}]},{"@type":"Organization","@id":"https://taxtable.jp/#org","name":"タックステーブル","url":"https://taxtable.jp/"},{"@type":"Person","@id":"https://taxtable.jp/#author","name":"大山 俊郎","jobTitle":"税理士","memberOf":{"@type":"Organization","name":"近畿税理士会"},"identifier":{"@type":"PropertyValue","name":"税理士登録番号","value":"127208"},"url":"https://taxtable.jp/policy/"}]}</script>
+<script type="application/ld+json" id="faqld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"医療費が10万円以下でも、医療費控除を受けられますか？","acceptedAnswer":{"@type":"Answer","text":"その年の総所得金額等が200万円未満の方は、10万円の代わりに総所得金額等の5%を引きます。給与だけの方で給与所得が150万円なら、7万5,000円を超えた分が対象です。"}},{"@type":"Question","name":"医療費控除は年末調整で受けられますか？","acceptedAnswer":{"@type":"Answer","text":"受けられません。医療費控除を書いた確定申告書を税務署に出します。領収書をもとに「医療費控除の明細書」を作り、申告書に付けます。"}},{"@type":"Question","name":"去年より前の医療費も、今から申告できますか？","acceptedAnswer":{"@type":"Answer","text":"税金が戻る申告は、その年の翌年1月1日から5年間できます。令和8年分なら、令和13年12月31日までです。"}},{"@type":"Question","name":"領収書は税務署に出しますか？","acceptedAnswer":{"@type":"Answer","text":"出す必要はありません。明細書を付ける代わりに、領収書は手元に残します。確定申告の期限から5年間は、税務署から見せるよう求められることがあります。"}},{"@type":"Question","name":"年金だけで確定申告が必要ない人も、医療費控除を申告できますか？","acceptedAnswer":{"@type":"Answer","text":"できます。公的年金等の収入が400万円以下で年金以外の所得が20万円以下の方は、確定申告をしなくてよいとされています。この場合も医療費控除で所得税の還付を受けるための申告はできます。申告するときは年金以外の20万円以下の所得も含めて書きます。"}},{"@type":"Question","name":"年金だけの方が医療費控除の申告で所得税を納めることはありますか？","acceptedAnswer":{"@type":"Answer","text":"あります。65歳以上で年金収入が216万円を超え242万円以下の方は、12月の精算のあとも天引きが年税額より約1,000円少なくなります。医療費控除の額が2万円未満だと確定申告でかえって所得税を納めることがあります。その場合は確定申告をせずに市区町村へ住民税の申告をすれば住民税だけを少なくできます。"}},{"@type":"Question","name":"戻るお金はいつ受け取れますか？","acceptedAnswer":{"@type":"Answer","text":"確定申告書を出したあと、指定した口座に振り込まれます。e-Taxで出すと、書面で出すより早く振り込まれます。住民税は、翌年度の住民税が減る形で戻ります。"}},{"@type":"Question","name":"住民税の申告も別に必要ですか？","acceptedAnswer":{"@type":"Answer","text":"所得税の確定申告をすれば、住民税の申告は必要ありません。申告の内容は税務署から市区町村に送られ、翌年度の住民税に反映されます。"}}]}</script>
+<script type="application/ld+json" id="ttld">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://taxtable.jp/iryohi-kojo/#page","url":"https://taxtable.jp/iryohi-kojo/","name":"【医療費控除の計算】いくら戻る？年収と医療費で分かる還付金の早見表【2026年分】","inLanguage":"ja","isPartOf":{"@id":"https://taxtable.jp/#site"},"author":{"@id":"https://taxtable.jp/#author"},"publisher":{"@id":"https://taxtable.jp/#org"},"breadcrumb":{"@id":"https://taxtable.jp/iryohi-kojo/#bc"},"description":"医療費控除で戻る所得税と翌年に減る住民税を、年収150万円から1,500万円の会社員と65歳以上の年金の方の早見表にしました。年収か年金と医療費を入力すると、戻る額の目安を表示します。","dateModified":"2026-11-21"},{"@type":"BreadcrumbList","@id":"https://taxtable.jp/iryohi-kojo/#bc","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://taxtable.jp/"},{"@type":"ListItem","position":2,"name":"医療費控除の計算","item":"https://taxtable.jp/iryohi-kojo/"}]},{"@type":"Organization","@id":"https://taxtable.jp/#org","name":"タックステーブル","url":"https://taxtable.jp/"},{"@type":"Person","@id":"https://taxtable.jp/#author","name":"大山 俊郎","jobTitle":"税理士","memberOf":{"@type":"Organization","name":"近畿税理士会"},"identifier":{"@type":"PropertyValue","name":"税理士登録番号","value":"127208"},"url":"https://taxtable.jp/policy/"}]}</script>
 </head>
 <body>
 <header class="hd"><div class="wrap">
@@ -164,25 +191,29 @@ body{overflow-x:clip}
  <h1>【医療費控除の計算】いくら戻る？年収と医療費で分かる還付金の早見表【2026年分】</h1>
 </div>
 <section class="hy1">
-<p class="hyi">医療費控除は、払った医療費がそのまま戻る制度ではありません。<span class="mk">10万円を超えた分に、自分の税率を掛けた額が戻ります。</span>年収500万円・単身で医療費が30万円なら、所得税と住民税を合わせて30,125円が目安です。</p>
+<p class="hyi">医療費控除は、払った医療費がそのまま戻る制度ではありません。<span class="mk">10万円を超えた分に、自分の税率を掛けた額が戻ります。</span>年収500万円・単身で医療費が30万円なら、所得税と住民税を合わせて30,125円が目安です。65歳以上で年金収入250万円の方は、医療費20万円で税金が19,637円少なくなります。</p>
 <h2 id="list">年収と医療費で見る早見表</h2>
 <p>上の太い数字が所得税と住民税の合計、下の小さい数字がそのうち住民税の分です。金額の単位は円、年収は万円です。</p>
 <div class="tw"><table>
- <thead><tr><th>年収<br>万円</th><th>医療費<br>15万円</th><th>医療費<br>20万円</th><th>医療費<br>30万円</th><th>医療費<br>50万円</th><th>医療費<br>100万円</th></tr></thead>
+ <thead><tr><th>年収<br>万円</th><th>医療費<br>10万円</th><th>医療費<br>15万円</th><th>医療費<br>20万円</th><th>医療費<br>30万円</th><th>医療費<br>50万円</th><th>医療費<br>100万円</th></tr></thead>
  <tbody id="tb">
- <tr data-s="300"><td>300</td><td><b>7,505</b><br><small>5,000</small></td><td><b>15,057</b><br><small>10,000</small></td><td><b>30,162</b><br><small>20,000</small></td><td><b>60,372</b><br><small>40,000</small></td><td><b>116,600</b><br><small>90,000</small></td></tr>
- <tr data-s="400"><td>400</td><td><b>7,526</b><br><small>5,000</small></td><td><b>15,078</b><br><small>10,000</small></td><td><b>30,183</b><br><small>20,000</small></td><td><b>60,393</b><br><small>40,000</small></td><td><b>135,918</b><br><small>90,000</small></td></tr>
- <tr data-s="500"><td>500</td><td><b>7,467</b><br><small>5,000</small></td><td><b>15,020</b><br><small>10,000</small></td><td><b>30,125</b><br><small>20,000</small></td><td><b>60,335</b><br><small>40,000</small></td><td><b>135,860</b><br><small>90,000</small></td></tr>
- <tr data-s="600"><td>600</td><td><b>10,033</b><br><small>5,000</small></td><td><b>20,138</b><br><small>10,000</small></td><td><b>40,348</b><br><small>20,000</small></td><td><b>80,768</b><br><small>40,000</small></td><td><b>160,786</b><br><small>90,000</small></td></tr>
- <tr data-s="700"><td>700</td><td><b>15,130</b><br><small>5,000</small></td><td><b>30,340</b><br><small>10,000</small></td><td><b>59,739</b><br><small>20,000</small></td><td><b>100,159</b><br><small>40,000</small></td><td><b>201,209</b><br><small>90,000</small></td></tr>
- <tr data-s="800"><td>800</td><td><b>15,175</b><br><small>5,000</small></td><td><b>30,385</b><br><small>10,000</small></td><td><b>60,805</b><br><small>20,000</small></td><td><b>121,645</b><br><small>40,000</small></td><td><b>273,745</b><br><small>90,000</small></td></tr>
- <tr data-s="900"><td>900</td><td><b>15,177</b><br><small>5,000</small></td><td><b>30,387</b><br><small>10,000</small></td><td><b>60,807</b><br><small>20,000</small></td><td><b>121,647</b><br><small>40,000</small></td><td><b>273,747</b><br><small>90,000</small></td></tr>
- <tr data-s="1000"><td>1,000</td><td><b>15,199</b><br><small>5,000</small></td><td><b>30,409</b><br><small>10,000</small></td><td><b>60,829</b><br><small>20,000</small></td><td><b>121,669</b><br><small>40,000</small></td><td><b>273,769</b><br><small>90,000</small></td></tr>
- <tr data-s="1200"><td>1,200</td><td><b>16,664</b><br><small>5,000</small></td><td><b>33,405</b><br><small>10,000</small></td><td><b>66,888</b><br><small>20,000</small></td><td><b>133,854</b><br><small>40,000</small></td><td><b>301,269</b><br><small>90,000</small></td></tr>
- <tr data-s="1500"><td>1,500</td><td><b>21,763</b><br><small>5,000</small></td><td><b>43,610</b><br><small>10,000</small></td><td><b>87,303</b><br><small>20,000</small></td><td><b>174,689</b><br><small>40,000</small></td><td><b>393,154</b><br><small>90,000</small></td></tr>
+ <tr data-s="150"><td>150</td><td><b>5,900</b><br><small>5,900</small></td><td><b>8,100</b><br><small>8,100</small></td><td><b>8,100</b><br><small>8,100</small></td><td><b>8,100</b><br><small>8,100</small></td><td><b>8,100</b><br><small>8,100</small></td><td><b>8,100</b><br><small>8,100</small></td></tr>
+ <tr data-s="200"><td>200</td><td><b>3,800</b><br><small>3,800</small></td><td><b>8,800</b><br><small>8,800</small></td><td><b>13,800</b><br><small>13,800</small></td><td><b>23,800</b><br><small>23,800</small></td><td><b>43,800</b><br><small>43,800</small></td><td><b>50,500</b><br><small>50,500</small></td></tr>
+ <tr data-s="250"><td>250</td><td><b>2,227</b><br><small>1,500</small></td><td><b>9,780</b><br><small>6,500</small></td><td><b>17,332</b><br><small>11,500</small></td><td><b>32,437</b><br><small>21,500</small></td><td><b>55,500</b><br><small>41,500</small></td><td><b>100,000</b><br><small>86,000</small></td></tr>
+ <tr data-s="300"><td>300</td><td>0</td><td><b>7,505</b><br><small>5,000</small></td><td><b>15,057</b><br><small>10,000</small></td><td><b>30,162</b><br><small>20,000</small></td><td><b>60,372</b><br><small>40,000</small></td><td><b>116,600</b><br><small>90,000</small></td></tr>
+ <tr data-s="400"><td>400</td><td>0</td><td><b>7,526</b><br><small>5,000</small></td><td><b>15,078</b><br><small>10,000</small></td><td><b>30,183</b><br><small>20,000</small></td><td><b>60,393</b><br><small>40,000</small></td><td><b>135,918</b><br><small>90,000</small></td></tr>
+ <tr data-s="500"><td>500</td><td>0</td><td><b>7,467</b><br><small>5,000</small></td><td><b>15,020</b><br><small>10,000</small></td><td><b>30,125</b><br><small>20,000</small></td><td><b>60,335</b><br><small>40,000</small></td><td><b>135,860</b><br><small>90,000</small></td></tr>
+ <tr data-s="600"><td>600</td><td>0</td><td><b>10,033</b><br><small>5,000</small></td><td><b>20,138</b><br><small>10,000</small></td><td><b>40,348</b><br><small>20,000</small></td><td><b>80,768</b><br><small>40,000</small></td><td><b>160,786</b><br><small>90,000</small></td></tr>
+ <tr data-s="700"><td>700</td><td>0</td><td><b>15,130</b><br><small>5,000</small></td><td><b>30,340</b><br><small>10,000</small></td><td><b>59,739</b><br><small>20,000</small></td><td><b>100,159</b><br><small>40,000</small></td><td><b>201,209</b><br><small>90,000</small></td></tr>
+ <tr data-s="800"><td>800</td><td>0</td><td><b>15,175</b><br><small>5,000</small></td><td><b>30,385</b><br><small>10,000</small></td><td><b>60,805</b><br><small>20,000</small></td><td><b>121,645</b><br><small>40,000</small></td><td><b>273,745</b><br><small>90,000</small></td></tr>
+ <tr data-s="900"><td>900</td><td>0</td><td><b>15,177</b><br><small>5,000</small></td><td><b>30,387</b><br><small>10,000</small></td><td><b>60,807</b><br><small>20,000</small></td><td><b>121,647</b><br><small>40,000</small></td><td><b>273,747</b><br><small>90,000</small></td></tr>
+ <tr data-s="1000"><td>1,000</td><td>0</td><td><b>15,199</b><br><small>5,000</small></td><td><b>30,409</b><br><small>10,000</small></td><td><b>60,829</b><br><small>20,000</small></td><td><b>121,669</b><br><small>40,000</small></td><td><b>273,769</b><br><small>90,000</small></td></tr>
+ <tr data-s="1200"><td>1,200</td><td>0</td><td><b>16,664</b><br><small>5,000</small></td><td><b>33,405</b><br><small>10,000</small></td><td><b>66,888</b><br><small>20,000</small></td><td><b>133,854</b><br><small>40,000</small></td><td><b>301,269</b><br><small>90,000</small></td></tr>
+ <tr data-s="1500"><td>1,500</td><td>0</td><td><b>21,763</b><br><small>5,000</small></td><td><b>43,610</b><br><small>10,000</small></td><td><b>87,303</b><br><small>20,000</small></td><td><b>174,689</b><br><small>40,000</small></td><td><b>393,154</b><br><small>90,000</small></td></tr>
  </tbody>
 </table></div>
-<p class="note" style="margin-top:8px">給与だけ・単身・毎月同じ額で賞与なしの場合です。所得から引くのは、社会保険料控除・基礎控除・医療費控除だけです。社会保険料は協会けんぽ東京支部の令和8年度の料率（40歳未満）を12か月分当てはめ、雇用保険料を足しています。所得税は、年末調整で決まった額と医療費控除を含めて計算し直した額の差です。住民税は、医療費控除を引く前と引いた後の所得割（税率10%）の差です。医療費が10万円ちょうどまでは、戻る額は0円です。</p>
+<p class="note" style="margin-top:8px">給与だけ・単身・毎月同じ額で賞与なしの場合です。所得から引くのは、社会保険料控除・基礎控除・医療費控除だけです。社会保険料は協会けんぽ東京支部の令和8年度の料率（40歳未満）を12か月分当てはめ、雇用保険料を足しています。所得税は、年末調整で決まった額と医療費控除を含めて計算し直した額の差です。住民税は、医療費控除を引く前と引いた後の所得割（税率10%）の差です。年収300万円以上の方は医療費が10万円ちょうどまでなら0円です。</p>
+<p>年収300万〜500万円の方は、医療費20万円で約1万5,000円・50万円で約6万円が目安です。年収200万円以下の方は所得税がかからないので、少なくなるのは住民税だけです。年収150万〜250万円の方は総所得金額等が200万円未満なので、医療費10万円でも対象になります。</p>
 <p class="lead2">▶ 表に無い給与や医療費の額は、<a href="#calc">下の計算ツール</a>で計算できます。</p>
 </section>
 
@@ -190,9 +221,13 @@ body{overflow-x:clip}
  <div class="h"><span>結論</span>年収と1年間の医療費を入力すると、戻る税金の目安を表示します</div>
  <div class="in">
   <div class="full">
-   <label for="inc">1年間の給与（税金や保険料を引く前）</label>
-   <div class="row"><input type="number" id="inc" inputmode="numeric" min="3000000" max="20000000" step="10000" value="5000000"><span>円</span></div>
-   <input type="range" id="incr" min="3000000" max="15000000" step="100000" value="5000000" aria-label="年収">
+   <label>収入の種類</label>
+   <div class="seg" id="s-kind"><button type="button" class="on" data-v="0">給与</button><button type="button" data-v="1">公的年金（65歳以上）</button></div>
+  </div>
+  <div class="full">
+   <label for="inc" id="inc-l">1年間の給与（税金や保険料を引く前）</label>
+   <div class="row"><input type="number" id="inc" inputmode="numeric" min="0" max="20000000" step="10000" value="5000000"><span>円</span></div>
+   <input type="range" id="incr" min="1000000" max="15000000" step="100000" value="5000000" aria-label="年収">
   </div>
   <div class="full">
    <label for="med">1年間に払った医療費（家族の分を含む）</label>
@@ -206,29 +241,141 @@ body{overflow-x:clip}
  </div>
  <div class="amt">
   <div class="tot"><small>戻る税金の目安（所得税＋住民税）</small><b id="o-k">30,125<i>円</i></b><em id="o-e">医療費控除の額は200,000円</em></div>
-  <div><small>所得税<br>確定申告で戻る</small><b id="o-t">10,125<i>円</i></b><em>令和8年分</em></div>
+  <div><small id="o-tl">所得税<br>確定申告で戻る</small><b id="o-t">10,125<i>円</i></b><em>令和8年分</em></div>
   <div><small>住民税<br>翌年度に減る</small><b id="o-z">20,000<i>円</i></b><em>令和9年度</em></div>
  </div>
  <ul>
   <li>医療費から保険金などで戻った額と10万円を引いた残りが、医療費控除の額です（上限200万円）</li>
-  <li>年収300万円以上・給与だけ・単身・賞与なし・協会けんぽ東京・40歳未満で計算しています</li>
+  <li id="o-kon">給与だけ・単身・賞与なし・協会けんぽ東京・40歳未満で計算しています</li>
   <li>生命保険料控除や住宅ローン控除を受けている方は、戻る額が変わります</li>
  </ul>
+ <details class="kk"><summary>計算の内訳を見る</summary>
+  <table class="kkt"><tbody id="o-uchi"><tr><th>給与所得</th><td>3,560,000円</td></tr><tr><th>医療費から差し引く額</th><td>100,000円</td></tr><tr><th>医療費控除の額</th><td>200,000円</td></tr><tr><th>所得税の戻る額</th><td>10,125円</td></tr><tr><th>住民税の少なくなる額</th><td>20,000円</td></tr></tbody></table>
+ </details>
 </div>
-<div class="rcta"><p>毎年の確定申告が要る個人事業や副業の、記帳から申告までまとめてお受けしています。</p><a href="https://oyama-toshiro.com/contact/" data-cta="iryohi-kojo_result_marunage">経理丸投げの無料相談</a></div>
+<div class="rcta"><p>毎年の確定申告が必要な個人事業や副業の記帳から申告まで、まとめてお受けしています。</p><a href="https://oyama-toshiro.com/contact/" data-cta="iryohi-kojo_result_marunage">経理丸投げの無料相談</a></div>
 <div class="share">
  <a class="ln" href="https://social-plugins.line.me/lineit/share?url=https://taxtable.jp/iryohi-kojo/">LINEで送る</a>
  <a class="x" href="https://x.com/intent/post?url=https://taxtable.jp/iryohi-kojo/">Xでポストする</a>
 </div>
 <nav class="toc"><div class="t">目次</div><ol>
  <li><a href="#list">年収と医療費で見る早見表</a></li>
+ <li><a href="#modoru">戻るのは所得税の還付金と翌年度の住民税</a></li>
+ <li><a href="#nenkin">公的年金を受け取っている方の早見表</a></li>
+ <li><a href="#gosen">10万円に届かなくても対象になる人（所得の5%）</a></li>
  <li><a href="#how">医療費控除の計算のしかた</a></li>
  <li><a href="#kazoku">家族の医療費は払った人の申告にまとめる</a></li>
  <li><a href="#mikomi">保険金などの額がまだ決まっていないとき</a></li>
+ <li><a href="#self">セルフメディケーション税制とどちらが大きいか</a></li>
+ <li><a href="#shinkoku">申告のしかたとよくある間違い</a></li>
+ <li><a href="#kangaeru">この数字から考えること</a></li>
  <li><a href="#ok">対象になる医療費・ならない医療費</a></li>
  <li><a href="#rel">次に確かめること</a></li>
  <li><a href="#qa">医療費控除でよく聞かれること</a></li>
 </ol></nav>
+<h2 id="modoru">戻るのは所得税の還付金と翌年度の住民税</h2>
+<p>医療費控除は所得から引く控除です。控除の額に税率を掛けた分だけ税金が少なくなります。所得税は確定申告で戻り、住民税は翌年度の分が少なくなります。令和8年分の医療費なら令和9年度の住民税です。</p>
+<div class="zu"><p class="zt">医療費控除の額（上限200万円）</p><p class="shiki">払った医療費<br>− 保険金などで戻った額<br>− 10万円</p><p class="zc">総所得金額等が200万円未満の方は、10万円の代わりに総所得金額等の5%を引きます。</p></div>
+<div class="zu"><p class="zt">医療費20万円で戻る額<span class="nw">（年収500万円・単身の会社員）</span></p>
+<div class="bar"><div class="bh"><span>払った医療費</span><span>20万円</span></div><div class="bt"><span class="k2" style="width:50%">差し引く10万円</span><span class="k1" style="width:50%">控除10万円</span></div></div>
+<div class="bar"><div class="bh"><span>戻る額の合計</span><span>15,020円</span></div><div class="bt"><span class="k1" style="width:33.4%">5,020円</span><span class="k3" style="width:66.6%">10,000円</span></div></div>
+<div class="han"><span><i style="background:#007A72"></i>所得税（確定申告で戻る）</span><span><i style="background:#fde7c8;border:1px solid #e8c48f"></i>住民税（令和9年度分が少なくなる）</span></div>
+<p class="zc">控除10万円に所得税の税率5%と復興特別所得税を掛けた額が5,020円です。住民税の税率10%を掛けた額が10,000円です。</p></div>
+<p>所得税の税率が5%の方（課税所得195万円以下）は、住民税の少なくなる額が所得税の戻る額のおよそ2倍です。確定申告で戻る額だけを見ていると戻る額の3分の2を見落とします。住民税の分は6月ごろに届く住民税の通知書で確かめられます。</p>
+<details class="dt"><summary>控除1万円あたりの戻る額（所得税の税率別）</summary>
+<div class="tw"><table>
+ <thead><tr><th>課税所得</th><th>税率</th><th>所得税</th><th>住民税</th><th>合計</th></tr></thead>
+ <tbody>
+  <tr><td class="l">195万円以下</td><td>5%</td><td>511円</td><td>1,000円</td><td>1,511円</td></tr>
+  <tr><td class="l">195万〜<br>330万円</td><td>10%</td><td>1,021円</td><td>1,000円</td><td>2,021円</td></tr>
+  <tr><td class="l">330万〜<br>695万円</td><td>20%</td><td>2,042円</td><td>1,000円</td><td>3,042円</td></tr>
+  <tr><td class="l">695万〜<br>900万円</td><td>23%</td><td>2,348円</td><td>1,000円</td><td>3,348円</td></tr>
+  <tr><td class="l">900万〜<br>1,800万円</td><td>33%</td><td>3,369円</td><td>1,000円</td><td>4,369円</td></tr>
+  <tr><td class="l">1,800万〜<br>4,000万円</td><td>40%</td><td>4,084円</td><td>1,000円</td><td>5,084円</td></tr>
+  <tr><td class="l">4,000万円超</td><td>45%</td><td>4,595円</td><td>1,000円</td><td>5,595円</td></tr>
+ </tbody>
+</table></div>
+<p>所得税は復興特別所得税（2.1%）を含めた額で、1円未満を四捨五入しています。住民税は所得割の税率10%で計算しています。課税所得の区切りは「195万円超330万円以下」のように読みます。課税所得が税率の境目をまたぐときや税額が0円になるときは表の額から計算した金額とずれます。</p>
+</details>
+<h2 id="nenkin">公的年金を受け取っている方の早見表</h2>
+<p>65歳以上で公的年金だけを受け取っている単身の方の目安です。65歳未満の方は表の下の「65歳未満で年金を受け取っている方」をご覧ください。「差し引く額」は医療費から引く10万円か総所得金額等の5%です。年金収入310万円未満の方は10万円より少なくなります。</p>
+<p>上の太い数字が所得税と住民税の少なくなる額の合計で、下の小さい数字がそのうち住民税の分です。金額の単位は円で、年金収入は万円です。</p>
+<div class="tw"><table>
+ <thead><tr><th>年金収入<br>万円</th><th>差し引く額</th><th>医療費<br>5万円</th><th>医療費<br>10万円</th><th>医療費<br>15万円</th><th>医療費<br>20万円</th><th>医療費<br>30万円</th><th>医療費<br>50万円</th></tr></thead>
+ <tbody id="tbn">
+ <tr><td>150</td><td>20,000</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+ <tr><td>180</td><td>35,000</td><td><b>1,500</b><br><small>1,500</small></td><td><b>6,500</b><br><small>6,500</small></td><td><b>11,500</b><br><small>11,500</small></td><td><b>16,500</b><br><small>16,500</small></td><td><b>24,300</b><br><small>24,300</small></td><td><b>24,500</b><br><small>24,500</small></td></tr>
+ <tr><td>200</td><td>45,000</td><td><b>500</b><br><small>500</small></td><td><b>5,500</b><br><small>5,500</small></td><td><b>10,500</b><br><small>10,500</small></td><td><b>15,500</b><br><small>15,500</small></td><td><b>25,500</b><br><small>25,500</small></td><td><b>43,800</b><br><small>43,800</small></td></tr>
+ <tr><td>220</td><td>55,000</td><td>0</td><td><b>6,798</b><br><small>4,500</small></td><td><b>12,563</b><br><small>9,500</small></td><td><b>17,563</b><br><small>14,500</small></td><td><b>27,563</b><br><small>24,500</small></td><td><b>47,563</b><br><small>44,500</small></td></tr>
+ <tr><td>250</td><td>70,000</td><td>0</td><td><b>4,532</b><br><small>3,000</small></td><td><b>12,084</b><br><small>8,000</small></td><td><b>19,637</b><br><small>13,000</small></td><td><b>34,742</b><br><small>23,000</small></td><td><b>61,378</b><br><small>43,000</small></td></tr>
+ <tr><td>300</td><td>95,000</td><td>0</td><td><b>756</b><br><small>500</small></td><td><b>8,308</b><br><small>5,500</small></td><td><b>15,861</b><br><small>10,500</small></td><td><b>30,966</b><br><small>20,500</small></td><td><b>61,176</b><br><small>40,500</small></td></tr>
+ <tr><td>350</td><td>100,000</td><td>0</td><td>0</td><td><b>7,552</b><br><small>5,000</small></td><td><b>15,105</b><br><small>10,000</small></td><td><b>30,210</b><br><small>20,000</small></td><td><b>60,420</b><br><small>40,000</small></td></tr>
+ <tr><td>400</td><td>100,000</td><td>0</td><td>0</td><td><b>7,553</b><br><small>5,000</small></td><td><b>15,105</b><br><small>10,000</small></td><td><b>30,210</b><br><small>20,000</small></td><td><b>60,420</b><br><small>40,000</small></td></tr>
+ </tbody>
+</table></div>
+<p class="note" style="margin-top:8px">公的年金等の収入だけ・65歳以上・単身で、所得から引くのは基礎控除と医療費控除だけの場合です。年金から天引きされる介護保険料などの社会保険料控除は含めていません。所得税は令和8年分の年税額の少なくなる額です。実際に戻る所得税は天引きされた額と医療費控除後の年税額の差なので、下の「12月の精算」の分だけずれます。住民税は令和9年度分の所得割（東京23区・単身）の差です。</p>
+<p>年金収入155万円以下の方は住民税もかからないので、医療費控除で少なくなる税金はありません。年金収入214万円以下の方は所得税がかからないので、少なくなるのは住民税だけです。年金収入220万〜400万円の方は医療費20万円で約1万5,000〜2万円が目安です。</p>
+<details class="dt"><summary>令和8年分の年金の天引き（12月の精算）と戻る所得税</summary>
+<p>令和8年分は基礎控除が引き上げられました。厚生労働大臣や共済組合などが支給する公的年金等は、令和8年12月の支払のときに1年分の天引きが精算されました。精算に使う1か月あたりの基礎的控除額は次のとおりです（65歳以上）。</p>
+<div class="tw"><table>
+ <thead><tr><th>1年間の公的年金等の額</th><th>1か月あたりの基礎的控除額</th></tr></thead>
+ <tbody>
+  <tr><td class="l">242万円以下<br>（2階部分だけの方は163万円以下）</td><td class="l">月割額×25%＋110,000円<br>（最低180,000円）</td></tr>
+  <tr><td class="l">242万円超<br>（2階部分だけの方は163万円超）</td><td class="l">月割額×25%＋100,000円<br>（最低165,000円）</td></tr>
+ </tbody>
+</table></div>
+<p>年税額は公的年金等控除110万円と基礎控除104万円を引いて計算します（年金収入330万円未満）。年金収入が216万円を超え242万円以下の方は、精算で引く額が1年で216万円なので天引きが年税額より約1,000円少なくなります。242万円を超える方は1年で198万円しか引かないので、天引きが年税額より約8,200円多くなります（年金収入312万円以下）。312万円を超えると精算で引く額が増えるので差は小さくなります。表の「月割額」は1か月あたりの年金の額です。</p>
+<div class="tw"><table>
+ <thead><tr><th>年金収入</th><th>年税額</th><th>精算後の<br>天引き</th><th>差</th></tr></thead>
+ <tbody>
+  <tr><td>220万円</td><td>3,063円</td><td>約2,000円</td><td>約1,000円 少ない</td></tr>
+  <tr><td>240万円</td><td>13,273円</td><td>約12,300円</td><td>約1,000円 少ない</td></tr>
+  <tr><td>250万円</td><td>18,378円</td><td>約26,500円</td><td>約8,200円 多い</td></tr>
+  <tr><td>300万円</td><td>43,903円</td><td>約52,100円</td><td>約8,200円 多い</td></tr>
+  <tr><td>350万円</td><td>66,875円</td><td>約72,700円</td><td>約5,900円 多い</td></tr>
+ </tbody>
+</table></div>
+<p>天引きは社会保険料の天引きが無い場合の目安です。実際の額は1回ごとの支払で計算するので少しずれます。社会保険料の天引きがある方も年税額と天引きが同じように少なくなるので差はほぼ同じです。</p>
+<p>確定申告をすると医療費控除後の年税額と天引きの差が精算されます。242万円を超える方は医療費控除が無くても所得税が戻ることがあります。216万円を超え242万円以下の方は医療費控除の額が2万円未満だと確定申告でかえって所得税を納めることがあります（2万円×5.105%＝1,021円）。その場合は確定申告をせずに市区町村へ住民税の申告をすれば住民税だけを少なくできます。</p>
+<p>令和8年12月に年金の支払が無い方や確定給付企業年金法の年金などは、この精算の対象になりません。実際に天引きされた額は公的年金等の源泉徴収票の「源泉徴収税額」で確かめられます。</p>
+</details>
+<details class="dt"><summary>65歳未満で年金を受け取っている方</summary>
+<p>65歳未満の方は公的年金等控除が少なく、年金収入130万円未満なら60万円です。同じ年金収入でも所得が多くなります。総所得金額等が200万円未満になるのは年金収入がおよそ303万円未満の方です。</p>
+<p>12月の精算で使う基礎的控除額は、年金が213万円以下なら月割額×25%＋110,000円（最低140,000円）です。213万円を超えると月割額×25%＋100,000円（最低125,000円）です。</p>
+</details>
+<h2 id="gosen">10万円に届かなくても対象になる人（所得の5%）</h2>
+<p>医療費から引く額は10万円と総所得金額等の5%のうち少ないほうです。総所得金額等が200万円未満の方は医療費が10万円に届かなくても控除を受けられます。給与だけの方なら年収297万2,000円未満、65歳以上で公的年金だけの方なら年金収入310万円未満が目安です。</p>
+<div class="zu"><p class="zt">差し引く額は<span class="nw">所得200万円までは</span><span class="nw">「所得×5%」</span></p>
+<svg viewBox="0 0 360 230" width="100%" role="img" aria-label="総所得金額等と医療費から差し引く額の関係の図" style="max-width:520px;display:block">
+<line x1="40" y1="180" x2="345" y2="180" stroke="#9aa5a5"/><line x1="40" y1="30" x2="40" y2="180" stroke="#9aa5a5"/>
+<line x1="40" y1="40" x2="340" y2="40" stroke="#e6eaea" stroke-dasharray="4 4"/>
+<polyline points="40,180 240.0,40.0 340,40.0" fill="none" stroke="#007A72" stroke-width="3"/>
+<circle cx="180.0" cy="82.0" r="5" fill="#e3b465"/><circle cx="166.0" cy="91.8" r="5" fill="#e3b465"/>
+<text x="4" y="45" font-size="14" fill="#1f2a2a">10万</text><text x="18" y="185" font-size="14" fill="#1f2a2a">0</text>
+<text x="140.0" y="200" font-size="14" fill="#1f2a2a" text-anchor="middle">100万</text><text x="240.0" y="200" font-size="14" fill="#1f2a2a" text-anchor="middle">200万</text><text x="338.0" y="200" font-size="14" fill="#1f2a2a" text-anchor="end">300万</text>
+<text x="200" y="222" font-size="14" fill="#4a5757" text-anchor="middle">総所得金額等</text>
+<text x="246.0" y="32" font-size="14" fill="#007A72">10万円で一定</text>
+</svg>
+<div class="han"><span><i style="background:#e3b465"></i>年金収入250万円 → 7万円</span><span><i style="background:#e3b465"></i>給与の年収200万円 → 6万3,000円</span></div>
+<p class="zc">総所得金額等が200万円を超えると差し引く額は10万円で一定です。</p></div>
+<div class="tw"><table>
+ <thead><tr><th>収入</th><th>総所得金額等</th><th>差し引く額</th></tr></thead>
+ <tbody>
+  <tr><td class="l">給与の年収100万円</td><td>26万円</td><td>13,000円</td></tr>
+  <tr><td class="l">給与の年収150万円</td><td>76万円</td><td>38,000円</td></tr>
+  <tr><td class="l">給与の年収200万円</td><td>126万円</td><td>63,000円</td></tr>
+  <tr><td class="l">給与の年収250万円</td><td>167万円</td><td>83,500円</td></tr>
+  <tr><td class="l">年金収入150万円<br>（65歳以上）</td><td>40万円</td><td>20,000円</td></tr>
+  <tr><td class="l">年金収入200万円<br>（65歳以上）</td><td>90万円</td><td>45,000円</td></tr>
+  <tr><td class="l">年金収入250万円<br>（65歳以上）</td><td>140万円</td><td>70,000円</td></tr>
+  <tr><td class="l">年金収入300万円<br>（65歳以上）</td><td>190万円</td><td>95,000円</td></tr>
+ </tbody>
+</table></div>
+<p>65歳以上で年金収入250万円の方が医療費を8万円払った場合は差し引く額が70,000円です。10,000円が医療費控除になります。所得税の年税額が511円と翌年度の住民税が1,000円の合わせて1,511円少なくなります。</p>
+<details class="dt"><summary>総所得金額等の目安</summary>
+<p>給与だけの方は源泉徴収票の「給与所得控除後の金額（調整控除後）」が総所得金額等です。公的年金だけの方は年金の収入から公的年金等控除を引いた額です。</p>
+<p>給与と公的年金の両方がある方は、給与所得と年金の雑所得を足して所得金額調整控除（最高10万円）を引いた額で判定します。65歳以上で給与収入200万円・年金収入190万円の方なら給与所得126万円と年金の雑所得80万円の合計206万円から10万円を引いた196万円です。医療費から引く額は98,000円です。</p>
+</details>
 <h2 id="how">医療費控除の計算のしかた</h2>
 <div class="tw"><table>
  <thead><tr><th>順</th><th>すること</th></tr></thead>
@@ -247,8 +394,46 @@ body{overflow-x:clip}
 <p>家族の医療費は、実際にその医療費を払った人が控除を受けます。夫が払った妻の医療費なら、夫の申告にまとめます。</p>
 <p>戻る額は、控除を受ける人の所得税の税率で決まります。同じ医療費でも、税率の高い人が払って申告するほうが戻る額は多くなります。</p>
 <p>ただし総所得金額等が200万円未満の人は、引く額が10万円より小さくなります。そのため医療費が少ない年は、所得の低い人の申告で対象になることがあります。</p>
+<p>夫婦とも年金を受け取っている家庭では、所得の低い人が払うほうが多く戻ることがあります。</p>
+<div class="tw"><table>
+ <thead><tr><th>65歳以上の夫婦<br>（年金だけ）</th><th>夫が払う<br>（年金300万円）</th><th>妻が払う<br>（年金250万円）</th></tr></thead>
+ <tbody>
+  <tr><td class="l">差し引く額</td><td>95,000円</td><td>70,000円</td></tr>
+  <tr><td class="l">医療費9万円</td><td>0円</td><td>3,021円</td></tr>
+  <tr><td class="l">医療費30万円</td><td>30,966円</td><td>34,742円</td></tr>
+ </tbody>
+</table></div>
+<p class="note" style="margin-top:8px">年金の早見表と同じ前提（社会保険料控除なし・年金以外の所得なし）で、所得税は年税額の少なくなる額です。夫婦とも所得が133万円を超えるので配偶者控除・配偶者特別控除はありません。</p>
 <h2 id="mikomi">保険金などの額がまだ決まっていないとき</h2>
 <p>申告の時点で保険金や高額療養費の額が決まっていないときは、見込みの額を引いて申告します。あとで決まった額が見込みと違っていたら、申告を訂正します。</p>
+<h2 id="self">セルフメディケーション税制とどちらが大きいか</h2>
+<p>健康診断や予防接種などを受けている方は、対象の市販薬（スイッチOTC医薬品など）を買うと医療費控除の代わりにセルフメディケーション税制を選べます。購入額のうち12,000円を超える部分が控除になります（上限88,000円）。</p>
+<p>どちらか一方だけを選び、両方は受けられません。確定申告書を出したあとで更正の請求や修正申告によって変えることもできません。</p>
+<div class="tw"><table>
+ <thead><tr><th>払った額</th><th>医療費控除</th><th>セルフ<br>メディケーション</th></tr></thead>
+ <tbody>
+  <tr><td class="l">病院 0円<br>市販薬 30,000円</td><td>0円</td><td><b>18,000円</b></td></tr>
+  <tr><td class="l">病院 50,000円<br>市販薬 40,000円</td><td>0円</td><td><b>28,000円</b></td></tr>
+  <tr><td class="l">病院 80,000円<br>市販薬 30,000円</td><td>10,000円</td><td><b>18,000円</b></td></tr>
+  <tr><td class="l">病院 150,000円<br>市販薬 30,000円</td><td><b>80,000円</b></td><td>18,000円</td></tr>
+ </tbody>
+</table></div>
+<p class="note" style="margin-top:8px">数字は控除の額で、太字が大きいほうです。医療費から差し引く額が10万円（総所得金額等が200万円以上）の場合です。「病院」は病院・薬局の支払い（市販薬を除く）です。医療費控除の額には治療のために買った市販薬も含めています。</p>
+<p>総所得金額等が200万円以上で対象の市販薬が12,000円を超え10万円以下の年は、病院の支払いが88,000円未満ならセルフメディケーション税制のほうが控除が大きくなります。病院の支払いが88,000円を超える年は医療費控除のほうが大きくなります。</p>
+<h2 id="shinkoku">申告のしかたとよくある間違い</h2>
+<p>医療費控除は年末調整では受けられないので確定申告をします。確定申告書に「医療費控除の明細書」を付けて、領収書は出さずに手元に残します。健康保険から届く医療費通知を付けると明細書の記載を簡単にできます。</p>
+<p>よくある間違いは次のとおりです。</p>
+<ul class="mis">
+ <li>払った医療費から10万円（または総所得金額等の5%）を引いていない</li>
+ <li>保険金や高額療養費などで戻った額を引いていない</li>
+ <li>年末にまだ払っていない医療費を含めている（実際に払った年の分です）</li>
+ <li>ふるさと納税のワンストップ特例を申請した寄附を書いていない（確定申告をするとワンストップ特例は使われないので、その年の寄附をすべて書きます）</li>
+ <li>年金以外の20万円以下の所得を書いていない（確定申告をするときは20万円以下の所得も含めて申告します）</li>
+</ul>
+<h2 id="kangaeru">この数字から考えること</h2>
+<div class="kangae"><p class="kh">共働きなら家族の医療費は<span class="nw">税率の高い人が払う</span></p><p>共働きで年収700万円と300万円の夫婦なら、医療費30万円を年収700万円の人が払うと59,739円が戻ります。300万円の人が払うと30,162円です（29,577円の差）。家族の医療費をまとめて払う口座やカードは税率の高い人のものにしておきます。</p></div>
+<div class="kangae"><p class="kh">病院の支払いが<span class="nw">88,000円未満なら</span><span class="nw">セルフメディケーション税制</span></p><p>総所得金額等が200万円以上で対象の市販薬が12,000円を超え10万円以下の年は、病院の支払いが88,000円未満ならセルフメディケーション税制のほうが控除が大きくなります。健康診断を受けた年は市販薬のレシートも残しておきます。</p></div>
+<div class="kangae"><p class="kh">年金収入が242万円を超える<span class="nw">65歳以上の方は</span><span class="nw">確定申告を考える</span></p><p>単身で年金だけの方なら12月の精算のあとも天引きが年税額より約8,200円多くなります（年金収入312万円以下）。医療費が10万円に届かない年でも確定申告をすると所得税が戻ることがあります。公的年金等の源泉徴収票の「源泉徴収税額」と年税額を比べてから決めます。</p></div>
 <h2 id="ok">対象になる医療費・ならない医療費</h2>
 <div class="tw"><table>
  <thead><tr><th>対象になる</th><th>対象にならない</th></tr></thead>
@@ -264,7 +449,7 @@ body{overflow-x:clip}
 <p class="note" style="margin-top:8px">国税庁のタックスアンサー No.1122 と質疑応答事例「人間ドックの費用」から抜き出しています。</p>
 <p class="ask">年末調整で戻る所得税は、いくらになるのか？<br>年収別の早見表で確かめられます。</p>
 <a class="cbtn nx" href="/nenmatsu-chosei/" data-cta="iryohi-kojo_next_nencho">年末調整の還付金の早見表を見る</a>
-<style>.rl{list-style:none;padding:0;margin:0 0 24px}.rl li{padding:12px 0;border-bottom:1px solid #e6eaea;line-height:1.7}.rl a{display:block;font-weight:700;color:#007A72;margin-top:2px}</style><h2 id="rel">次に確かめること</h2><ul class="rl"><li>申告の期限は、所得税・消費税・法人税でそれぞれ違います。<a href="/kakutei-shinkoku/" data-cta="rel_iryohi-kojo_kakutei-shinkoku">確定申告の期限の早見表</a></li><li>ふるさと納税は、年収と家族で寄附の上限が決まります。<a href="/furusato/" data-cta="rel_iryohi-kojo_furusato">ふるさと納税の限度額の計算</a></li><li>所得税の税率は、課税される所得の額で5%から45%まで変わります。<a href="/shotokuzei/" data-cta="rel_iryohi-kojo_shotokuzei">所得税の計算</a></li><li>住民税は、前の年の所得で決まります。<a href="/juminzei/" data-cta="rel_iryohi-kojo_juminzei">住民税の早見表</a></li><li>年収から税金と社会保険料を引いた手取りを、年収ごとに見られます。<a href="/tedori/" data-cta="rel_iryohi-kojo_tedori">年収の手取りの早見表</a></li><li>会社員の副業の所得が20万円を超えたら、確定申告が要ります。<a href="/fukugyo/" data-cta="rel_iryohi-kojo_fukugyo">副業の税金の計算</a></li><li>年収が増えると、税金と社会保険の扶養の壁を超えることがあります。<a href="/nenshu-kabe/" data-cta="rel_iryohi-kojo_nenshu-kabe">年収の壁の早見表</a></li><li>個人事業主は、国保と国民年金と税金を引いた手取りで考えます。<a href="/kojin-zei/" data-cta="rel_iryohi-kojo_kojin-zei">個人事業主の手取りの早見表</a></li><li>会社を辞めた翌年も、前の年の所得で住民税がかかります。<a href="/taishoku-jumin/" data-cta="rel_iryohi-kojo_taishoku-jumin">退職後の住民税の計算</a></li><li>医療費控除と副業やふるさと納税をまとめて、確定申告で戻る額と納める額を計算できます。<a href="/kakutei-shinkoku-keisan/" data-cta="rel_iryohi-kojo_kakutei-shinkoku-keisan">確定申告シミュレーション</a></li></ul>
+<style>.rl{list-style:none;padding:0;margin:0 0 24px}.rl li{padding:12px 0;border-bottom:1px solid #e6eaea;line-height:1.7}.rl a{display:block;font-weight:700;color:#007A72;margin-top:2px}</style><h2 id="rel">次に確かめること</h2><ul class="rl"><li>申告の期限は、所得税・消費税・法人税でそれぞれ違います。<a href="/kakutei-shinkoku/" data-cta="rel_iryohi-kojo_kakutei-shinkoku">確定申告の期限の早見表</a></li><li>ふるさと納税は、年収と家族で寄附の上限が決まります。<a href="/furusato/" data-cta="rel_iryohi-kojo_furusato">ふるさと納税の限度額の計算</a></li><li>所得税の税率は、課税される所得の額で5%から45%まで変わります。<a href="/shotokuzei/" data-cta="rel_iryohi-kojo_shotokuzei">所得税の計算</a></li><li>住民税は、前年の所得で決まります。<a href="/juminzei/" data-cta="rel_iryohi-kojo_juminzei">住民税の早見表</a></li><li>年収から税金と社会保険料を引いた手取りを、年収ごとに見られます。<a href="/tedori/" data-cta="rel_iryohi-kojo_tedori">年収の手取りの早見表</a></li><li>会社員の副業の所得が20万円を超えたら、確定申告が必要です。<a href="/fukugyo/" data-cta="rel_iryohi-kojo_fukugyo">副業の税金の計算</a></li><li>年収が増えると、税金と社会保険の扶養の壁を超えることがあります。<a href="/nenshu-kabe/" data-cta="rel_iryohi-kojo_nenshu-kabe">年収の壁の早見表</a></li><li>個人事業主は、国保と国民年金と税金を引いた手取りで考えます。<a href="/kojin-zei/" data-cta="rel_iryohi-kojo_kojin-zei">個人事業主の手取りの早見表</a></li><li>会社を辞めた翌年も、前年の所得で住民税がかかります。<a href="/taishoku-jumin/" data-cta="rel_iryohi-kojo_taishoku-jumin">退職後の住民税の計算</a></li><li>医療費控除と副業やふるさと納税をまとめて、確定申告で戻る額と納める額を計算できます。<a href="/kakutei-shinkoku-keisan/" data-cta="rel_iryohi-kojo_kakutei-shinkoku-keisan">確定申告シミュレーション</a></li></ul>
 <h2 id="qa"><span class="nw">医療費控除で</span><span class="nw">よく聞かれること</span></h2>
 <h3>医療費が10万円以下でも、医療費控除を受けられますか？</h3>
 <p>その年の総所得金額等が200万円未満の方は、10万円の代わりに総所得金額等の5%を引きます。給与だけの方で給与所得が150万円なら、7万5,000円を超えた分が対象です。</p>
@@ -274,23 +459,31 @@ body{overflow-x:clip}
 <p>税金が戻る申告は、その年の翌年1月1日から5年間できます。令和8年分なら、令和13年12月31日までです。</p>
 <h3>領収書は税務署に出しますか？</h3>
 <p>出す必要はありません。明細書を付ける代わりに、領収書は手元に残します。確定申告の期限から5年間は、税務署から見せるよう求められることがあります。</p>
-<h3>年金だけで確定申告が要らない人も、医療費控除を申告できますか？</h3>
-<p>できます。年金から所得税が引かれていれば、医療費控除を書いた確定申告書を出すと税金が戻ります。税金を戻してもらうための申告は、翌年1月1日から出せます。</p>
+<h3>年金だけで確定申告が必要ない人も、医療費控除を申告できますか？</h3>
+<p>できます。公的年金等の収入が400万円以下で年金以外の所得が20万円以下の方は、確定申告をしなくてよいとされています。この場合も医療費控除で所得税の還付を受けるための申告はできます。申告するときは年金以外の20万円以下の所得も含めて書きます。</p>
+<h3>年金だけの方が医療費控除の申告で所得税を納めることはありますか？</h3>
+<p>あります。65歳以上で年金収入が216万円を超え242万円以下の方は、12月の精算のあとも天引きが年税額より約1,000円少なくなります。医療費控除の額が2万円未満だと確定申告でかえって所得税を納めることがあります。その場合は確定申告をせずに市区町村へ住民税の申告をすれば住民税だけを少なくできます。</p>
 <h3>戻るお金はいつ受け取れますか？</h3>
 <p>確定申告書を出したあと、指定した口座に振り込まれます。e-Taxで出すと、書面で出すより早く振り込まれます。住民税は、翌年度の住民税が減る形で戻ります。</p>
-<h3>住民税の申告も別に要りますか？</h3>
-<p>所得税の確定申告をすれば、住民税の申告は要りません。申告の内容は税務署から市区町村に送られ、翌年度の住民税に反映されます。</p>
-<div class="src">出典・参考（2026年11月確認）<ul>
+<h3>住民税の申告も別に必要ですか？</h3>
+<p>所得税の確定申告をすれば、住民税の申告は必要ありません。申告の内容は税務署から市区町村に送られ、翌年度の住民税に反映されます。</p>
+<div class="src">出典・参考（2027年1月確認）<ul>
   <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1120.htm">国税庁 タックスアンサー No.1120 医療費を支払ったとき（医療費控除）</a></li>
   <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1122.htm">国税庁 タックスアンサー No.1122 医療費控除の対象となる医療費</a></li>
+  <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1129.htm">国税庁 タックスアンサー No.1129 セルフメディケーション税制</a></li>
+  <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1131.htm">国税庁 タックスアンサー No.1131 セルフメディケーション税制と通常の医療費控除との選択適用</a></li>
+  <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm">国税庁 タックスアンサー No.1600 公的年金等の課税関係</a></li>
+  <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1411.htm">国税庁 タックスアンサー No.1411 所得金額調整控除</a></li>
+  <li><a href="https://www.nta.go.jp/users/gensen/2026kiso/pdf/0026005-024.pdf">国税庁「令和8年度税制改正（所得税の基礎控除の引上げ等関係）Q&amp;A」Q5-1</a></li>
+  <li><a href="https://www.city.nerima.tokyo.jp/kurashi/zei/jyuminzei/hikazeikijun/juuminzei-hikazei.html">練馬区「住民税が課税されない場合」</a></li>
   <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2030.htm">国税庁 タックスアンサー No.2030 還付申告</a></li>
   <li><a href="https://www.nta.go.jp/users/gensen/nencho/index/shikata.htm">国税庁「令和8年分 年末調整のしかた」</a></li>
   <li><a href="https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_01.htm">財務省「令和8年度税制改正の大綱」</a></li>
   <li><a href="https://www.kyoukaikenpo.or.jp/assets/R8_13tokyo.pdf">全国健康保険協会「令和8年3月分からの健康保険・厚生年金保険の保険料額表（東京都）」</a></li>
   <li><a href="https://www.mhlw.go.jp/content/001692566.pdf">厚生労働省「令和8年度 雇用保険料率のご案内」</a></li>
  </ul></div>
-<div class="auth" id="auth"><p class="auth-h">監修・制作税理士</p><p class="auth-n">大山 俊郎</p><p class="auth-r">近畿税理士会所属（登録番号127208）</p><p>このページの数字は2026年11月に私が確かめました。もとにしているのは、国税庁の数字です。</p><p><a href="/#auth">詳しいプロフィール</a></p></div>
-<div class="close"><p class="close-h"><span class="nw">毎年の確定申告は、</span><span class="nw">帳簿ごと任せる</span></p><p>個人で事業をしている方や副業のある方は、医療費控除のほかに売上と経費の帳簿づけと申告が毎年要ります。記帳から決算・申告までまるごとお受けしています。全国どこからでも対応します。初回のご相談は無料、オンラインでもお受けしています。</p><a class="cbtn" href="https://oyama-toshiro.com/contact/" data-cta="iryohi-kojo_close_marunage">経理丸投げの無料相談</a></div>
+<div class="auth" id="auth"><p class="auth-h">監修・制作税理士</p><p class="auth-n">大山 俊郎</p><p class="auth-r">近畿税理士会所属（登録番号127208）</p><p>このページの数字は2027年1月に私が確かめました。もとにしているのは、国税庁の数字です。</p><p><a href="/#auth">詳しいプロフィール</a></p></div>
+<div class="close"><p class="close-h"><span class="nw">毎年の確定申告は、</span><span class="nw">帳簿ごと任せる</span></p><p>個人で事業をしている方や副業のある方は、医療費控除のほかに売上と経費の帳簿づけと申告が毎年必要です。記帳から決算・申告までまるごとお受けしています。全国どこからでも対応します。初回のご相談は無料、オンラインでもお受けしています。</p><a class="cbtn" href="https://oyama-toshiro.com/contact/" data-cta="iryohi-kojo_close_marunage">経理丸投げの無料相談</a></div>
 <nav class="tools"><div class="t">早見表・計算ツール一覧</div>
  <a href="/yakuin-shataku/">役員社宅の家賃の計算</a>
  <a href="/chukosha-taiyonensu/">中古車の耐用年数の計算</a>
@@ -373,18 +566,32 @@ body{overflow-x:clip}
 
  function iryo(s,med,hot){var sh=ksh(s),sa=shaN(s),ashi=sh>=2000000?100000:Math.floor(sh*5/100);
   var kj=Math.min(Math.max(med-hot-ashi,0),2000000),base=calc(s,0).z,t=zei(Math.max(sh-sa-kiso(sh)-kj,0)),af=t+Math.floor(t*21/1000);
-  var jb=sh-sa-jkiso(sh),st=kj>0?Math.max(base-af,0):0,jm=kj>0?Math.max(jwari(sh,jb)-jwari(sh,jb-kj),0):0;return {kojo:kj,shotoku:st,jumin:jm,total:st+jm}}
+  var jb=sh-sa-jkiso(sh),st=kj>0?Math.max(base-af,0):0,jm=kj>0?Math.max(jwari(sh,jb)-jwari(sh,jb-kj),0):0;return {kojo:kj,shotoku:st,jumin:jm,total:st+jm,sh:sh,ashi:ashi}}
  window.__iryo=iryo;
- var inc=document.getElementById("inc"),incr=document.getElementById("incr"),med=document.getElementById("med"),medr=document.getElementById("medr"),hot=document.getElementById("hot");
+ function nk65(y){if(y<=1100000)return 0;if(y<3300000)return y-1100000;if(y<4100000)return Math.floor(y*75/100)-275000;if(y<7700000)return Math.floor(y*85/100)-685000;if(y<10000000)return Math.floor(y*95/100)-1455000;return y-1955000}
+ function jwp(g,x){if(g<=450000)return 0;var v=jwari(g,x),c=Math.floor(Math.max(g-450000,0)/100)*100;return v>g-450000?Math.min(v,c):v}
+ function itax(x){var t=zei(Math.max(x,0));return t+Math.floor(t*21/1000)}
+ function iryoN(y,med,hot){var g=nk65(y),ashi=g>=2000000?100000:Math.floor(g*5/100),kj=Math.min(Math.max(med-hot-ashi,0),2000000),ki=kiso(g);
+  var st=itax(g-ki)-itax(g-ki-kj),jb=g-jkiso(g),jm=jwp(g,jb)-jwp(g,jb-kj);return {kojo:kj,shotoku:st,jumin:jm,total:st+jm,sh:g,ashi:ashi}}
+ window.__iryoN=iryoN;
+ var inc=document.getElementById("inc"),incr=document.getElementById("incr"),med=document.getElementById("med"),medr=document.getElementById("medr"),hot=document.getElementById("hot"),kind=0;
  function fmt(n){return n.toLocaleString("ja-JP")}
  function set(id,n){document.getElementById(id).innerHTML=fmt(n)+"<i>円</i>"}
  function num(el,lo,hi){return Math.min(Math.max(parseInt(el.value,10)||0,lo),hi)}
- function draw(){var s=num(inc,3000000,20000000),m=num(med,0,10000000),h=num(hot,0,10000000),r=iryo(s,m,h);
+ function draw(){var s=num(inc,0,20000000),m=num(med,0,10000000),h=num(hot,0,10000000),r=kind?iryoN(s,m,h):iryo(s,m,h);
   set("o-k",r.total);set("o-t",r.shotoku);set("o-z",r.jumin);
-  document.getElementById("o-e").textContent=r.kojo>0?"医療費控除の額は"+fmt(r.kojo)+"円":"10万円を超えた分が対象です";
+  document.getElementById("o-e").textContent=r.kojo>0?"医療費控除の額は"+fmt(r.kojo)+"円":fmt(r.ashi)+"円を超えた分が対象です";
+  document.getElementById("o-uchi").innerHTML="<tr><th>"+(kind?"年金の雑所得":"給与所得")+"</th><td>"+fmt(r.sh)+"円</td></tr><tr><th>医療費から差し引く額</th><td>"+fmt(r.ashi)+"円</td></tr><tr><th>医療費控除の額</th><td>"+fmt(r.kojo)+"円</td></tr><tr><th>"+(kind?"所得税の年税額が減る額":"所得税の戻る額")+"</th><td>"+fmt(r.shotoku)+"円</td></tr><tr><th>住民税の少なくなる額</th><td>"+fmt(r.jumin)+"円</td></tr>";
   var rows=document.querySelectorAll("#tb tr"),best=null,bd=1e18;
   for(var i=0;i<rows.length;i++){rows[i].className="";var d=Math.abs(rows[i].getAttribute("data-s")*10000-s);if(d<bd){bd=d;best=rows[i]}}
-  if(best)best.className="hit"}
+  if(best&&!kind)best.className="hit"}
+ var sk=document.getElementById("s-kind").querySelectorAll("button");
+ for(var i=0;i<sk.length;i++)sk[i].addEventListener("click",function(){for(var j=0;j<sk.length;j++)sk[j].classList.toggle("on",sk[j]===this);kind=+this.getAttribute("data-v");
+  document.getElementById("inc-l").textContent=kind?"1年間の公的年金の収入（天引きされる前）":"1年間の給与（税金や保険料を引く前）";
+  document.getElementById("o-tl").innerHTML=kind?"所得税<br>年税額が減る":"所得税<br>確定申告で戻る";
+  document.getElementById("o-kon").textContent=kind?"公的年金だけ・65歳以上・単身で計算しています。介護保険料などの社会保険料控除は含めていません。実際に戻る所得税は天引きされた額との差で決まります":"給与だけ・単身・賞与なし・協会けんぽ東京・40歳未満で計算しています";
+  if(kind&&+inc.value===5000000){inc.value=2500000;incr.value=2500000}else if(!kind&&+inc.value===2500000){inc.value=5000000;incr.value=5000000}
+  draw()});
  inc.addEventListener("input",function(){incr.value=inc.value;draw()});
  incr.addEventListener("input",function(){inc.value=incr.value;draw()});
  med.addEventListener("input",function(){medr.value=med.value;draw()});

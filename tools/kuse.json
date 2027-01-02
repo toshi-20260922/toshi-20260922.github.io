@@ -51,10 +51,6 @@
    "前の年": 3,
    "要る": 1
   },
-  "iryohi-kojo/index.html": {
-   "前の年": 2,
-   "要る": 9
-  },
   "juminzei-keisan/index.html": {
    "前の年": 1
   },
@@ -437,6 +433,7 @@
  },
  "zero": [
   "index.html",
+  "iryohi-kojo/index.html",
   "kakutei-shinkoku/index.html"
  ]
 }
